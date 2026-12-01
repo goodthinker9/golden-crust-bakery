@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/store/cartStore';
+import { CartDrawer } from '@/components/cart/CartDrawer';
 import { Button } from '@/components/ui/Button';
 import { clsx } from 'clsx';
 
@@ -25,6 +27,8 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [time, setTime] = useState(getCurrentHours());
   const { user, signOut } = useAuth();
+  const { itemCount, toggleCart } = useCart();
+  const count = itemCount();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -120,6 +124,20 @@ export function Navbar() {
             <Link to="/order">
               <Button size="sm" magnetic>Order now</Button>
             </Link>
+
+            {/* Cart button */}
+            <button
+              onClick={toggleCart}
+              className="relative p-2 rounded-lg text-text-secondary hover:text-text-primary transition-colors"
+              aria-label={`Shopping cart, ${count} items`}
+            >
+              🧺
+              {count > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-accent text-cream-50 text-2xs font-bold flex items-center justify-center tabular-nums">
+                  {count > 9 ? '9+' : count}
+                </span>
+              )}
+            </button>
           </div>
 
           {/* Mobile hamburger */}
@@ -207,6 +225,7 @@ export function Navbar() {
           </>
         )}
       </AnimatePresence>
+      <CartDrawer />
     </>
   );
 }

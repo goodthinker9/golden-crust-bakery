@@ -1,53 +1,69 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { RoleRoute } from '@/components/auth/RoleRoute';
 
-import HomePage          from '@/pages/HomePage';
-import MenuPage          from '@/pages/MenuPage';
-import MenuItemPage      from '@/pages/MenuItemPage';
-import CakesPage         from '@/pages/CakesPage';
-import CakeItemPage      from '@/pages/CakeItemPage';
-import CoffeePage        from '@/pages/CoffeePage';
-import LocationsPage     from '@/pages/LocationsPage';
-import LocationItemPage  from '@/pages/LocationItemPage';
-import JournalPage       from '@/pages/JournalPage';
-import JournalPostPage   from '@/pages/JournalPostPage';
-import OrderPage         from '@/pages/OrderPage';
-import AboutPage         from '@/pages/AboutPage';
-import ContactPage       from '@/pages/ContactPage';
-import LoginPage         from '@/pages/LoginPage';
-import RegisterPage      from '@/pages/RegisterPage';
-import AccountPage       from '@/pages/AccountPage';
-import AdminDashboard    from '@/pages/admin/AdminDashboard';
-import NotFoundPage      from '@/pages/NotFoundPage';
+// Lazy-load all pages for code splitting
+const HomePage         = lazy(() => import('@/pages/HomePage'));
+const MenuPage         = lazy(() => import('@/pages/MenuPage'));
+const MenuItemPage     = lazy(() => import('@/pages/MenuItemPage'));
+const CakesPage        = lazy(() => import('@/pages/CakesPage'));
+const CakeItemPage     = lazy(() => import('@/pages/CakeItemPage'));
+const CoffeePage       = lazy(() => import('@/pages/CoffeePage'));
+const CoffeeItemPage   = lazy(() => import('@/pages/CoffeeItemPage'));
+const LocationsPage    = lazy(() => import('@/pages/LocationsPage'));
+const LocationItemPage = lazy(() => import('@/pages/LocationItemPage'));
+const JournalPage      = lazy(() => import('@/pages/JournalPage'));
+const JournalPostPage  = lazy(() => import('@/pages/JournalPostPage'));
+const OrderPage        = lazy(() => import('@/pages/OrderPage'));
+const AboutPage        = lazy(() => import('@/pages/AboutPage'));
+const ContactPage      = lazy(() => import('@/pages/ContactPage'));
+const LoginPage        = lazy(() => import('@/pages/LoginPage'));
+const RegisterPage     = lazy(() => import('@/pages/RegisterPage'));
+const AccountPage      = lazy(() => import('@/pages/AccountPage'));
+const AdminDashboard   = lazy(() => import('@/pages/admin/AdminDashboard'));
+const NotFoundPage     = lazy(() => import('@/pages/NotFoundPage'));
+
+function PageFallback() {
+  return (
+    <div className="min-h-[60dvh] flex items-center justify-center">
+      <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" aria-label="Loading" />
+    </div>
+  );
+}
+
+function withSuspense(element: React.ReactNode) {
+  return <Suspense fallback={<PageFallback />}>{element}</Suspense>;
+}
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <AppLayout />,
     children: [
-      { index: true,                     element: <HomePage /> },
-      { path: 'menu',                    element: <MenuPage /> },
-      { path: 'menu/:slug',              element: <MenuItemPage /> },
-      { path: 'cakes',                   element: <CakesPage /> },
-      { path: 'cakes/:slug',             element: <CakeItemPage /> },
-      { path: 'coffee',                  element: <CoffeePage /> },
-      { path: 'locations',               element: <LocationsPage /> },
-      { path: 'locations/:slug',         element: <LocationItemPage /> },
-      { path: 'journal',                 element: <JournalPage /> },
-      { path: 'journal/:slug',           element: <JournalPostPage /> },
-      { path: 'order',                   element: <OrderPage /> },
-      { path: 'about',                   element: <AboutPage /> },
-      { path: 'contact',                 element: <ContactPage /> },
-      { path: 'login',                   element: <LoginPage /> },
-      { path: 'register',                element: <RegisterPage /> },
+      { index: true,                      element: withSuspense(<HomePage />) },
+      { path: 'menu',                     element: withSuspense(<MenuPage />) },
+      { path: 'menu/:slug',               element: withSuspense(<MenuItemPage />) },
+      { path: 'cakes',                    element: withSuspense(<CakesPage />) },
+      { path: 'cakes/:slug',              element: withSuspense(<CakeItemPage />) },
+      { path: 'coffee',                   element: withSuspense(<CoffeePage />) },
+      { path: 'coffee/:slug',             element: withSuspense(<CoffeeItemPage />) },
+      { path: 'locations',                element: withSuspense(<LocationsPage />) },
+      { path: 'locations/:slug',          element: withSuspense(<LocationItemPage />) },
+      { path: 'journal',                  element: withSuspense(<JournalPage />) },
+      { path: 'journal/:slug',            element: withSuspense(<JournalPostPage />) },
+      { path: 'order',                    element: withSuspense(<OrderPage />) },
+      { path: 'about',                    element: withSuspense(<AboutPage />) },
+      { path: 'contact',                  element: withSuspense(<ContactPage />) },
+      { path: 'login',                    element: withSuspense(<LoginPage />) },
+      { path: 'register',                 element: withSuspense(<RegisterPage />) },
 
       // Protected: requires auth
       {
         element: <ProtectedRoute />,
         children: [
-          { path: 'account', element: <AccountPage /> },
+          { path: 'account', element: withSuspense(<AccountPage />) },
         ],
       },
 
@@ -59,13 +75,13 @@ export const router = createBrowserRouter([
           {
             element: <RoleRoute allowedRoles={['super_admin', 'branch_manager']} />,
             children: [
-              { index: true, element: <AdminDashboard /> },
+              { index: true, element: withSuspense(<AdminDashboard />) },
             ],
           },
         ],
       },
 
-      { path: '*', element: <NotFoundPage /> },
+      { path: '*', element: withSuspense(<NotFoundPage />) },
     ],
   },
 ]);

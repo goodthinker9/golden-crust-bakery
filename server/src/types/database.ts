@@ -94,6 +94,16 @@ export interface Database {
         >;
         Update: Partial<Database['public']['Tables']['orders']['Insert']>;
       };
+      contact_messages: {
+        Row: { id: string; name: string; email: string; subject: string; message: string; created_at: string };
+        Insert: Omit<Database['public']['Tables']['contact_messages']['Row'], 'id' | 'created_at'>;
+        Update: never;
+      };
+      newsletter_subscribers: {
+        Row: { id: string; email: string; confirmed: boolean; subscribed_at: string };
+        Insert: Pick<Database['public']['Tables']['newsletter_subscribers']['Row'], 'email'>;
+        Update: never;
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
