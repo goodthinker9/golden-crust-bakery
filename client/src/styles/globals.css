@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ──────────────────────────────────────────────────────────────
+   CSS Custom Properties — Design Tokens
+   ────────────────────────────────────────────────────────────── */
+:root {
+  /* Raw palette */
+  --color-cream-50:  #faf8f3;
+  --color-cream-100: #f4ede0;
+  --color-cream-200: #e8d9bf;
+
+  --color-brown-900: #1c1007;
+  --color-brown-800: #2d1a0e;
+  --color-brown-700: #4a2d14;
+  --color-brown-600: #6b3f1f;
+  --color-brown-400: #9e7050;
+
+  --color-gold-500: #b5832a;
+  --color-gold-400: #d4a04a;
+  --color-gold-300: #e8c47a;
+
+  /* Light mode semantics (default) */
+  --color-background:    var(--color-cream-50);
+  --color-surface:       #ffffff;
+  --color-border:        var(--color-cream-200);
+  --color-text-primary:  var(--color-brown-900);
+  --color-text-secondary:var(--color-brown-700);
+  --color-text-muted:    var(--color-brown-400);
+  --color-accent:        var(--color-gold-500);
+  --color-accent-hover:  var(--color-gold-400);
+
+  /* Easing presets */
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-expo:  cubic-bezier(0.95, 0.05, 0.795, 0.035);
+  --ease-spring:   cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+.dark {
+  --color-background:    var(--color-brown-900);
+  --color-surface:       var(--color-brown-800);
+  --color-border:        var(--color-brown-700);
+  --color-text-primary:  var(--color-cream-50);
+  --color-text-secondary:var(--color-cream-100);
+  --color-text-muted:    var(--color-brown-400);
+  --color-accent:        var(--color-gold-400);
+  --color-accent-hover:  var(--color-gold-300);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Base resets & defaults
+   ────────────────────────────────────────────────────────────── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-text-primary font-sans;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* Headings use display font */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+
+  /* Focus rings */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-background;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-gold-300 text-brown-900;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-cream-100 dark:bg-brown-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-brown-400 rounded-full;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Utility classes not covered by Tailwind config
+   ────────────────────────────────────────────────────────────── */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Page transition wrapper */
+  .page-enter {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .page-enter-active {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 400ms var(--ease-out-expo), transform 400ms var(--ease-out-expo);
+  }
+}
