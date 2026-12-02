@@ -18,11 +18,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Typecheck (server)
         run: npm run typecheck --workspace=server
@@ -32,7 +32,6 @@ jobs:
 
       - name: Lint
         run: npm run lint
-        # Lint failures are warnings in development; treat as errors in CI
         env:
           CI: true
 
@@ -45,6 +44,7 @@ jobs:
           SUPABASE_ANON_KEY: placeholder
           CORS_ORIGINS: http://localhost:5173
           BAKERY_TZ: Europe/London
+          BAKERY_ORDER_CUTOFF: "20:00"
 
       - name: Build (server)
         run: npm run build --workspace=server
