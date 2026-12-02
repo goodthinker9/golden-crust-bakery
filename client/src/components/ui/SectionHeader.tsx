@@ -40,7 +40,7 @@ export function SectionHeader({
       )}
       <motion.h2
         variants={fadeUp}
-        className="font-display text-3xl md:text-4xl lg:text-5xl text-text-primary leading-tight text-balance"
+        className="font-display text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl text-text-primary leading-[0.98] text-balance"
       >
         {title}
       </motion.h2>

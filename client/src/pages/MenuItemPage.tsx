@@ -70,7 +70,7 @@ export default function MenuItemPage() {
         image={product.image_url ?? undefined}
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14">
         {/* Breadcrumb */}
         <nav className="text-xs text-text-muted mb-8 flex gap-2" aria-label="Breadcrumb">
           <Link to="/menu" className="hover:text-accent transition-colors">Menu</Link>
@@ -84,7 +84,7 @@ export default function MenuItemPage() {
           <span className="text-text-secondary">{product.name}</span>
         </nav>
 
-        <div className="grid md:grid-cols-2 gap-12 items-start">
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           {/* Image */}
           <motion.div variants={fadeUp} initial="hidden" animate="visible">
             <LazyImage
@@ -92,18 +92,21 @@ export default function MenuItemPage() {
               alt={product.name}
               width={800}
               height={800}
-              className="w-full aspect-square rounded-3xl"
+              className="w-full aspect-square rounded-[2rem] shadow-card-hover"
             />
           </motion.div>
 
           {/* Info */}
-          <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex flex-col gap-5">
+          <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex flex-col gap-6">
             <div className="flex flex-wrap gap-2">
               {product.is_vegan && <Chip label="Vegan" variant="green" />}
               {product.tags.map((t) => <Chip key={t} label={t} variant="muted" />)}
             </div>
 
-            <h1 className="font-display text-4xl md:text-5xl text-text-primary leading-tight">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">
+              {product.categories?.name ?? 'Fresh from the bakery'}
+            </p>
+            <h1 className="font-display text-5xl md:text-6xl text-text-primary leading-[0.95] tracking-tight">
               {product.name}
             </h1>
 
@@ -112,7 +115,7 @@ export default function MenuItemPage() {
             )}
 
             {product.allergens.length > 0 && (
-              <div className="bg-cream-100 dark:bg-brown-800 rounded-xl p-4">
+              <div className="rounded-2xl border border-border bg-cream-100 p-5 dark:bg-brown-800">
                 <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-1">Contains</p>
                 <p className="text-sm text-text-secondary capitalize">{product.allergens.join(' · ')}</p>
               </div>
@@ -132,7 +135,7 @@ export default function MenuItemPage() {
               </div>
             )}
 
-            <div className="flex items-center gap-4 mt-2">
+            <div className="flex flex-wrap items-center gap-4 border-t border-border pt-5">
               <span className="font-display text-4xl text-text-primary">£{product.price.toFixed(2)}</span>
               <Button size="lg" onClick={handleAdd} magnetic>Add to box</Button>
             </div>
@@ -141,8 +144,9 @@ export default function MenuItemPage() {
 
         {/* Related */}
         {relatedItems.length > 0 && (
-          <section className="mt-20">
-            <h2 className="font-display text-2xl text-text-primary mb-6">You might also like</h2>
+          <section className="mt-20 border-t border-border pt-12">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Keep exploring</p>
+            <h2 className="font-display text-3xl text-text-primary mb-8 md:text-4xl">You might also like.</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {relatedItems.map((p) => (
                 <Link key={p.id} to={`/menu/${p.slug}`} className="group">

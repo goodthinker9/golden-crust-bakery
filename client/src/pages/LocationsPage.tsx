@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useBranches } from '@/hooks/useBranches';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -26,14 +26,17 @@ export default function LocationsPage() {
     <PageTransition>
       <SEO title="Locations" description="Find Golden Crust Bakery in Marylebone, Shoreditch, and Notting Hill. Open from 07:00 daily." />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <SectionHeader
-          eyebrow="Three London neighbourhoods"
-          title="Find us"
-          subtitle="Same bake, different vibes. All open from early."
-          className="mb-12"
-        />
+      <EditorialPageHero
+        eyebrow="Three London neighbourhoods"
+        title={<>One bakery.<br /><em>Three corners.</em></>}
+        description="Find your nearest Golden Crust. Each shop has its own neighbourhood feel, with the same fresh bake every morning."
+        image="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1400&q=85"
+        imageAlt="Warm neighborhood cafe interior"
+        stamp="Come on in"
+        stampDetail="Open from 07:00 every day"
+      />
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {Array.from({ length: 3 }).map((_, i) => (

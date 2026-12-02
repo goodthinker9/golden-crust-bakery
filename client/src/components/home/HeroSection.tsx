@@ -6,7 +6,7 @@ import { Marquee } from '@/components/layout/Marquee';
 import { staggerContainer, staggerItem } from '@/lib/animations';
 import type { InventoryItem } from '@/types/api';
 
-const HEADLINE_WORDS = ['Bread', 'worth', 'waking', 'up', 'for.'];
+const CROISSANT_IMAGE = 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=85';
 const MARQUEE_ITEMS = [
   'Country Sourdough',
   'Butter Croissant',
@@ -54,83 +54,80 @@ function LiveChip({ slug }: { slug: string }) {
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-[95dvh] flex flex-col items-center justify-center overflow-hidden">
-      {/* Warm gradient background */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(229,207,166,0.3) 0%, transparent 70%)',
-        }}
+    <section className="home-hero">
+      <motion.div
+        className="home-hero__backdrop pointer-events-none"
+        initial={{ opacity: 0, scale: 1.06 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.4, ease: [0.19, 1, 0.22, 1] }}
+        style={{ backgroundImage: `url("${CROISSANT_IMAGE}")` }}
         aria-hidden
       />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center gap-8">
-        {/* Eyebrow */}
+      <div className="home-hero__veil" aria-hidden />
+
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-4 pb-20 pt-24 text-center sm:px-6">
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.5 }}
-          className="font-sans text-xs tracking-widest uppercase text-text-muted"
+          className="font-sans text-xs font-semibold tracking-widest uppercase text-text-secondary"
         >
-          London's neighbourhood bakery · Est. 2015
+          London's neighbourhood bakery · Baked fresh every morning
         </motion.p>
 
-        {/* Word-by-word headline */}
         <motion.h1
-          className="font-display text-6xl sm:text-7xl md:text-8xl leading-none tracking-tighter text-brown-900 dark:text-cream-50 text-balance"
+          className="home-hero__title"
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
-          aria-label="Bread worth waking up for."
+          aria-label="Baked at five."
         >
-          {HEADLINE_WORDS.map((word, i) => (
-            <motion.span
-              key={i}
-              variants={staggerItem}
-              className={`inline-block mr-[0.2em] ${i === HEADLINE_WORDS.length - 1 ? 'text-accent' : ''}`}
-            >
-              {word}
-            </motion.span>
-          ))}
+          <motion.span variants={staggerItem}>Baked</motion.span>
+          <motion.span variants={staggerItem} className="home-hero__product" style={{ rotate: -3 }}>
+            <img src={CROISSANT_IMAGE} alt="" />
+            <span>
+              Butter croissant
+              <small>27 layers · out at 06:40</small>
+            </span>
+          </motion.span>
+          <motion.span variants={staggerItem}>at five.</motion.span>
         </motion.h1>
 
-        {/* Subhead */}
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7, duration: 0.5 }}
-          className="font-sans text-base md:text-lg text-text-secondary max-w-lg text-balance"
+          transition={{ delay: 0.55, duration: 0.5 }}
+          className="mt-5 max-w-xl text-balance font-sans text-base text-text-secondary md:text-lg"
         >
-          Handcrafted sourdoughs, 72-hour croissants, celebration cakes, and
-          single-origin coffee across three London branches. Open from 07:00 daily.
+          Sourdough, flaky pastries, and coffee made before the city wakes.
+          Come early; when today's bake is gone, it is gone.
         </motion.p>
 
-        {/* Live chip */}
-        <LiveChip slug="marylebone" />
-
-        {/* CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.4, duration: 0.4 }}
-          className="flex gap-3 flex-wrap justify-center"
+          transition={{ delay: 0.8, duration: 0.4 }}
+          className="mt-7 flex flex-wrap justify-center gap-3"
         >
           <Link to="/order">
-            <Button size="lg" magnetic>Pre-order now</Button>
+            <Button size="lg" magnetic>Pre-order for tomorrow <span aria-hidden>→</span></Button>
           </Link>
           <Link to="/menu">
-            <Button size="lg" variant="outline">See the menu</Button>
+            <Button size="lg" variant="outline">Explore the menu</Button>
           </Link>
         </motion.div>
+
+        <div className="mt-5">
+          <LiveChip slug="marylebone" />
+        </div>
       </div>
 
-      {/* Marquee strip */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 0.6 }}
-        className="absolute bottom-0 left-0 right-0 border-t border-border py-4 bg-background/70 backdrop-blur-sm"
+        transition={{ delay: 1, duration: 0.6 }}
+        className="absolute bottom-0 left-0 right-0 border-t border-border bg-background/70 py-4 backdrop-blur-sm"
       >
         <Marquee items={MARQUEE_ITEMS} speed="normal" />
       </motion.div>

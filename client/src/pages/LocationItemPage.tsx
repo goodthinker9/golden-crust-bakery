@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useBranch, useBranchToday } from '@/hooks/useBranches';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -46,7 +47,7 @@ export default function LocationItemPage() {
         image={branch.image_url ?? undefined}
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14">
         <nav className="text-xs text-text-muted mb-8 flex gap-2" aria-label="Breadcrumb">
           <Link to="/locations" className="hover:text-accent">Locations</Link>
           <span>/</span>
@@ -54,32 +55,43 @@ export default function LocationItemPage() {
         </nav>
 
         {/* Hero image */}
-        <LazyImage
-          src={branch.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&q=80'}
-          alt={branch.name}
-          width={1200}
-          height={600}
-          className="w-full aspect-video rounded-3xl mb-10"
-        />
-
-        <div className="grid md:grid-cols-3 gap-10">
-          {/* Info column */}
-          <div className="md:col-span-1 flex flex-col gap-5">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65 }}
+          className="relative mb-12 aspect-[1.65] overflow-hidden rounded-[2rem] bg-cream-100 shadow-card-hover"
+        >
+          <LazyImage
+            src={branch.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&q=80'}
+            alt={branch.name}
+            width={1400}
+            height={850}
+            className="h-full w-full"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-brown-900/80 via-brown-900/10 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-6 text-cream-50 sm:p-10">
             <div>
-              <div className="flex items-center gap-3 mb-1">
-                <h1 className="font-display text-3xl text-text-primary">
-                  {branch.name.replace('Golden Crust – ', '')}
-                </h1>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-sans font-semibold ${
-                  open ? 'bg-emerald-100 text-emerald-800' : 'bg-cream-200 text-text-muted'
-                }`}>
-                  {open ? 'Open now' : 'Closed'}
-                </span>
-              </div>
-              <p className="text-text-secondary text-sm">{branch.address}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">A Golden Crust bakery</p>
+              <h1 className="font-display text-4xl leading-none sm:text-6xl">{branch.name.replace('Golden Crust – ', '')}</h1>
+              <p className="mt-3 text-sm text-cream-100/85">{branch.address}</p>
+            </div>
+            <span className={`rounded-full px-4 py-2 text-xs font-semibold ${
+              open ? 'bg-emerald-100 text-emerald-800' : 'bg-cream-100 text-text-muted'
+            }`}>
+              {open ? 'Open now' : 'Closed'}
+            </span>
+          </div>
+        </motion.div>
+
+        <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
+          {/* Info column */}
+          <div className="flex flex-col gap-5">
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Plan your visit</p>
+              <h2 className="font-display text-3xl text-text-primary">A neighbourhood favourite.</h2>
             </div>
 
-            <div className="bg-cream-100 dark:bg-brown-800 rounded-2xl p-4">
+            <div className="rounded-2xl border border-border bg-cream-100 p-5 dark:bg-brown-800">
               <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-2">Hours</p>
               <p className="font-display text-lg text-text-primary">{branch.opens_at} – {branch.closes_at}</p>
               <p className="text-xs text-text-muted">Monday – Sunday</p>
@@ -112,8 +124,9 @@ export default function LocationItemPage() {
           </div>
 
           {/* Today's bake column */}
-          <div className="md:col-span-2">
-            <h2 className="font-display text-2xl text-text-primary mb-6">Today's bake</h2>
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Fresh from this kitchen</p>
+            <h2 className="mb-6 font-display text-3xl text-text-primary">Today's bake.</h2>
 
             {todayBake.length === 0 ? (
               <p className="text-text-muted text-sm">No inventory data for today yet.</p>

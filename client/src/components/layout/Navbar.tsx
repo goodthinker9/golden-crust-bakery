@@ -15,17 +15,9 @@ const NAV_LINKS = [
   { to: '/journal',   label: 'Journal' },
 ];
 
-function getCurrentHours() {
-  const now = new Date();
-  const h = now.getHours().toString().padStart(2, '0');
-  const m = now.getMinutes().toString().padStart(2, '0');
-  return `${h}:${m}`;
-}
-
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [time, setTime] = useState(getCurrentHours());
   const { user, signOut } = useAuth();
   const { itemCount, toggleCart } = useCart();
   const count = itemCount();
@@ -35,11 +27,6 @@ export function Navbar() {
     const onScroll = () => setScrolled(window.scrollY > 32);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => setTime(getCurrentHours()), 60_000);
-    return () => clearInterval(interval);
   }, []);
 
   // Lock body scroll when mobile menu is open
@@ -55,21 +42,15 @@ export function Navbar() {
 
   return (
     <>
-      <header
-        className={clsx(
-          'fixed top-0 left-0 right-0 z-40 transition-all duration-300',
-          scrolled
-            ? 'bg-background/90 backdrop-blur-md border-b border-border shadow-sm py-3'
-            : 'bg-transparent py-5'
-        )}
-      >
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header className="pointer-events-none fixed left-0 right-0 top-3 z-40 px-3">
+        <nav className={clsx('nav-shell pointer-events-auto', scrolled && 'is-scrolled')}>
           {/* Logo */}
           <Link
             to="/"
-            className="font-display text-xl font-semibold text-text-primary hover:text-accent transition-colors"
+            className="flex shrink-0 items-center gap-2 font-display text-xl font-bold tracking-tight text-text-primary transition-colors hover:text-accent"
           >
-            Golden Crust
+            <span className="brand-mark" aria-hidden>✦</span>
+            <span>Golden Crust</span>
           </Link>
 
           {/* Desktop nav */}
@@ -80,7 +61,7 @@ export function Navbar() {
                   to={link.to}
                   className={({ isActive }) =>
                     clsx(
-                      'px-3 py-2 rounded-lg text-sm font-sans font-medium transition-colors duration-150',
+                      'px-3 py-2 rounded-full text-sm font-sans font-medium transition-colors duration-150',
                       isActive
                         ? 'text-accent'
                         : 'text-text-secondary hover:text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800'
@@ -96,8 +77,9 @@ export function Navbar() {
           {/* Right side */}
           <div className="hidden md:flex items-center gap-3">
             {/* Today's opening hours */}
-            <span className="text-xs font-sans text-text-muted tabular-nums">
-              Open until 18:00 · {time}
+            <span className="hidden lg:inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted tabular-nums">
+              <span className="h-2 w-2 rounded-full bg-gold-500" aria-hidden />
+              Open · until 18:00
             </span>
 
             {user ? (
@@ -128,7 +110,7 @@ export function Navbar() {
             {/* Cart button */}
             <button
               onClick={toggleCart}
-              className="relative p-2 rounded-lg text-text-secondary hover:text-text-primary transition-colors"
+              className="relative p-2 rounded-full text-text-secondary hover:text-text-primary transition-colors"
               aria-label={`Shopping cart, ${count} items`}
             >
               🧺
@@ -198,7 +180,7 @@ export function Navbar() {
                     className={({ isActive }) =>
                       clsx(
                         'px-3 py-2.5 rounded-xl text-base font-sans font-medium transition-colors',
-                        isActive ? 'text-accent bg-gold-300/10' : 'text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800'
+                        isActive ? 'text-accent bg-gold-300/20' : 'text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800'
                       )
                     }
                   >

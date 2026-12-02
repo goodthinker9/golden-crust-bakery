@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useJournalPosts } from '@/hooks/useJournal';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -34,14 +34,17 @@ export default function JournalPage() {
         description="Baking guides, coffee stories and behind-the-scenes dispatches from the Golden Crust kitchen."
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <SectionHeader
-          eyebrow="From the kitchen"
-          title="The journal"
-          subtitle="Baking guides, coffee stories and behind-the-scenes dispatches."
-          className="mb-10"
-        />
+      <EditorialPageHero
+        eyebrow="From the kitchen"
+        title={<>Stories from<br /><em>before sunrise.</em></>}
+        description="Baking notes, coffee stories and the small details that make a good morning."
+        image="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=1400&q=85"
+        imageAlt="Fresh pastries ready for the morning"
+        stamp="The bakery journal"
+        stampDetail="Notes from our kitchen and coffee bar"
+      />
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         {/* Tag filters */}
         {!isLoading && !isError && allTags.length > 1 && (
           <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter by tag">

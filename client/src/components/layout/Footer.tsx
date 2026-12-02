@@ -30,21 +30,21 @@ export function Footer() {
   }
 
   return (
-    <footer className="bg-brown-900 text-cream-100 mt-auto">
+    <footer className="bg-cream-100 text-text-primary mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand */}
         <div className="md:col-span-1 flex flex-col gap-4">
-          <Link to="/" className="font-display text-2xl text-cream-50">
+          <Link to="/" className="font-display text-3xl font-bold text-text-primary">
             Golden Crust
           </Link>
-          <p className="text-sm text-brown-400 leading-relaxed max-w-xs">
+          <p className="text-sm text-text-secondary leading-relaxed max-w-xs">
             Handcrafted bread, pastries and celebration cakes across London since 2015.
           </p>
         </div>
 
         {/* Navigation */}
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-brown-400 mb-4">
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-text-muted mb-4">
             Explore
           </h3>
           <ul className="flex flex-col gap-2">
@@ -52,7 +52,7 @@ export function Footer() {
               <li key={l.to}>
                 <Link
                   to={l.to}
-                  className="text-sm text-cream-100 hover:text-gold-400 transition-colors duration-150"
+                  className="text-sm text-text-secondary hover:text-text-primary transition-colors duration-150"
                 >
                   {l.label}
                 </Link>
@@ -63,7 +63,7 @@ export function Footer() {
 
         {/* Branch addresses */}
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-brown-400 mb-4">
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-text-muted mb-4">
             Our Locations
           </h3>
           <ul className="flex flex-col gap-4">
@@ -71,11 +71,11 @@ export function Footer() {
               <li key={b.slug}>
                 <Link
                   to={`/locations/${b.slug}`}
-                  className="block text-sm text-cream-100 hover:text-gold-400 transition-colors"
+                  className="block text-sm text-text-secondary hover:text-text-primary transition-colors"
                 >
                   {b.name}
                 </Link>
-                <span className="text-xs text-brown-400">{b.address}</span>
+                <span className="text-xs text-text-muted">{b.address}</span>
               </li>
             ))}
           </ul>
@@ -83,10 +83,10 @@ export function Footer() {
 
         {/* Newsletter */}
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-brown-400 mb-4">
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-text-muted mb-4">
             In the loop
           </h3>
-          <p className="text-sm text-brown-400 mb-4 leading-relaxed">
+          <p className="text-sm text-text-secondary mb-4 leading-relaxed">
             New seasonal specials, baking guides, and early access to cake bookings.
           </p>
           {submitted ? (
@@ -109,13 +109,22 @@ export function Footer() {
         </div>
       </div>
 
+      <div className="mx-auto max-w-7xl overflow-hidden px-4 sm:px-6">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-text-muted">
+          Go on, take a bite
+        </p>
+        <p className="whitespace-nowrap font-display text-[clamp(4.5rem,13vw,12rem)] font-black leading-[0.78] tracking-[-0.08em] text-text-primary">
+          Golden Crust
+        </p>
+      </div>
+
       {/* Bottom bar */}
-      <div className="border-t border-brown-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-brown-400">
-          <span>© {new Date().getFullYear()} Golden Crust Bakery Ltd. All rights reserved.</span>
+      <div className="border-t border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
+          <span>© {new Date().getFullYear()} Golden Crust Bakery Ltd. · Baked before sunrise.</span>
           <div className="flex gap-4">
-            <Link to="/about" className="hover:text-cream-100 transition-colors">Privacy</Link>
-            <Link to="/about" className="hover:text-cream-100 transition-colors">Terms</Link>
+            <Link to="/about" className="hover:text-text-primary transition-colors">Privacy</Link>
+            <Link to="/about" className="hover:text-text-primary transition-colors">Terms</Link>
           </div>
         </div>
       </div>

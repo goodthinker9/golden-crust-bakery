@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useCoffee } from '@/hooks/useProducts';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -97,27 +98,20 @@ export default function CoffeePage() {
         description="Single-origin espresso and seasonal filter coffees. Ethiopia Yirgacheffe on espresso right now."
       />
 
-      {/* Hero */}
-      <section className="relative bg-brown-900 text-cream-50 py-24 px-4 sm:px-6 overflow-hidden">
-        <div className="absolute inset-0 opacity-20"
-          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #b5832a 0%, transparent 60%)' }}
-        />
-        <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-xs tracking-widest uppercase text-brown-400 mb-4 font-sans">
-            Single-origin · Seasonally changing
-          </p>
-          <h1 className="font-display text-5xl md:text-7xl text-cream-50 leading-tight mb-6">
-            Coffee worth<br /><em className="text-gold-400">lingering for.</em>
-          </h1>
-          <p className="text-brown-400 text-lg max-w-lg mx-auto">
-            We rotate our espresso blend every six weeks, chasing the best lots from farms
-            we know. Right now it's Ethiopia Yirgacheffe — bright, floral, clean.
-          </p>
-        </div>
-      </section>
+      <EditorialPageHero
+        eyebrow="08:30 — Coffee"
+        title={<>Good coffee.<br /><em>No hurry.</em></>}
+        description="Small-batch roasts, made to order. Find a new favourite at the bar or take a bag home for your own morning ritual."
+        image="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1400&q=85"
+        imageAlt="Freshly poured coffee on a cafe table"
+        stamp="Hand brewed"
+        stampDetail="94°C · three minutes · every cup"
+        primaryAction={{ label: 'Find a coffee', to: '#coffee-list' }}
+        secondaryAction={{ label: 'Find a shop', to: '/locations' }}
+      />
 
       {/* Coffee list */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+      <div id="coffee-list" className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <SectionHeader eyebrow="On the counter" title="What's available" className="mb-10" />
 
         {isLoading ? (

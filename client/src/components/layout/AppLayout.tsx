@@ -5,6 +5,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
 import { initLenis } from '@/lib/lenis';
+import { clsx } from 'clsx';
 
 export function AppLayout() {
   const location = useLocation();
@@ -17,7 +18,7 @@ export function AppLayout() {
   return (
     <div className="flex flex-col min-h-dvh">
       <Navbar />
-      <main className="flex-1 pt-16">
+      <main className={clsx('flex-1', location.pathname === '/' ? 'pt-0' : 'pt-20')}>
         <AnimatePresence mode="wait" initial={false}>
           <PageTransition key={location.pathname}>
             <Outlet />

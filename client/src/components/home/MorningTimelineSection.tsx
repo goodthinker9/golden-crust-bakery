@@ -50,34 +50,16 @@ function TimelineStep({
 
   const textOpacity = useTransform(scrollYProgress, [start, start + 0.1, end - 0.1, end], [0, 1, 1, 0]);
   const textY       = useTransform(scrollYProgress, [start, start + 0.15], [30, 0]);
-  const imgOpacity  = useTransform(scrollYProgress, [start, start + 0.12, end - 0.12, end], [0, 1, 1, 0]);
 
   return (
-    <>
-      {/* Text overlay */}
-      <motion.div
-        style={{ opacity: textOpacity, y: textY }}
-        className="absolute inset-x-0 px-12 lg:px-20 flex flex-col gap-4"
-      >
-        <p className="font-sans text-xs tracking-widest uppercase text-text-muted">{step.eyebrow}</p>
-        <h3 className="font-display text-4xl lg:text-5xl text-text-primary leading-tight">{step.title}</h3>
-        <p className="text-text-secondary leading-relaxed max-w-sm">{step.body}</p>
-      </motion.div>
-
-      {/* Image overlay */}
-      <motion.div
-        style={{ opacity: imgOpacity }}
-        className="absolute inset-0"
-      >
-        <img
-          src={step.image}
-          alt={step.title}
-          loading="lazy"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-l from-transparent to-background/10" />
-      </motion.div>
-    </>
+    <motion.div
+      style={{ opacity: textOpacity, y: textY }}
+      className="absolute inset-0 z-10 px-8 lg:px-20 flex flex-col justify-center gap-4"
+    >
+      <p className="font-sans text-xs tracking-widest uppercase text-text-muted">{step.eyebrow}</p>
+      <h3 className="font-display text-4xl lg:text-5xl text-text-primary leading-tight">{step.title}</h3>
+      <p className="text-text-secondary leading-relaxed max-w-sm">{step.body}</p>
+    </motion.div>
   );
 }
 

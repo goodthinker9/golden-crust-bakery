@@ -1,13 +1,13 @@
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useProducts, useCategories } from '@/hooks/useProducts';
 import { useBranches } from '@/hooks/useBranches';
 import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { Chip } from '@/components/ui/Chip';
 import { Button } from '@/components/ui/Button';
 import { ProductCardSkeleton } from '@/components/ui/Skeleton';
@@ -25,6 +25,7 @@ export default function MenuPage() {
   const [veganOnly, setVeganOnly] = useState(false);
   const [blockedAllergens, setBlockedAllergens] = useState<string[]>([]);
   const [selectedBranch, setSelectedBranch] = useState('');
+  const [featuredProduct, setFeaturedProduct] = useState<Product | null>(null);
   const categoryBarRef = useRef<HTMLDivElement>(null);
 
   const { data: categories = [] } = useCategories();
@@ -43,6 +44,7 @@ export default function MenuPage() {
     blockedAllergens.length === 0 ||
     !p.allergens.some((a) => blockedAllergens.includes(a))
   );
+  const activeFeature = filtered.find((p: Product) => p.id === featuredProduct?.id) ?? filtered[0];
 
   function toggleAllergen(a: string) {
     setBlockedAllergens((prev) =>
@@ -65,15 +67,17 @@ export default function MenuPage() {
     <PageTransition>
       <SEO title="Menu" description="Browse our full menu of handcrafted breads, pastries, coffees and savoury items." />
 
+      <EditorialPageHero
+        eyebrow="07:00 — The menu"
+        title={<>Everything we bake.<br /><em>Made today.</em></>}
+        description="Browse the bakes, coffee and seasonal favourites. What is on the counter changes through the morning."
+        image="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1400&q=85"
+        imageAlt="Freshly baked croissants from the bakery"
+        stamp="Fresh from the oven"
+        stampDetail="Baked in small batches each morning"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Header */}
-        <div className="pt-10 pb-8">
-          <SectionHeader
-            eyebrow="Baked fresh daily"
-            title="The menu"
-            subtitle="Everything we make. Subject to availability at your branch."
-          />
-        </div>
 
         {/* Filters row */}
         <div className="flex flex-col md:flex-row gap-3 mb-6">
@@ -135,7 +139,7 @@ export default function MenuPage() {
         {/* Sticky category nav */}
         <div
           ref={categoryBarRef}
-          className="sticky top-16 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-background/90 backdrop-blur-md border-b border-border mb-8"
+          className="sticky top-20 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-background/90 backdrop-blur-md border-b border-border mb-8"
         >
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             <button
@@ -178,55 +182,89 @@ export default function MenuPage() {
             icon="🧁"
           />
         ) : (
-          <motion.div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-16"
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-          >
-            {filtered.map((product: Product) => (
-              <motion.article
-                key={product.id}
-                variants={staggerItem}
-                className="bg-surface rounded-2xl border border-border overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-300 flex flex-col"
-              >
-                <Link to={`/menu/${product.slug}`} aria-label={product.name}>
-                  <LazyImage
-                    src={product.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600&q=70'}
-                    alt={product.name}
-                    width={600}
-                    height={400}
-                    className="w-full aspect-[4/3]"
-                  />
-                </Link>
-                <div className="p-4 flex flex-col gap-2 flex-1">
-                  <div className="flex flex-wrap gap-1">
-                    {product.is_vegan && <Chip label="Vegan" variant="green" />}
-                    {product.tags.slice(0, 2).map((t) => <Chip key={t} label={t} variant="muted" />)}
+          <div className="grid grid-cols-1 gap-10 pb-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:gap-16">
+            <motion.div
+              className="flex flex-col"
+              variants={staggerContainer}
+              initial="hidden"
+              animate="visible"
+            >
+              {filtered.map((product: Product) => (
+                <motion.article
+                  key={product.id}
+                  variants={staggerItem}
+                  onMouseEnter={() => setFeaturedProduct(product)}
+                  onFocus={() => setFeaturedProduct(product)}
+                  className="group border-b border-border px-3 py-5 transition-colors hover:rounded-xl hover:bg-gold-300/20"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline gap-2">
+                        <Link to={`/menu/${product.slug}`} aria-label={product.name}>
+                          <h2 className="font-display text-xl font-bold leading-tight text-text-primary transition-colors group-hover:text-brown-700 md:text-2xl">
+                            {product.name}
+                          </h2>
+                        </Link>
+                        <span className="hidden min-w-5 flex-1 border-b border-dotted border-text-muted md:block" aria-hidden />
+                        <span className="shrink-0 font-display text-lg font-bold tabular-nums text-text-primary">
+                          £{product.price.toFixed(2)}
+                        </span>
+                      </div>
+                      {product.description && (
+                        <p className="mt-1 text-sm leading-relaxed text-text-secondary">
+                          {product.description}
+                        </p>
+                      )}
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        {product.is_vegan && <Chip label="Vegan" variant="green" size="sm" />}
+                        {product.tags.slice(0, 2).map((tag) => <Chip key={tag} label={tag} variant="muted" size="sm" />)}
+                        {product.allergens.length > 0 && (
+                          <span className="text-xs text-text-muted">Contains {product.allergens.join(', ')}</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-3 pt-1">
+                      <Button size="sm" variant="outline" onClick={() => handleAdd(product)}>
+                        + Add
+                      </Button>
+                    </div>
                   </div>
-                  <Link to={`/menu/${product.slug}`}>
-                    <h3 className="font-display text-lg text-text-primary hover:text-accent transition-colors leading-tight">
-                      {product.name}
-                    </h3>
+                </motion.article>
+              ))}
+            </motion.div>
+
+            <AnimatePresence mode="wait">
+              {activeFeature && (
+                <motion.aside
+                  key={activeFeature.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3 }}
+                  className="hidden self-start lg:sticky lg:top-28 lg:block"
+                >
+                  <Link to={`/menu/${activeFeature.slug}`} className="group block">
+                    <LazyImage
+                      src={activeFeature.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=900&q=80'}
+                      alt={activeFeature.name}
+                      width={900}
+                      height={900}
+                      className="aspect-square w-full rounded-[2rem]"
+                    />
+                    <div className="mt-5 flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-widest text-text-muted">Today's bake</p>
+                        <h2 className="mt-1 font-display text-3xl font-bold text-text-primary">{activeFeature.name}</h2>
+                      </div>
+                      <span className="mt-5 text-sm font-semibold text-text-primary transition-transform group-hover:translate-x-1">
+                        See this one →
+                      </span>
+                    </div>
                   </Link>
-                  {product.description && (
-                    <p className="text-xs text-text-muted line-clamp-2 leading-relaxed">
-                      {product.description}
-                    </p>
-                  )}
-                  {product.allergens.length > 0 && (
-                    <p className="text-2xs text-text-muted">Contains: {product.allergens.join(', ')}</p>
-                  )}
-                  <div className="flex items-center justify-between mt-auto pt-2">
-                    <span className="font-display text-xl text-text-primary">£{product.price.toFixed(2)}</span>
-                    <Button size="sm" variant="outline" onClick={() => handleAdd(product)}>
-                      + Add to box
-                    </Button>
-                  </div>
-                </div>
-              </motion.article>
-            ))}
-          </motion.div>
+                </motion.aside>
+              )}
+            </AnimatePresence>
+          </div>
         )}
       </div>
     </PageTransition>

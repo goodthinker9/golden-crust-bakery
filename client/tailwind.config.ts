@@ -42,7 +42,7 @@ export default {
 
       // ── Typography ────────────────────────────────────────
       fontFamily: {
-        display: ['Playfair Display', 'Georgia', 'serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
         sans:    ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
       },
       fontSize: {

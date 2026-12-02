@@ -9,6 +9,7 @@ import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
@@ -488,10 +489,18 @@ export default function OrderPage() {
     <PageTransition>
       <SEO title="Place an order" description="Pre-order pastries or book a celebration cake from Golden Crust Bakery." />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-        <h1 className="font-display text-4xl text-text-primary mb-2">Place an order</h1>
-        <p className="text-text-muted text-sm mb-10">Pre-order pastries or book a celebration cake. Pickup only.</p>
+      <EditorialPageHero
+        eyebrow="Pre-order"
+        title={<>Your morning,<br /><em>beautifully sorted.</em></>}
+        description="Choose your bakery, pickup day and the bakes you want us to save. We'll have them ready when you arrive."
+        image="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1400&q=85"
+        imageAlt="Fresh loaves of bread from the bakery"
+        stamp="Choose a pickup time"
+        stampDetail="We'll have your order ready"
+      />
 
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-14">
+        <div className="rounded-[2rem] border border-border bg-surface p-5 shadow-card sm:p-8">
         <ProgressBar step={step} total={STEPS.length} />
 
         <AnimatePresence mode="wait">
@@ -553,6 +562,7 @@ export default function OrderPage() {
             )}
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
     </PageTransition>
   );

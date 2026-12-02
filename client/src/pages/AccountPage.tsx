@@ -225,13 +225,14 @@ export default function AccountPage() {
     <PageTransition>
       <SEO title="My account" noIndex />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
-        <div className="flex items-start justify-between gap-4 mb-10 flex-wrap">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5 rounded-[2rem] border border-border bg-cream-100 p-6 sm:p-8">
           <div>
-            <h1 className="font-display text-3xl text-text-primary mb-1">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Your Golden Crust</p>
+            <h1 className="font-display text-4xl leading-tight text-text-primary md:text-5xl">
               {profile?.full_name ?? 'My account'}
             </h1>
-            <p className="text-text-muted text-sm">{user?.email}</p>
+            <p className="mt-2 text-sm text-text-secondary">{user?.email}</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => setEditingProfile(!editingProfile)}>
@@ -243,7 +244,7 @@ export default function AccountPage() {
 
         {/* Profile editor */}
         {editingProfile && (
-          <div className="bg-surface border border-border rounded-2xl p-6 mb-10">
+          <div className="mb-10 rounded-3xl border border-border bg-surface p-6 shadow-card">
             <h2 className="font-display text-lg text-text-primary mb-4">Edit profile</h2>
             <ProfileForm onSaved={() => setEditingProfile(false)} />
           </div>
@@ -251,7 +252,13 @@ export default function AccountPage() {
 
         {/* Order history */}
         <section>
-          <h2 className="font-display text-2xl text-text-primary mb-6">Order history</h2>
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Your orders</p>
+              <h2 className="font-display text-3xl text-text-primary md:text-4xl">Order history.</h2>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => navigate('/order')}>Order again</Button>
+          </div>
 
           {isLoading ? (
             <div className="flex flex-col gap-4">

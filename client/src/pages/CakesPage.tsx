@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useCakes } from '@/hooks/useProducts';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Chip } from '@/components/ui/Chip';
 import { Button } from '@/components/ui/Button';
@@ -16,7 +17,6 @@ import type { Product } from '@/types/api';
 export default function CakesPage() {
   const { data: cakes = [], isLoading, isError, refetch } = useCakes();
   const [builderCake, setBuilderCake] = useState<Product | null>(null);
-  const navigate = useNavigate();
 
   return (
     <PageTransition>
@@ -25,20 +25,17 @@ export default function CakesPage() {
         description="Custom-made celebration cakes for every occasion. Order 48 hours ahead. Available from our Marylebone and Notting Hill branches."
       />
 
-      {/* Hero */}
-      <section className="bg-brown-900 text-cream-50 py-20 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="font-sans text-xs tracking-widest uppercase text-brown-400 mb-4">Made to order</p>
-          <h1 className="font-display text-5xl md:text-7xl text-cream-50 mb-6 leading-tight">
-            Cakes built<br /><em className="text-gold-400">for the moment.</em>
-          </h1>
-          <p className="text-brown-400 text-lg max-w-xl mx-auto mb-8">
-            Every celebration cake is designed and made to order at our Marylebone studio.
-            Minimum 48 hours' notice — the results are worth the wait.
-          </p>
-          <Button size="lg" onClick={() => navigate('/order')} magnetic>Book a cake</Button>
-        </div>
-      </section>
+      <EditorialPageHero
+        eyebrow="Made to order · 48h notice"
+        title={<>A cake for<br /><em>your moment.</em></>}
+        description="Choose a design, size and flavour. We will make it fresh for your celebration and box it for collection."
+        image="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=1400&q=85"
+        imageAlt="A strawberry celebration cake"
+        stamp="Made to order"
+        stampDetail="Prepared fresh for your celebration"
+        primaryAction={{ label: 'Order a cake', to: '/order?cake=custom' }}
+        secondaryAction={{ label: 'See the menu', to: '/menu' }}
+      />
 
       {/* Lead time notice */}
       <div className="bg-gold-300/20 border-y border-gold-300/40 py-4 px-4 sm:px-6 text-center">

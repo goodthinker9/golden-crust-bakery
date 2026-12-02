@@ -42,7 +42,7 @@ export default function JournalPostPage() {
         type="article"
       />
 
-      <article className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
+      <article className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14">
         {/* Breadcrumb */}
         <nav className="text-xs text-text-muted mb-8 flex gap-2" aria-label="Breadcrumb">
           <Link to="/journal" className="hover:text-accent">Journal</Link>
@@ -51,25 +51,28 @@ export default function JournalPostPage() {
         </nav>
 
         {/* Meta */}
-        <div className="flex flex-wrap gap-1.5 mb-4">
+        <div className="mx-auto mb-5 flex max-w-3xl flex-wrap gap-1.5">
           {post.tags.map((t) => <Chip key={t} label={t} variant="muted" size="sm" />)}
         </div>
 
-        <h1 className="font-display text-4xl md:text-5xl text-text-primary leading-tight mb-4">
-          {post.title}
-        </h1>
+        <header className="mx-auto max-w-3xl">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">From the Golden Crust journal</p>
+          <h1 className="mb-5 font-display text-4xl leading-[0.98] tracking-tight text-text-primary md:text-6xl">
+            {post.title}
+          </h1>
 
-        <div className="flex gap-3 text-xs text-text-muted mb-8">
-          {post.published_at && (
-            <time dateTime={post.published_at}>
-              {new Date(post.published_at).toLocaleDateString('en-GB', {
-                day: 'numeric', month: 'long', year: 'numeric',
-              })}
-            </time>
-          )}
-          <span>·</span>
-          <span>{readingTime(post.body)} min read</span>
-        </div>
+          <div className="mb-8 flex gap-3 text-xs text-text-muted">
+            {post.published_at && (
+              <time dateTime={post.published_at}>
+                {new Date(post.published_at).toLocaleDateString('en-GB', {
+                  day: 'numeric', month: 'long', year: 'numeric',
+                })}
+              </time>
+            )}
+            <span>·</span>
+            <span>{readingTime(post.body)} min read</span>
+          </div>
+        </header>
 
         {/* Cover */}
         {post.cover_url && (
@@ -78,12 +81,12 @@ export default function JournalPostPage() {
             alt={post.title}
             width={1400}
             height={700}
-            className="w-full aspect-video rounded-3xl mb-10"
+            className="mb-12 aspect-[1.8] w-full rounded-[2rem] shadow-card-hover"
           />
         )}
 
         {/* Body (markdown) */}
-        <div className="prose prose-lg max-w-none
+        <div className="prose prose-lg mx-auto max-w-3xl
           prose-headings:font-display prose-headings:text-text-primary
           prose-p:text-text-secondary prose-p:leading-relaxed
           prose-a:text-accent prose-a:no-underline hover:prose-a:underline
@@ -96,7 +99,7 @@ export default function JournalPostPage() {
         </div>
 
         {/* Back link */}
-        <div className="mt-16 pt-8 border-t border-border">
+        <div className="mx-auto mt-16 max-w-3xl border-t border-border pt-8">
           <Link to="/journal" className="text-sm font-medium text-accent hover:underline">
             ← Back to the journal
           </Link>
