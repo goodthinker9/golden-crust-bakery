@@ -1,13 +1,11 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { authenticate, requireRole } from '../middleware/auth';
+import { authenticate } from '../middleware/auth';
 import {
   createOrder,
   listMyOrders,
   getMyOrder,
   cancelOrder,
-  listStaffOrders,
-  updateOrderStatus,
 } from '../controllers/orderController';
 
 const router = Router();

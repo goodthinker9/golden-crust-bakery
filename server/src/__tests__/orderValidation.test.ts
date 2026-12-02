@@ -2,7 +2,7 @@
  * Tests for order validation logic in orderService.
  * Uses mocked Supabase so no live DB is needed.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { validatePickupTime } from '../services/orderService';
 
 // ── validatePickupTime ────────────────────────────────────────

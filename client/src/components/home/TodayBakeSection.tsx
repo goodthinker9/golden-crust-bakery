@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
@@ -49,14 +50,14 @@ function TimeSlider({ value, onChange }: { value: number; onChange: (v: number) 
     window.removeEventListener('pointerup', handlePointerUp);
   }
 
-  function handlePointerDown(e: React.PointerEvent) {
+  function handlePointerDown(e: ReactPointerEvent) {
     isDragging.current = true;
     onChange(posToMins(e.clientX));
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
   }
 
-  function handleKeyDown(e: React.KeyboardEvent) {
+  function handleKeyDown(e: ReactKeyboardEvent) {
     if (e.key === 'ArrowRight') onChange(Math.min(TOTAL_MINS, value + STEP));
     if (e.key === 'ArrowLeft')  onChange(Math.max(0, value - STEP));
   }
