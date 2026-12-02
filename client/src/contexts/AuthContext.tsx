@@ -8,9 +8,9 @@ import {
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
-type Role = 'super_admin' | 'branch_manager' | 'staff' | 'customer';
+export type Role = 'super_admin' | 'branch_manager' | 'staff' | 'customer';
 
-interface Profile {
+export interface Profile {
   id: string;
   full_name: string | null;
   phone: string | null;
@@ -26,6 +26,8 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<void>;
   signOut: () => Promise<void>;
+  updateProfile: (data: { full_name?: string; phone?: string }) => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -36,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  async function fetchProfile(userId: string) {
+  async function fetchProfile(userId: string): Promise<void> {
     const { data } = await supabase
       .from('profiles')
       .select('id, full_name, phone, role')
@@ -46,20 +48,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    // Grab current session on mount
-    supabase.auth.getSession().then(({ data }) => {
+    // Grab current session on mount; keep loading=true until profile resolves
+    supabase.auth.getSession().then(async ({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      if (data.session?.user) fetchProfile(data.session.user.id);
-      setLoading(false);
+      if (data.session?.user) {
+        await fetchProfile(data.session.user.id);
+      }
+      setLoading(false); // only set after profile fetch completes
     });
 
-    // Subscribe to auth changes
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    // Subscribe to auth state changes (login, logout, token refresh)
+    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       setSession(newSession);
       setUser(newSession?.user ?? null);
       if (newSession?.user) {
-        fetchProfile(newSession.user.id);
+        await fetchProfile(newSession.user.id);
       } else {
         setProfile(null);
       }
@@ -84,6 +88,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     await supabase.auth.signOut();
+    setProfile(null);
+  }
+
+  async function updateProfile(updates: { full_name?: string; phone?: string }) {
+    if (!user) throw new Error('Not authenticated');
+    const { error } = await supabase
+      .from('profiles')
+      .update(updates)
+      .eq('id', user.id);
+    if (error) throw error;
+    await fetchProfile(user.id);
+  }
+
+  async function refreshProfile() {
+    if (user) await fetchProfile(user.id);
   }
 
   return (
@@ -97,6 +116,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
+        updateProfile,
+        refreshProfile,
       }}
     >
       {children}

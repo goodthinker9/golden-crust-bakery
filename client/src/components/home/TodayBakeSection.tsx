@@ -68,6 +68,7 @@ function TimeSlider({ value, onChange }: { value: number; onChange: (v: number) 
       <div
         ref={trackRef}
         className="relative h-2 bg-cream-200 dark:bg-brown-700 rounded-full cursor-pointer"
+        style={{ touchAction: 'none' }}
         onPointerDown={handlePointerDown}
         role="slider"
         aria-label="Time slider"

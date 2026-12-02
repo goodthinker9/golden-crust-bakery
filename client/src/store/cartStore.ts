@@ -7,19 +7,36 @@ export interface CartItem {
   quantity: number;
   branchId: string;
   branchName: string;
-  pickupTime?: string;
 }
+
+/** Returned by addItem when a branch conflict is detected. */
+export type AddItemResult =
+  | { ok: true }
+  | { ok: false; conflict: 'branch_mismatch'; existingBranch: string };
 
 interface CartState {
   items: CartItem[];
+  /** The branch all items belong to. Set on first add; changing it requires clearCart first. */
   branchId: string;
   branchName: string;
-  pickupTime: string;
+  pickupDate: string;   // ISO date "YYYY-MM-DD"
+  pickupTime: string;   // "HH:MM"
   isOpen: boolean;
 
   setBranch: (id: string, name: string) => void;
+  setPickupDate: (date: string) => void;
   setPickupTime: (time: string) => void;
-  addItem: (product: CartItem['product'], branchId: string, branchName: string) => void;
+  /**
+   * Add a product to the cart.
+   * Returns { ok: false, conflict: 'branch_mismatch' } if the cart already
+   * contains items from a different branch — the caller should ask the user
+   * to clear the cart or confirm branch switch before proceeding.
+   */
+  addItem: (
+    product: CartItem['product'],
+    branchId: string,
+    branchName: string
+  ) => AddItemResult;
   removeItem: (productId: string) => void;
   updateQty: (productId: string, qty: number) => void;
   clearCart: () => void;
@@ -37,28 +54,45 @@ export const useCart = create<CartState>()(
       items: [],
       branchId: '',
       branchName: '',
+      pickupDate: '',
       pickupTime: '',
       isOpen: false,
 
       setBranch: (id, name) => set({ branchId: id, branchName: name }),
+      setPickupDate: (date) => set({ pickupDate: date }),
       setPickupTime: (time) => set({ pickupTime: time }),
 
       addItem: (product, branchId, branchName) => {
-        const existing = get().items.find((i) => i.product.id === product.id);
+        const state = get();
+
+        // Block mixing branches
+        if (state.branchId && state.branchId !== branchId && state.items.length > 0) {
+          return { ok: false, conflict: 'branch_mismatch', existingBranch: state.branchName };
+        }
+
+        const existing = state.items.find((i) => i.product.id === product.id);
         if (existing) {
           set({
-            items: get().items.map((i) =>
+            items: state.items.map((i) =>
               i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
             ),
           });
         } else {
-          set({ items: [...get().items, { product, quantity: 1, branchId, branchName }] });
+          set({
+            items: [...state.items, { product, quantity: 1, branchId, branchName }],
+            branchId,
+            branchName,
+          });
         }
         set({ isOpen: true });
+        return { ok: true };
       },
 
       removeItem: (productId) =>
-        set({ items: get().items.filter((i) => i.product.id !== productId) }),
+        set((s) => {
+          const next = s.items.filter((i) => i.product.id !== productId);
+          return { items: next, ...(next.length === 0 ? { branchId: '', branchName: '' } : {}) };
+        }),
 
       updateQty: (productId, qty) => {
         if (qty <= 0) {
@@ -72,17 +106,23 @@ export const useCart = create<CartState>()(
         }
       },
 
-      clearCart: () => set({ items: [], pickupTime: '' }),
-      openCart: () => set({ isOpen: true }),
+      clearCart: () => set({ items: [], branchId: '', branchName: '', pickupDate: '', pickupTime: '' }),
+      openCart:  () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
-      toggleCart: () => set({ isOpen: !get().isOpen }),
+      toggleCart:() => set((s) => ({ isOpen: !s.isOpen })),
 
-      total: () => get().items.reduce((s, i) => s + i.product.price * i.quantity, 0),
+      total:     () => get().items.reduce((s, i) => s + i.product.price * i.quantity, 0),
       itemCount: () => get().items.reduce((s, i) => s + i.quantity, 0),
     }),
     {
       name: 'golden-crust-cart',
-      partialize: (s) => ({ items: s.items, branchId: s.branchId, branchName: s.branchName, pickupTime: s.pickupTime }),
+      partialize: (s) => ({
+        items: s.items,
+        branchId: s.branchId,
+        branchName: s.branchName,
+        pickupDate: s.pickupDate,
+        pickupTime: s.pickupTime,
+      }),
     }
   )
 );

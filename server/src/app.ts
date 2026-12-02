@@ -15,16 +15,20 @@ import { errorHandler, notFound } from './middleware/errorHandler';
 
 const app = express();
 
+// Trust the first proxy hop (required for rate-limiter IP detection behind Nginx/load-balancers)
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 
-// CORS
+// CORS — return 403 (not 500) for rejected origins
 const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',');
 app.use(
   cors({
     origin: (origin, cb) => {
       if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-      cb(new Error(`CORS: origin ${origin} not allowed`));
+      const err = Object.assign(new Error('CORS: origin not allowed'), { statusCode: 403 });
+      cb(err as Error);
     },
     credentials: true,
   })

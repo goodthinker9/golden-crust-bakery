@@ -2,7 +2,7 @@
 
 A full-stack, multi-branch bakery platform built as a portfolio/internship project.
 
-**Stack:** React + Vite + TypeScript · React Router · Tailwind CSS · Framer Motion · Lenis · TanStack Query · Node.js + Express + TypeScript · Supabase (Postgres + Auth + RLS + Storage)
+**Stack:** React + Vite + TypeScript · React Router · Tailwind CSS · Framer Motion · Lenis · TanStack Query · Node.js + Express + TypeScript · Supabase (Postgres + Auth + RLS + Storage) · Vitest + Supertest
 
 ---
 
@@ -11,11 +11,13 @@ A full-stack, multi-branch bakery platform built as a portfolio/internship proje
 ```
 golden-crust-bakery/
 ├── client/          React SPA (Vite)
-├── server/          Express API
+├── server/          Express API + Vitest tests
 ├── supabase/
 │   ├── migrations/  SQL migration files (run in order)
+│   ├── tests/       SQL RLS tests
 │   └── seed.sql     Sample data
-├── .env.example     (root — no env vars here)
+├── .github/
+│   └── workflows/ci.yml
 ├── package.json     Workspaces root
 └── README.md
 ```
@@ -49,8 +51,11 @@ npm install
 In the Supabase dashboard → SQL Editor, run each migration file **in order**:
 
 ```
-supabase/migrations/20240001_schema.sql
-supabase/migrations/20240002_rls.sql
+supabase/migrations/20240001_schema.sql   — base schema (all tables, enums, triggers)
+supabase/migrations/20240002_rls.sql      — Row Level Security policies + helper functions
+supabase/migrations/20240003_phase2.sql   — contact_messages, newsletter_subscribers
+supabase/migrations/20240004_security_fixes.sql — harden functions, block role changes, drop direct order inserts
+supabase/migrations/20240005_order_rpc.sql — create_order() Postgres function (Phase 3)
 ```
 
 Or use the Supabase CLI:
@@ -67,7 +72,7 @@ In the SQL Editor, run:
 supabase/seed.sql
 ```
 
-This creates 3 branches, 6 categories, 20 products, sample inventory, and 3 journal posts.
+This creates 3 branches, 6 categories, 20 products, 4 cakes, 4 coffees, branch inventory for today, and 6 journal posts.
 
 ### 5 — Configure environment variables
 
@@ -86,7 +91,9 @@ PORT=4000
 NODE_ENV=development
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_ANON_KEY=your-anon-public-key
 CORS_ORIGINS=http://localhost:5173
+BAKERY_TZ=Europe/London
 ```
 
 > ⚠ Never commit `.env` files. The `.gitignore` excludes them.
@@ -105,18 +112,66 @@ This starts both the client (port 5173) and the server (port 4000) concurrently.
 | API     | http://localhost:4000 |
 | Health  | http://localhost:4000/health |
 
+### 7 — Run tests
+
+```bash
+npm test
+```
+
+Runs server unit/integration tests with Vitest + Supertest.
+
 ---
 
-## API endpoints (Phase 1)
+## API endpoints
+
+### Public
 
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/health` | Server health check |
 | GET | `/api/branches` | List active branches |
 | GET | `/api/branches/:slug` | Single branch by slug |
+| GET | `/api/branches/:slug/today` | Today's inventory for a branch |
 | GET | `/api/categories` | All categories |
-| GET | `/api/products` | Products (filters: `category`, `branch`, `vegan`) |
-| GET | `/api/products/:slug` | Single product by slug |
+| GET | `/api/products` | Products (`category`, `branch`, `vegan`, `q`, `page`) |
+| GET | `/api/products/:slug` | Single product |
+| GET | `/api/cakes` / `/:slug` | Celebration cakes |
+| GET | `/api/coffee` / `/:slug` | Coffee & drinks |
+| GET | `/api/journal` / `/:slug` | Journal posts |
+| GET | `/api/reviews` | Approved reviews |
+| POST | `/api/contact` | Contact form (rate-limited) |
+| POST | `/api/newsletter` | Newsletter sign-up |
+
+### Protected (Bearer token required)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/orders` | Create an order (preorder or cake) |
+| GET | `/api/orders` | My order history |
+| GET | `/api/orders/:id` | My order detail |
+| POST | `/api/orders/:id/cancel` | Cancel pending order (≥ 2 h before pickup) |
+
+### Staff / Admin
+
+| Method | Path | Roles |
+|--------|------|-------|
+| GET | `/api/staff/orders` | `staff`, `branch_manager`, `super_admin` |
+| PATCH | `/api/staff/orders/:id/status` | `staff`, `branch_manager`, `super_admin` |
+
+---
+
+## Order flow (Phase 3)
+
+`/order` is a 4-step wizard:
+
+1. **Branch + pickup** — choose branch, date, and time (15-min slots within opening hours)
+2. **Items** — full menu with cake builder (size, flavour, message)
+3. **Your details** — prefilled from profile; login required (redirects back with cart preserved)
+4. **Review & confirm** — pay at pickup
+
+After submission: `/order/confirmation/:id` with an "Add to calendar" (.ics) download.
+
+Live status updates via Supabase Realtime — a toast fires when staff advance an order.
 
 ---
 
@@ -143,25 +198,29 @@ Both light and dark mode are supported via CSS variables and the `dark` class.
 | `super_admin` | Full access to everything |
 | `branch_manager` | Manage their assigned branch(es) |
 | `staff` | Read/update inventory and orders for their branch |
-| `customer` | Read public data, create and read their own orders |
+| `customer` | Read public data, place and read their own orders |
 
 ---
 
-## Phase 2 roadmap
+## Screenshots
 
-- Full product listing with filter/search UI
-- Branch detail pages with opening hours and maps
-- Order flow: pre-order, custom cake booking, catering enquiry
-- Journal post rendering (markdown/rich text)
-- Admin dashboard: inventory management, order status updates
-- Supabase Storage for product and branch images
-- Review submission and display
+> _Replace these placeholders with actual screenshots once deployed._
+
+| Page | Screenshot |
+|------|------------|
+| Home — hero | `docs/screenshots/home-hero.png` |
+| Home — today's bake | `docs/screenshots/home-bake.png` |
+| Menu | `docs/screenshots/menu.png` |
+| Order flow | `docs/screenshots/order.png` |
+| Account | `docs/screenshots/account.png` |
 
 ---
 
 ## Conventions
 
 - All TypeScript, strict mode
-- Prettier + ESLint enforced
+- Prettier + ESLint enforced; `npm run lint` to check
 - Server follows routes → controllers → services layering
-- RLS enforced on every Supabase table — the service role key is never sent to the browser
+- RLS enforced on every Supabase table — service role key never sent to the browser
+- Orders are created exclusively via the Express API (direct client inserts blocked by RLS)
+- Tests live in `server/src/__tests__/`; run with `npm test`
