@@ -16,13 +16,15 @@ const LocationsPage    = lazy(() => import('@/pages/LocationsPage'));
 const LocationItemPage = lazy(() => import('@/pages/LocationItemPage'));
 const JournalPage      = lazy(() => import('@/pages/JournalPage'));
 const JournalPostPage  = lazy(() => import('@/pages/JournalPostPage'));
-const OrderPage        = lazy(() => import('@/pages/OrderPage'));
+const OrderPage              = lazy(() => import('@/pages/OrderPage'));
+const OrderConfirmationPage  = lazy(() => import('@/pages/OrderConfirmationPage'));
 const AboutPage        = lazy(() => import('@/pages/AboutPage'));
 const ContactPage      = lazy(() => import('@/pages/ContactPage'));
 const LoginPage        = lazy(() => import('@/pages/LoginPage'));
 const RegisterPage     = lazy(() => import('@/pages/RegisterPage'));
 const AccountPage      = lazy(() => import('@/pages/AccountPage'));
 const AdminDashboard   = lazy(() => import('@/pages/admin/AdminDashboard'));
+const AdminOrders      = lazy(() => import('@/pages/admin/AdminOrders'));
 const NotFoundPage     = lazy(() => import('@/pages/NotFoundPage'));
 
 function PageFallback() {
@@ -54,6 +56,7 @@ export const router = createBrowserRouter([
       { path: 'journal',                  element: withSuspense(<JournalPage />) },
       { path: 'journal/:slug',            element: withSuspense(<JournalPostPage />) },
       { path: 'order',                    element: withSuspense(<OrderPage />) },
+      { path: 'order/confirmation/:id',   element: withSuspense(<OrderConfirmationPage />) },
       { path: 'about',                    element: withSuspense(<AboutPage />) },
       { path: 'contact',                  element: withSuspense(<ContactPage />) },
       { path: 'login',                    element: withSuspense(<LoginPage />) },
@@ -76,6 +79,7 @@ export const router = createBrowserRouter([
             element: <RoleRoute allowedRoles={['super_admin', 'branch_manager']} />,
             children: [
               { index: true, element: withSuspense(<AdminDashboard />) },
+              { path: 'orders', element: withSuspense(<AdminOrders />) },
             ],
           },
         ],

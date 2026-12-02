@@ -121,6 +121,43 @@ export interface ApiError {
   issues?: Array<{ path: string; message: string }>;
 }
 
+export interface Order {
+  id: string;
+  user_id?: string;
+  branch_id?: string;
+  type: OrderType;
+  status: OrderStatus;
+  pickup_time: string | null;
+  total: number;
+  notes: string | null;
+  created_at: string;
+  updated_at?: string;
+  branches?: Pick<Branch, 'id' | 'name' | 'slug' | 'address' | 'phone'> | null;
+  order_items?: OrderItem[];
+}
+
+export interface OrderItem {
+  id: string;
+  order_id?: string;
+  product_id?: string;
+  quantity: number;
+  unit_price: number;
+  customisation: Record<string, unknown> | null;
+  products?: Pick<Product, 'id' | 'name' | 'slug' | 'image_url' | 'price'> | null;
+}
+
+export interface CreateOrderPayload {
+  branch_id: string;
+  type: 'preorder' | 'cake';
+  pickup_time: string;   // ISO timestamp
+  notes?: string;
+  items: Array<{
+    product_id: string;
+    quantity: number;
+    customisation?: Record<string, unknown>;
+  }>;
+}
+
 export interface ContactFormData {
   name: string;
   email: string;

@@ -1,16 +1,558 @@
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useBranches } from '@/hooks/useBranches';
+import { useProducts, useCakes } from '@/hooks/useProducts';
+import { useCreateOrder } from '@/hooks/useOrders';
+import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/store/cartStore';
+import { useToast } from '@/components/ui/Toast';
+import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { Button } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { LazyImage } from '@/components/ui/LazyImage';
+import { pageVariants } from '@/lib/animations';
+import type { Branch, Product, CreateOrderPayload } from '@/types/api';
 
+// ── Step labels ───────────────────────────────────────────────
+const STEPS = ['Branch & time', 'Items', 'Your details', 'Confirm'];
+
+// ── Helpers ───────────────────────────────────────────────────
+function todayIso() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function slotTimes(opensAt: string, closesAt: string): string[] {
+  const slots: string[] = [];
+  const [oh, om] = opensAt.split(':').map(Number);
+  const [ch, cm] = closesAt.split(':').map(Number);
+  let mins = oh * 60 + om;
+  const end = ch * 60 + cm;
+  while (mins < end) {
+    slots.push(`${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`);
+    mins += 15;
+  }
+  return slots;
+}
+
+function toIso(date: string, time: string): string {
+  return `${date}T${time}:00+00:00`;
+}
+
+// ── Progress bar ──────────────────────────────────────────────
+function ProgressBar({ step, total }: { step: number; total: number }) {
+  return (
+    <div className="mb-10">
+      <div className="flex justify-between mb-3">
+        {STEPS.map((label, i) => (
+          <div key={label} className={`flex flex-col items-center gap-1 ${i <= step ? 'opacity-100' : 'opacity-40'}`}>
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
+              i < step  ? 'bg-accent border-accent text-cream-50' :
+              i === step ? 'border-accent text-accent' :
+                           'border-border text-text-muted'
+            }`}>
+              {i < step ? '✓' : i + 1}
+            </div>
+            <span className="hidden sm:block text-xs font-sans text-text-muted">{label}</span>
+          </div>
+        ))}
+      </div>
+      <div className="relative h-1 bg-cream-200 dark:bg-brown-700 rounded-full overflow-hidden">
+        <motion.div
+          className="absolute left-0 top-0 h-1 bg-accent rounded-full"
+          animate={{ width: `${((step + 1) / total) * 100}%` }}
+          transition={{ duration: 0.4 }}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ── Step 1: Branch + pickup ───────────────────────────────────
+function StepBranch({
+  branches,
+  orderType,
+  setOrderType,
+  selectedBranchId,
+  setSelectedBranchId,
+  pickupDate,
+  setPickupDate,
+  pickupTime,
+  setPickupTime,
+  onNext,
+}: {
+  branches: Branch[];
+  orderType: 'preorder' | 'cake';
+  setOrderType: (t: 'preorder' | 'cake') => void;
+  selectedBranchId: string;
+  setSelectedBranchId: (id: string) => void;
+  pickupDate: string;
+  setPickupDate: (d: string) => void;
+  pickupTime: string;
+  setPickupTime: (t: string) => void;
+  onNext: () => void;
+}) {
+  const branch = branches.find((b) => b.id === selectedBranchId);
+  const slots = branch ? slotTimes(branch.opens_at, branch.closes_at) : [];
+
+  // For cakes, minimum 2 days ahead
+  const minDate = orderType === 'cake'
+    ? new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString().split('T')[0]
+    : todayIso();
+
+  return (
+    <div className="flex flex-col gap-7">
+      {/* Order type */}
+      <div>
+        <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-3">Order type</p>
+        <div className="flex gap-3">
+          {(['preorder', 'cake'] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setOrderType(t)}
+              className={`px-5 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+                orderType === t ? 'bg-accent text-cream-50 border-accent' : 'border-border text-text-secondary hover:border-accent'
+              }`}
+            >
+              {t === 'preorder' ? 'Pre-order pastries' : 'Celebration cake'}
+            </button>
+          ))}
+        </div>
+        {orderType === 'cake' && (
+          <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
+            ⏱ Celebration cakes require at least 48 hours' notice.
+          </p>
+        )}
+      </div>
+
+      {/* Branch */}
+      <div>
+        <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-3">Branch</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {branches.map((b) => (
+            <button
+              key={b.id}
+              onClick={() => { setSelectedBranchId(b.id); setPickupTime(''); }}
+              className={`p-4 rounded-2xl border text-left transition-all ${
+                selectedBranchId === b.id ? 'border-accent bg-gold-300/10' : 'border-border hover:border-accent/60'
+              }`}
+            >
+              <p className="font-sans font-medium text-text-primary text-sm">{b.name.replace('Golden Crust – ', '')}</p>
+              <p className="text-xs text-text-muted mt-0.5">{b.opens_at}–{b.closes_at}</p>
+              <p className="text-xs text-text-muted">{b.address.split(',')[0]}</p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Date */}
+      {selectedBranchId && (
+        <div>
+          <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-3">Pickup date</p>
+          <input
+            type="date"
+            value={pickupDate}
+            min={minDate}
+            onChange={(e) => { setPickupDate(e.target.value); setPickupTime(''); }}
+            className="h-11 px-3 rounded-xl border border-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+          />
+        </div>
+      )}
+
+      {/* Time slots */}
+      {pickupDate && branch && (
+        <div>
+          <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-3">Pickup time</p>
+          <div className="flex flex-wrap gap-2">
+            {slots.map((slot) => (
+              <button
+                key={slot}
+                onClick={() => setPickupTime(slot)}
+                className={`px-3 py-1.5 rounded-xl border text-sm font-mono transition-colors ${
+                  pickupTime === slot ? 'bg-accent text-cream-50 border-accent' : 'border-border text-text-secondary hover:border-accent'
+                }`}
+              >
+                {slot}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <Button
+        disabled={!selectedBranchId || !pickupDate || !pickupTime}
+        onClick={onNext}
+        size="lg"
+        className="mt-2 self-start"
+      >
+        Continue to items →
+      </Button>
+    </div>
+  );
+}
+
+// ── Step 2: Items ─────────────────────────────────────────────
+function StepItems({
+  orderType,
+  items,
+  setItems,
+  onNext,
+  onBack,
+}: {
+  orderType: 'preorder' | 'cake';
+  items: CreateOrderPayload['items'];
+  setItems: (items: CreateOrderPayload['items']) => void;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  const { data: products = [], isLoading: loadingProducts } = useProducts({
+    category: orderType === 'cake' ? 'cakes' : 'pastries',
+  });
+  const { data: cakes = [] } = useCakes();
+  const displayProducts = (orderType === 'cake' ? cakes : products) as Product[];
+
+  function toggleItem(product: Product) {
+    const existing = items.find((i) => i.product_id === product.id);
+    if (existing) {
+      setItems(items.filter((i) => i.product_id !== product.id));
+    } else {
+      setItems([...items, { product_id: product.id, quantity: 1 }]);
+    }
+  }
+
+  function setQty(productId: string, qty: number) {
+    if (qty <= 0) {
+      setItems(items.filter((i) => i.product_id !== productId));
+    } else {
+      setItems(items.map((i) => i.product_id === productId ? { ...i, quantity: qty } : i));
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {loadingProducts ? (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-2xl" />)}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          {displayProducts.map((product) => {
+            const inOrder = items.find((i) => i.product_id === product.id);
+            return (
+              <div
+                key={product.id}
+                className={`relative rounded-2xl border overflow-hidden cursor-pointer transition-all ${
+                  inOrder ? 'ring-2 ring-accent ring-offset-2 ring-offset-background border-accent' : 'border-border hover:border-accent/60'
+                }`}
+                onClick={() => toggleItem(product)}
+              >
+                <LazyImage
+                  src={product.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=70'}
+                  alt={product.name}
+                  width={400}
+                  height={300}
+                  className="w-full aspect-[4/3]"
+                />
+                <div className="p-3">
+                  <p className="font-sans font-medium text-text-primary text-sm leading-tight">{product.name}</p>
+                  <p className="text-xs text-text-muted mt-0.5">£{product.price.toFixed(2)}</p>
+                </div>
+                {inOrder && (
+                  <div
+                    className="absolute bottom-10 right-2 flex items-center gap-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button onClick={() => setQty(product.id, inOrder.quantity - 1)} className="w-6 h-6 rounded-full bg-background border border-border text-sm flex items-center justify-center">−</button>
+                    <span className="tabular-nums text-sm font-medium w-5 text-center">{inOrder.quantity}</span>
+                    <button onClick={() => setQty(product.id, inOrder.quantity + 1)} className="w-6 h-6 rounded-full bg-background border border-border text-sm flex items-center justify-center">+</button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {items.length === 0 && (
+        <p className="text-sm text-text-muted">Select at least one item to continue.</p>
+      )}
+
+      <div className="flex gap-3 mt-2">
+        <Button variant="outline" onClick={onBack}>← Back</Button>
+        <Button onClick={onNext} disabled={items.length === 0}>Continue →</Button>
+      </div>
+    </div>
+  );
+}
+
+// ── Step 3: Details ───────────────────────────────────────────
+function StepDetails({
+  profile,
+  notes,
+  setNotes,
+  onNext,
+  onBack,
+}: {
+  profile: { full_name: string | null; phone: string | null } | null;
+  notes: string;
+  setNotes: (n: string) => void;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-6 max-w-md">
+      <div className="bg-surface border border-border rounded-2xl p-5">
+        <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-3">Your details</p>
+        <p className="font-medium text-text-primary">{profile?.full_name ?? '—'}</p>
+        <p className="text-sm text-text-muted">{profile?.phone ?? 'No phone on file'}</p>
+        <p className="text-xs text-text-muted mt-2">
+          Update your name or phone on the{' '}
+          <a href="/account" className="text-accent hover:underline">account page</a>.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="order-notes" className="text-sm font-medium text-text-secondary">
+          Order notes (optional)
+        </label>
+        <textarea
+          id="order-notes"
+          rows={3}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          maxLength={500}
+          placeholder="Any special instructions, allergies we should know about..."
+          className="px-3 py-2.5 rounded-xl border border-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent resize-none"
+        />
+      </div>
+
+      <div className="flex gap-3 mt-2">
+        <Button variant="outline" onClick={onBack}>← Back</Button>
+        <Button onClick={onNext}>Review order →</Button>
+      </div>
+    </div>
+  );
+}
+
+// ── Step 4: Review + confirm ──────────────────────────────────
+function StepReview({
+  branch,
+  pickupDate,
+  pickupTime,
+  orderType,
+  items,
+  notes,
+  products,
+  onConfirm,
+  onBack,
+  isSubmitting,
+}: {
+  branch: Branch | undefined;
+  pickupDate: string;
+  pickupTime: string;
+  orderType: 'preorder' | 'cake';
+  items: CreateOrderPayload['items'];
+  notes: string;
+  products: Product[];
+  onConfirm: () => void;
+  onBack: () => void;
+  isSubmitting: boolean;
+}) {
+  const productMap = new Map(products.map((p) => [p.id, p]));
+  const total = items.reduce((s, item) => {
+    const p = productMap.get(item.product_id);
+    return s + (p?.price ?? 0) * item.quantity;
+  }, 0);
+
+  return (
+    <div className="flex flex-col gap-6 max-w-md">
+      {/* Summary */}
+      <div className="bg-surface border border-border rounded-2xl p-5 flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <span className="text-text-muted">Branch</span>
+          <span className="font-medium text-text-primary">{branch?.name.replace('Golden Crust – ', '') ?? '—'}</span>
+          <span className="text-text-muted">Pickup</span>
+          <span className="font-medium text-text-primary tabular-nums">{pickupDate} at {pickupTime}</span>
+          <span className="text-text-muted">Type</span>
+          <span className="font-medium text-text-primary capitalize">{orderType}</span>
+        </div>
+
+        <hr className="border-border" />
+
+        <ul className="flex flex-col gap-2">
+          {items.map((item) => {
+            const product = productMap.get(item.product_id);
+            return (
+              <li key={item.product_id} className="flex justify-between text-sm">
+                <span className="text-text-secondary">{product?.name ?? item.product_id} × {item.quantity}</span>
+                <span className="tabular-nums font-medium">£{((product?.price ?? 0) * item.quantity).toFixed(2)}</span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="flex justify-between font-semibold">
+          <span>Total</span>
+          <span className="tabular-nums">£{total.toFixed(2)}</span>
+        </div>
+      </div>
+
+      {/* Payment method */}
+      <div className="bg-gold-300/10 border border-gold-300/40 rounded-2xl p-4">
+        <p className="text-sm font-sans font-semibold text-brown-700 dark:text-gold-300 mb-1">💳 Pay at pickup</p>
+        <p className="text-xs text-text-muted">
+          Payment is collected in store when you collect your order.
+          We accept card and cash.
+          {/* PaymentMethod component — ready for Stripe/Chapa integration in a future phase */}
+        </p>
+      </div>
+
+      {notes && (
+        <div className="text-sm text-text-secondary bg-cream-100 dark:bg-brown-800 rounded-xl p-3">
+          <span className="font-medium">Notes: </span>{notes}
+        </div>
+      )}
+
+      <div className="flex gap-3 mt-2">
+        <Button variant="outline" onClick={onBack} disabled={isSubmitting}>← Back</Button>
+        <Button onClick={onConfirm} loading={isSubmitting} magnetic>Place order</Button>
+      </div>
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────
 export default function OrderPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { user, profile, loading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const { data: branches = [], isLoading: loadingBranches } = useBranches();
+  const { data: allProducts = [] } = useProducts();
+  const { data: cakeProducts = [] } = useCakes();
+  const cart = useCart();
+  const createOrder = useCreateOrder();
+
+  const [step, setStep] = useState(0);
+  const [orderType, setOrderType] = useState<'preorder' | 'cake'>(
+    searchParams.get('cake') ? 'cake' : 'preorder'
+  );
+  const [selectedBranchId, setSelectedBranchId] = useState(cart.branchId ?? '');
+  const [pickupDate, setPickupDate] = useState(cart.pickupDate ?? todayIso());
+  const [pickupTime, setPickupTime] = useState(cart.pickupTime ?? '');
+  const [orderItems, setOrderItems] = useState<CreateOrderPayload['items']>(
+    cart.items.map((i) => ({ product_id: i.product.id, quantity: i.quantity }))
+  );
+  const [notes, setNotes] = useState('');
+
+  // Redirect to login if not authenticated (preserve state via URL)
+  useEffect(() => {
+    if (!authLoading && !user && step >= 2) {
+      navigate('/login', { state: { from: '/order' } });
+    }
+  }, [authLoading, user, step, navigate]);
+
+  if (loadingBranches) {
+    return (
+      <PageTransition>
+        <div className="max-w-3xl mx-auto px-4 py-16">
+          <Skeleton className="h-10 w-48 mb-8" />
+          <Skeleton className="h-64 w-full rounded-3xl" />
+        </div>
+      </PageTransition>
+    );
+  }
+
+  async function handleConfirm() {
+    if (!user) { navigate('/login', { state: { from: '/order' } }); return; }
+
+    try {
+      const orderId = await createOrder.mutateAsync({
+        branch_id:   selectedBranchId,
+        type:        orderType,
+        pickup_time: toIso(pickupDate, pickupTime),
+        notes:       notes || undefined,
+        items:       orderItems,
+      });
+      cart.clearCart();
+      navigate(`/order/confirmation/${orderId}`);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Order failed. Please try again.', 'error');
+    }
+  }
+
+  const allProductsArr = [...(allProducts as Product[]), ...(cakeProducts as Product[])];
+
   return (
     <PageTransition>
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16">
-        <SectionHeader
-          eyebrow="Preorder · Custom cakes · Catering"
-          title="Place an order"
-          className="mb-10"
-        />
-        <p className="text-text-muted text-sm">Order form — coming in Phase 2.</p>
+      <SEO title="Place an order" description="Pre-order pastries or book a celebration cake from Golden Crust Bakery." />
+
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+        <h1 className="font-display text-4xl text-text-primary mb-2">Place an order</h1>
+        <p className="text-text-muted text-sm mb-10">Pre-order pastries or book a celebration cake. Pickup only.</p>
+
+        <ProgressBar step={step} total={STEPS.length} />
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={step}
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+          >
+            {step === 0 && (
+              <StepBranch
+                branches={branches as Branch[]}
+                orderType={orderType}
+                setOrderType={setOrderType}
+                selectedBranchId={selectedBranchId}
+                setSelectedBranchId={setSelectedBranchId}
+                pickupDate={pickupDate}
+                setPickupDate={setPickupDate}
+                pickupTime={pickupTime}
+                setPickupTime={setPickupTime}
+                onNext={() => setStep(1)}
+              />
+            )}
+            {step === 1 && (
+              <StepItems
+                orderType={orderType}
+                items={orderItems}
+                setItems={setOrderItems}
+                onNext={() => {
+                  if (!user) { navigate('/login', { state: { from: '/order' } }); return; }
+                  setStep(2);
+                }}
+                onBack={() => setStep(0)}
+              />
+            )}
+            {step === 2 && (
+              <StepDetails
+                profile={profile}
+                notes={notes}
+                setNotes={setNotes}
+                onNext={() => setStep(3)}
+                onBack={() => setStep(1)}
+              />
+            )}
+            {step === 3 && (
+              <StepReview
+                branch={(branches as Branch[]).find((b) => b.id === selectedBranchId)}
+                pickupDate={pickupDate}
+                pickupTime={pickupTime}
+                orderType={orderType}
+                items={orderItems}
+                notes={notes}
+                products={allProductsArr}
+                onConfirm={handleConfirm}
+                onBack={() => setStep(2)}
+                isSubmitting={createOrder.isPending}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </PageTransition>
   );
