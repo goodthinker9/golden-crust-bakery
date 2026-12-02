@@ -11,6 +11,8 @@ import coffeeRoutes   from './routes/coffee';
 import journalRoutes  from './routes/journal';
 import reviewRoutes   from './routes/reviews';
 import contactRoutes  from './routes/contact';
+import orderRoutes    from './routes/orders';
+import staffRoutes    from './routes/staff';
 import { errorHandler, notFound } from './middleware/errorHandler';
 
 const app = express();
@@ -64,6 +66,8 @@ app.use('/api/coffee',     coffeeRoutes);
 app.use('/api/journal',    journalRoutes);
 app.use('/api/reviews',    reviewRoutes);
 app.use('/api',            contactRoutes);  // POST /api/contact, POST /api/newsletter
+app.use('/api/orders',     orderRoutes);
+app.use('/api/staff',      staffRoutes);
 
 // 404 and global error handler (must come last)
 app.use(notFound);
