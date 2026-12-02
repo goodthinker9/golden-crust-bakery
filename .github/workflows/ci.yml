@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: Typecheck · Lint · Test · Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck (server)
+        run: npm run typecheck --workspace=server
+
+      - name: Typecheck (client)
+        run: npm run typecheck --workspace=client
+
+      - name: Lint
+        run: npm run lint
+        # Lint failures are warnings in development; treat as errors in CI
+        env:
+          CI: true
+
+      - name: Test
+        run: npm test
+        env:
+          NODE_ENV: test
+          SUPABASE_URL: https://placeholder.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: placeholder
+          SUPABASE_ANON_KEY: placeholder
+          CORS_ORIGINS: http://localhost:5173
+          BAKERY_TZ: Europe/London
+
+      - name: Build (server)
+        run: npm run build --workspace=server
+
+      - name: Build (client)
+        run: npm run build --workspace=client
+        env:
+          VITE_SUPABASE_URL: https://placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: placeholder
+          VITE_API_URL: http://localhost:4000
