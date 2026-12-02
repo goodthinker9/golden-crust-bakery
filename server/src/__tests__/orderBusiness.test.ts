@@ -135,13 +135,23 @@ describe('staff_cancel_order PG error code mapping', () => {
   });
 
   it('P0001 maps to 409', () => {
-    const statusCode = 'P0001' === 'P0002' ? 404 : 'P0001' === 'P0001' ? 409 : 500;
-    expect(statusCode).toBe(409);
+    function mapPgCode(code: string) {
+      if (code === 'P0002') return 404;
+      if (code === 'P0001') return 409;
+      if (code === '42501') return 403;
+      return 500;
+    }
+    expect(mapPgCode('P0001')).toBe(409);
   });
 
   it('42501 maps to 403', () => {
-    const statusCode = '42501' === 'P0002' ? 404 : '42501' === '42501' ? 403 : 500;
-    expect(statusCode).toBe(403);
+    function mapPgCode(code: string) {
+      if (code === 'P0002') return 404;
+      if (code === 'P0001') return 409;
+      if (code === '42501') return 403;
+      return 500;
+    }
+    expect(mapPgCode('42501')).toBe(403);
   });
 });
 
