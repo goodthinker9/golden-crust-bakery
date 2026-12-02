@@ -21,12 +21,14 @@ const createOrderSchema = z.object({
 });
 
 const statusSchema = z.object({
+  // Validate against the full set of valid target statuses
   status: z.enum(['confirmed', 'ready', 'collected', 'cancelled']),
 });
 
 const staffQuerySchema = z.object({
   branch: z.string().uuid().optional(),
-  status: z.string().optional(),
+  // Validate status query param as an enum too
+  status: z.enum(['pending', 'confirmed', 'ready', 'collected', 'cancelled']).optional(),
   date:   z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
@@ -120,6 +122,15 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
 
     await orderService.advanceOrderStatus(req.params.id as string, status, branchIds);
     res.json({ message: 'Status updated' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function staffCancelOrder(req: Request, res: Response, next: NextFunction) {
+  try {
+    await orderService.staffCancelOrder(req.params.id as string, req.user!.id);
+    res.json({ message: 'Order cancelled' });
   } catch (err) {
     next(err);
   }
