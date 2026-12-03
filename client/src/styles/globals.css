@@ -1,10 +1,11 @@
+@import './hero.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ──────────────────────────────────────────────────────────────
-   CSS Custom Properties — Design Tokens
-   ────────────────────────────────────────────────────────────── */
+/* --------------------------------------------------------------
+   CSS Custom Properties â€” Design Tokens
+   -------------------------------------------------------------- */
 :root {
   /* Raw palette */
   --color-cream-50:  #fbf7ef;
@@ -48,9 +49,9 @@
   --color-accent-hover:  var(--color-gold-300);
 }
 
-/* ──────────────────────────────────────────────────────────────
+/* --------------------------------------------------------------
    Base resets & defaults
-   ────────────────────────────────────────────────────────────── */
+   -------------------------------------------------------------- */
 @layer base {
   *,
   *::before,
@@ -118,7 +119,7 @@
 }
 
 /* Editorial bakery layout */
-/* ── Section primitives (Fika-style typography) ─────────────── */
+/* -- Section primitives (Fika-style typography) --------------- */
 .section-eyebrow {
   font: 600 0.68rem/1.4 'DM Sans', sans-serif;
   letter-spacing: 0.16em;
@@ -142,7 +143,7 @@
   background: var(--color-cream-100);
 }
 
-/* ── Brew calculator ──────────────────────────────────────── */
+/* -- Brew calculator ---------------------------------------- */
 .brew-calc {
   border: 1px solid rgb(40 23 15 / 0.1);
   border-radius: 1.25rem;
@@ -205,7 +206,7 @@
   color: var(--color-brown-400);
 }
 
-/* ── Cake builder ─────────────────────────────────────────── */
+/* -- Cake builder ------------------------------------------- */
 .cake-builder {
   border: 1px solid rgb(40 23 15 / 0.1);
   border-radius: 1.25rem;
@@ -312,7 +313,7 @@
   background: var(--color-brown-700);
 }
 
-/* ── Location tabs ────────────────────────────────────────── */
+/* -- Location tabs ------------------------------------------ */
 .location-tab {
   display: flex;
   align-items: center;
@@ -371,7 +372,7 @@
   color: #16a34a;
 }
 
-/* ── Review notes (draggable) ──────────────────────────────── */
+/* -- Review notes (draggable) -------------------------------- */
 .review-note {
   display: flex;
   flex-direction: column;
@@ -408,7 +409,7 @@
   color: var(--color-brown-600);
 }
 
-/* ── Nav shell ─────────────────────────────────────────────── */
+/* -- Nav shell ----------------------------------------------- */
 .nav-shell {
   height: 62px;
   max-width: 1160px;
@@ -553,288 +554,9 @@
   font: 500 0.7rem/1.4 'DM Sans', sans-serif;
 }
 
-.home-hero {
-  position: relative;
-  min-height: min(900px, 100svh);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--color-cream-100);
-}
-
-.home-hero__backdrop {
-  position: absolute;
-  z-index: -2;
-  inset: -1rem;
-  background-position: center;
-  background-size: cover;
-  filter: blur(5px);
-  transform: scale(1.04);
-}
-
-.home-hero__veil {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(251 247 239 / 0.76), rgb(251 247 239 / 0.58) 48%, rgb(251 247 239 / 0.78));
-}
-
-.home-hero__content {
-  position: relative;
-  z-index: 1;
-  width: min(100% - 2rem, 72rem);
-  margin: 0 auto;
-  padding: 5.5rem 0 6.75rem;
-  text-align: center;
-}
-
-.home-hero__title-wrap {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-}
-
-.home-hero__title {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: center;
-  gap: 0 2.5rem;
-  margin: 1.1rem 0 0;
-  color: var(--color-brown-900);
-  font: 900 clamp(4.5rem, 11.5vw, 10rem)/0.84 'Fraunces', Georgia, serif;
-  letter-spacing: -0.085em;
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* Second phrase (Gone by noon.) is offset right and italic — Fika diagonal */
-.home-hero__title-line2 {
-  font-style: italic;
-  font-weight: 600;
-  color: var(--color-brown-700);
-  align-self: start;
-  transform: translateX(1.25rem);
-}
-
-.home-hero__pastry {
-  position: absolute;
-  z-index: 2;
-  top: 39%;
-  left: 59%;
-  width: clamp(9rem, 17vw, 17rem);
-  aspect-ratio: 1.7;
-  border-radius: 50%;
-  clip-path: ellipse(49% 44% at 50% 50%);
-  object-fit: cover;
-  filter: saturate(1.25) brightness(1.08) drop-shadow(0 0.7rem 0.75rem rgb(40 23 15 / 0.2));
-  pointer-events: none;
-}
-
-.home-hero__availability {
-  position: absolute;
-  z-index: 3;
-  top: 47%;
-  left: 66%;
-  width: min(17rem, 40vw);
-  border: 1px solid rgb(40 23 15 / 0.12);
-  border-top: 0.35rem solid var(--color-gold-500);
-  border-radius: 0.8rem;
-  background: rgb(255 253 248 / 0.97);
-  box-shadow: 0 1rem 2.5rem rgb(40 23 15 / 0.18);
-  text-align: left;
-}
-
-.home-hero__availability-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.75rem;
-  color: var(--color-brown-900);
-  text-decoration: none;
-}
-
-.home-hero__availability-image {
-  width: 4.25rem;
-  height: 3.75rem;
-  flex: 0 0 auto;
-  border-radius: 0.55rem;
-  object-fit: cover;
-}
-
-.home-hero__availability-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.15rem;
-  font: 500 0.75rem/1.35 'DM Sans', sans-serif;
-}
-
-.home-hero__availability-copy strong {
-  overflow: hidden;
-  font-size: 0.9rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-hero__availability-copy small {
-  display: block;
-  color: var(--color-brown-600);
-  font-size: 0.68rem;
-}
-
-.home-hero__availability-badge {
-  align-self: flex-start;
-  color: var(--color-brown-600);
-  font: 700 0.58rem/1.2 'DM Mono', monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.home-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.8rem;
-}
-
-.home-hero__cta {
-  display: inline-flex;
-  min-height: 3.25rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  border-radius: 9999px;
-  padding: 0.75rem 1.75rem;
-  font: 500 0.95rem/1.2 'DM Sans', sans-serif;
-  text-decoration: none;
-  transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
-}
-
-.home-hero__cta:hover {
-  transform: translateY(-2px);
-}
-
-.home-hero__cta--primary {
-  background: var(--color-brown-900);
-  color: var(--color-cream-50);
-}
-
-.home-hero__cta--primary:hover {
-  background: var(--color-brown-700);
-}
-
-.home-hero__cta--outline {
-  border: 1px solid rgb(40 23 15 / 0.22);
-  background: rgb(255 253 248 / 0.42);
-  color: var(--color-brown-900);
-}
-
-.home-hero__cta--outline:hover {
-  background: var(--color-cream-50);
-}
-
-.home-hero__marquee {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-top: 1px solid rgb(40 23 15 / 0.12);
-  background: rgb(251 247 239 / 0.7);
-  padding: 1rem 0;
-  backdrop-filter: blur(12px);
-}
-
-@media (max-width: 767px) {
-  .nav-shell {
-    height: 56px;
-    padding-left: 0.8rem;
-  }
-
-  .editorial-hero {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding-top: 3rem;
-    padding-bottom: 3.5rem;
-  }
-
-  .editorial-hero__title {
-    max-width: 11ch;
-    font-size: clamp(3.4rem, 14vw, 5.5rem);
-  }
-
-  .editorial-hero__art {
-    aspect-ratio: 1.18;
-  }
-
-  .home-hero {
-    min-height: 100svh;
-  }
-
-  .home-hero__content {
-    width: min(100% - 2rem, 34rem);
-    padding: 4.75rem 0 6.5rem;
-  }
-
-  .home-hero__title {
-    font-size: clamp(3.5rem, 15vw, 5.5rem);
-    line-height: 0.9;
-    gap: 0 1rem;
-  }
-
-  .home-hero__title-line2 {
-    transform: translateX(0.75rem);
-  }
-
-  .home-hero__pastry {
-    top: 35%;
-    left: 64%;
-    width: clamp(6.5rem, 29vw, 9rem);
-  }
-
-  .home-hero__availability {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: min(17rem, calc(100vw - 3rem));
-    margin: -0.35rem auto 0;
-  }
-
-  .home-hero__availability-image {
-    width: 3.5rem;
-    height: 3.25rem;
-  }
-
-  .home-hero__actions {
-    margin-top: 1.35rem;
-  }
-
-  .home-hero__cta {
-    min-height: 3rem;
-    padding-inline: 1.25rem;
-    font-size: 0.88rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .home-hero__title {
-    font-size: clamp(2.9rem, 17vw, 3.6rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .editorial-hero__image {
-    transition: none;
-    transform: none;
-  }
-}
-
-/* ──────────────────────────────────────────────────────────────
+/* --------------------------------------------------------------
    Utility classes not covered by Tailwind config
-   ────────────────────────────────────────────────────────────── */
+   -------------------------------------------------------------- */
 @layer utilities {
   .text-balance {
     text-wrap: balance;

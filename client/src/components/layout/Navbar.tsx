@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/store/cartStore';
 import { CartDrawer } from '@/components/cart/CartDrawer';
+import { MenuDropdown } from '@/components/layout/MenuDropdown';
 import { Button } from '@/components/ui/Button';
 import { useBranches } from '@/hooks/useBranches';
 import { clsx } from 'clsx';
@@ -34,6 +35,7 @@ function isBranchOpen(branch: Branch, now: Date) {
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const { user, signOut } = useAuth();
   const { itemCount, toggleCart } = useCart();
@@ -89,7 +91,28 @@ export function Navbar() {
 
           {/* Desktop nav */}
           <ul className="hidden md:flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
+            {/* Menu — mega-dropdown trigger (reference behaviour) */}
+            <li
+              className="relative"
+              onMouseEnter={() => setMegaOpen(true)}
+              onMouseLeave={() => setMegaOpen(false)}
+            >
+              <NavLink
+                to="/menu"
+                className={({ isActive }) =>
+                  clsx(
+                    'px-3 py-2 rounded-full text-sm font-sans font-medium transition-colors duration-150',
+                    isActive
+                      ? 'text-accent'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800'
+                  )
+                }
+              >
+                Menu <span aria-hidden className="text-[0.6em] align-middle">▾</span>
+              </NavLink>
+              <MenuDropdown open={megaOpen} onClose={() => setMegaOpen(false)} />
+            </li>
+            {NAV_LINKS.slice(1).map((link) => (
               <li key={link.to}>
                 <NavLink
                   to={link.to}

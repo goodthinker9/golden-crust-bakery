@@ -164,7 +164,7 @@ export default function TodayBakeSection() {
   }
 
   return (
-    <section className="bg-cream-100 dark:bg-brown-800 py-20 px-4 sm:px-6 overflow-hidden">
+    <section id="todays-bake" className="bg-cream-100 dark:bg-brown-800 py-20 px-4 sm:px-6 overflow-hidden">
       <div className="max-w-5xl mx-auto">
         <SectionHeader
           eyebrow="05:40 — Today's bake"
