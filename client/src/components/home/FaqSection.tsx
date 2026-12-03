@@ -56,6 +56,13 @@ const FAQS = [
 
 const CATEGORIES = ['all', 'ordering', 'dietary', 'events'];
 
+const CATEGORY_LABELS: Record<string, string> = {
+  all: `All ${FAQS.length}`,
+  ordering: `Ordering ${FAQS.filter(f => f.category === 'ordering').length}`,
+  dietary: `Dietary ${FAQS.filter(f => f.category === 'dietary').length}`,
+  events: `Events ${FAQS.filter(f => f.category === 'events').length}`,
+};
+
 export default function FaqSection() {
   const [activeCategory, setActiveCategory] = useState('all');
 
@@ -65,18 +72,19 @@ export default function FaqSection() {
     <section className="bg-cream-100 dark:bg-brown-800 py-20 px-4 sm:px-6">
       <div className="max-w-3xl mx-auto">
         <SectionHeader
-          eyebrow="Common questions"
-          title="FAQ"
+          eyebrow="Good to know"
+          title={<>Before you<br /><em>come by.</em></>}
+          subtitle="The short answers. For anything else, write to us."
           align="center"
           className="mb-10"
         />
 
-        {/* Category filter chips */}
+        {/* Category filter chips with counts */}
         <div className="flex flex-wrap gap-2 justify-center mb-8" role="group" aria-label="Filter FAQ by category">
           {CATEGORIES.map((cat) => (
             <Tag
               key={cat}
-              label={cat.charAt(0).toUpperCase() + cat.slice(1)}
+              label={CATEGORY_LABELS[cat] ?? cat}
               active={activeCategory === cat}
               onClick={() => setActiveCategory(cat)}
             />

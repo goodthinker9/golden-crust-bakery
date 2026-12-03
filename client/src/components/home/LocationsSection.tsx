@@ -5,18 +5,25 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
+import { HomeDataNotice } from '@/components/home/HomeDataNotice';
+import { getLondonTimeParts } from '@/lib/londonTime';
 import type { Branch } from '@/types/api';
 
 function isOpen(opensAt: string, closesAt: string) {
-  const now = new Date();
+  const { hour, minute } = getLondonTimeParts(new Date());
   const [oh, om] = opensAt.split(':').map(Number);
   const [ch, cm] = closesAt.split(':').map(Number);
-  const mins = now.getHours() * 60 + now.getMinutes();
+  const mins = hour * 60 + minute;
   return mins >= oh * 60 + om && mins < ch * 60 + cm;
 }
 
 export default function LocationsSection() {
-  const { data: branches = [], isLoading } = useBranches();
+  const {
+    data: branches = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useBranches();
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -29,8 +36,8 @@ export default function LocationsSection() {
     <section className="bg-cream-100 dark:bg-brown-800 py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <SectionHeader
-          eyebrow="Three London neighbourhoods"
-          title="Find us"
+          eyebrow="Come by"
+          title={<>Three shops.<br /><em>One oven.</em></>}
           className="mb-10"
         />
 
@@ -43,11 +50,15 @@ export default function LocationsSection() {
               <Skeleton className="h-5 w-3/4" />
             </div>
           </div>
+        ) : isError && branches.length === 0 ? (
+          <HomeDataNotice message="Bakery locations couldn't be loaded." onRetry={() => { void refetch(); }} />
+        ) : branches.length === 0 ? (
+          <HomeDataNotice message="There are no bakery locations to show right now." />
         ) : (
           <>
             {/* Tab buttons */}
             <div className="flex gap-2 flex-wrap mb-8">
-              {(branches as Branch[]).map((b, i) => (
+              {branches.map((b, i) => (
                 <button
                   key={b.id}
                   onClick={() => setActive(i)}

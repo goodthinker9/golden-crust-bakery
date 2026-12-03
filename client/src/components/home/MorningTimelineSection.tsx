@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 
@@ -48,7 +48,11 @@ function TimelineStep({
   const start = index / total;
   const end   = (index + 1) / total;
 
-  const textOpacity = useTransform(scrollYProgress, [start, start + 0.1, end - 0.1, end], [0, 1, 1, 0]);
+  const textOpacity = useTransform(
+    scrollYProgress,
+    [start, start + 0.1, end - 0.1, end],
+    [index === 0 ? 1 : 0, 1, 1, index === total - 1 ? 1 : 0]
+  );
   const textY       = useTransform(scrollYProgress, [start, start + 0.15], [30, 0]);
 
   return (
@@ -64,6 +68,20 @@ function TimelineStep({
 }
 
 function DesktopTimeline() {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const updateViewport = () => setIsDesktop(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener('change', updateViewport);
+    return () => mediaQuery.removeEventListener('change', updateViewport);
+  }, []);
+
+  return isDesktop ? <DesktopTimelineContent /> : null;
+}
+
+function DesktopTimelineContent() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -113,6 +131,8 @@ function DesktopTimeline() {
 
 function TimelineImageLayer({
   step,
+  index,
+  total,
   scrollYProgress,
   start,
   end,
@@ -124,7 +144,11 @@ function TimelineImageLayer({
   start: number;
   end: number;
 }) {
-  const opacity = useTransform(scrollYProgress, [start, start + 0.12, end - 0.12, end], [0, 1, 1, 0]);
+  const opacity = useTransform(
+    scrollYProgress,
+    [start, start + 0.12, end - 0.12, end],
+    [index === 0 ? 1 : 0, 1, 1, index === total - 1 ? 1 : 0]
+  );
   return (
     <motion.div style={{ opacity }} className="absolute inset-0">
       <img src={step.image} alt={step.title} loading="lazy" className="w-full h-full object-cover" />
@@ -154,8 +178,8 @@ export default function MorningTimelineSection() {
     <section>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <SectionHeader
-          eyebrow="A morning in the bakery"
-          title="How the morning goes"
+          eyebrow="05:00 — How the morning goes"
+          title={<>Up at four.<br /><em>So you can sleep in.</em></>}
           className="mb-10"
         />
         <MobileTimeline />

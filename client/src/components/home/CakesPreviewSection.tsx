@@ -4,10 +4,16 @@ import { useCakes } from '@/hooks/useProducts';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import type { Product, CakeSize, CakeFlavour } from '@/types/api';
 
 export default function CakesPreviewSection() {
-  const { data: cakes = [], isLoading } = useCakes();
+  const {
+    data: cakes = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useCakes();
   const navigate = useNavigate();
   const [selectedCake, setSelectedCake] = useState<Product | null>(null);
   const [selectedSize, setSelectedSize] = useState<CakeSize | null>(null);
@@ -43,9 +49,9 @@ export default function CakesPreviewSection() {
     <section className="py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <SectionHeader
-          eyebrow="Made to order · 48h notice"
-          title="Build your cake"
-          subtitle="Pick a cake, choose your size and flavour, add a message. We'll handle the rest."
+          eyebrow="10:00 — Cakes to order"
+          title={<>Tell us the day.<br /><em>We bake the cake.</em></>}
+          subtitle="Birthdays, weddings and Fridays. 48 hours' notice, collected from any branch."
           className="mb-12"
         />
 
@@ -57,6 +63,10 @@ export default function CakesPreviewSection() {
               <div className="grid grid-cols-2 gap-4">
                 {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-2xl" />)}
               </div>
+            ) : isError && cakes.length === 0 ? (
+              <HomeDataNotice message="Cake options couldn't be loaded." onRetry={() => { void refetch(); }} />
+            ) : cakes.length === 0 ? (
+              <HomeDataNotice message="There are no cakes to show right now." />
             ) : (
               <div className="grid grid-cols-2 gap-4">
                 {(cakes as Product[]).map((cake) => (
@@ -172,11 +182,9 @@ export default function CakesPreviewSection() {
                 </div>
               </>
             ) : (
-              <div className="flex flex-col gap-3">
-                <Skeleton className="h-6 w-2/3" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
+              <p className="text-sm leading-relaxed text-text-muted">
+                {isLoading ? 'Cake options are loading.' : 'Choose an available cake to start your order.'}
+              </p>
             )}
           </div>
         </div>

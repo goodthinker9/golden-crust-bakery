@@ -7,26 +7,44 @@ import { useToast } from '@/components/ui/Toast';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { staggerContainer, staggerItem } from '@/lib/animations';
 import type { Product, Branch } from '@/types/api';
 
 export default function PreorderSection() {
-  const { data: products = [], isLoading: productsLoading } = useProducts({ category: 'pastries' });
-  const { data: branches = [], isLoading: branchesLoading } = useBranches();
-  const { items, addItem, updateQty, total, branchId, setBranch, pickupTime, setPickupTime } = useCart();
+  const {
+    data: products = [],
+    isLoading: productsLoading,
+    isError: productsError,
+    refetch: refetchProducts,
+  } = useProducts({ category: 'pastries' });
+  const {
+    data: branches = [],
+    isLoading: branchesLoading,
+    isError: branchesError,
+    refetch: refetchBranches,
+  } = useBranches();
+  const { items, addItem, updateQty, total, branchId, setBranch, pickupTime, setPickupTime, clearCart } = useCart();
   const { toast } = useToast();
 
   const display = (products as Product[]).slice(0, 6);
 
   function handleAdd(product: Product) {
     const branch = (branches as Branch[]).find((b) => b.id === branchId) ?? (branches as Branch[])[0];
-    if (!branch) return;
-    addItem(
+    if (!branch) {
+      toast('Choose a bakery before adding items to your box.', 'error');
+      return;
+    }
+    const result = addItem(
       { id: product.id, name: product.name, slug: product.slug, price: product.price, image_url: product.image_url },
       branch.id,
       branch.name
     );
-    if (!branchId && branch) setBranch(branch.id, branch.name);
+    if (!result.ok) {
+      toast(`Your box is set to ${result.existingBranch}. Remove its items before choosing another bakery.`, 'error');
+      return;
+    }
+    if (!branchId) setBranch(branch.id, branch.name);
     toast(`${product.name} added`, 'success');
   }
 
@@ -36,9 +54,9 @@ export default function PreorderSection() {
     <section className="bg-brown-900 text-cream-50 py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <SectionHeader
-          eyebrow="Pick up tomorrow"
-          title="Pre-order your morning"
-          subtitle="Choose items, pick a branch and a time. We'll have it ready."
+          eyebrow="12:00 — Pre-order"
+          title={<>Pack a box<br /><em>for the morning.</em></>}
+          subtitle="Order before 8 pm, collect from 7 am. Pay in the branch when you arrive."
           className="mb-10"
         />
 
@@ -57,7 +75,11 @@ export default function PreorderSection() {
             >
               {productsLoading
                 ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-2xl" />)
-                : display.map((product) => {
+                : productsError && display.length === 0
+                  ? <HomeDataNotice message="Pastries couldn't be loaded." onRetry={() => { void refetchProducts(); }} />
+                  : display.length === 0
+                    ? <HomeDataNotice message="There are no pastries available to pre-order right now." />
+                    : display.map((product) => {
                     const inCart = items.find((i) => i.product.id === product.id);
                     return (
                       <motion.button
@@ -87,7 +109,7 @@ export default function PreorderSection() {
                         )}
                       </motion.button>
                     );
-                  })}
+                    })}
             </motion.div>
           </div>
 
@@ -98,22 +120,35 @@ export default function PreorderSection() {
             {/* Branch */}
             <div>
               <p className="text-xs font-sans font-semibold uppercase tracking-widest text-brown-400 mb-2">Branch</p>
-              {branchesLoading ? (
+              {branchesError && branches.length === 0 ? (
+                <HomeDataNotice message="Bakery locations couldn't be loaded." onRetry={() => { void refetchBranches(); }} />
+              ) : branchesLoading ? (
                 <Skeleton className="h-10 w-full" />
               ) : (
-                <select
-                  value={branchId}
-                  onChange={(e) => {
-                    const b = (branches as Branch[]).find((br) => br.id === e.target.value);
-                    if (b) setBranch(b.id, b.name);
-                  }}
-                  className="w-full h-10 px-3 rounded-xl bg-brown-700 border border-brown-600 text-cream-100 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
-                >
-                  <option value="">Choose a branch...</option>
-                  {(branches as Branch[]).map((b) => (
-                    <option key={b.id} value={b.id}>{b.name.replace('Golden Crust – ', '')}</option>
-                  ))}
-                </select>
+                <>
+                  <select
+                    value={branchId}
+                    onChange={(e) => {
+                      const b = (branches as Branch[]).find((br) => br.id === e.target.value);
+                      if (b) setBranch(b.id, b.name);
+                    }}
+                    disabled={items.length > 0}
+                    className="w-full h-10 px-3 rounded-xl bg-brown-700 border border-brown-600 text-cream-100 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400"
+                  >
+                    <option value="">Choose a branch...</option>
+                    {(branches as Branch[]).map((b) => (
+                      <option key={b.id} value={b.id}>{b.name.replace('Golden Crust – ', '')}</option>
+                    ))}
+                  </select>
+                  {items.length > 0 && (
+                    <p className="mt-2 text-xs text-brown-400">
+                      To change bakeries, empty your box first.
+                      <button type="button" onClick={clearCart} className="ml-1 underline hover:text-cream-100">
+                        Clear box
+                      </button>
+                    </p>
+                  )}
+                </>
               )}
             </div>
 

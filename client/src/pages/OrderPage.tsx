@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBranches } from '@/hooks/useBranches';
 import { useProducts, useCakes } from '@/hooks/useProducts';
@@ -39,6 +39,19 @@ function slotTimes(opensAt: string, closesAt: string): string[] {
 
 function toIso(date: string, time: string): string {
   return `${date}T${time}:00+00:00`;
+}
+
+function getCustomizationValue(
+  item: CreateOrderPayload['items'][number] | undefined,
+  key: string
+): string {
+  const value = item?.customisation?.[key];
+  return typeof value === 'string' ? value : '';
+}
+
+function getSizeAddition(product: Product | undefined, item: CreateOrderPayload['items'][number]): number {
+  const size = getCustomizationValue(item, 'size');
+  return product?.cake_options?.sizes.find((option) => option.label === size)?.price_addition ?? 0;
 }
 
 // ── Progress bar ──────────────────────────────────────────────
@@ -210,16 +223,27 @@ function StepItems({
   const { data: products = [], isLoading: loadingProducts } = useProducts({
     category: orderType === 'cake' ? 'cakes' : 'pastries',
   });
-  const { data: cakes = [] } = useCakes();
+  const { data: cakes = [], isLoading: loadingCakes } = useCakes();
   const displayProducts = (orderType === 'cake' ? cakes : products) as Product[];
+  const isLoading = orderType === 'cake' ? loadingCakes : loadingProducts;
 
   function toggleItem(product: Product) {
     const existing = items.find((i) => i.product_id === product.id);
     if (existing) {
       setItems(items.filter((i) => i.product_id !== product.id));
-    } else {
-      setItems([...items, { product_id: product.id, quantity: 1 }]);
+      return;
     }
+
+    const newItem: CreateOrderPayload['items'][number] = { product_id: product.id, quantity: 1 };
+    if (orderType === 'cake') {
+      const defaultSize = product.cake_options?.sizes[0]?.label;
+      const defaultFlavour = product.cake_options?.flavours.find((flavour) => flavour.available)?.label;
+      const customisation: Record<string, unknown> = {};
+      if (defaultSize) customisation.size = defaultSize;
+      if (defaultFlavour) customisation.flavour = defaultFlavour;
+      newItem.customisation = customisation;
+    }
+    setItems([...items, newItem]);
   }
 
   function setQty(productId: string, qty: number) {
@@ -230,9 +254,16 @@ function StepItems({
     }
   }
 
+  function updateCustomisation(productId: string, field: string, value: string) {
+    setItems(items.map((item) => item.product_id === productId
+      ? { ...item, customisation: { ...item.customisation, [field]: value } }
+      : item
+    ));
+  }
+
   return (
     <div className="flex flex-col gap-6">
-      {loadingProducts ? (
+      {isLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-2xl" />)}
         </div>
@@ -246,27 +277,91 @@ function StepItems({
                 className={`relative rounded-2xl border overflow-hidden cursor-pointer transition-all ${
                   inOrder ? 'ring-2 ring-accent ring-offset-2 ring-offset-background border-accent' : 'border-border hover:border-accent/60'
                 }`}
-                onClick={() => toggleItem(product)}
               >
-                <LazyImage
-                  src={product.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=70'}
-                  alt={product.name}
-                  width={400}
-                  height={300}
-                  className="w-full aspect-[4/3]"
-                />
-                <div className="p-3">
-                  <p className="font-sans font-medium text-text-primary text-sm leading-tight">{product.name}</p>
-                  <p className="text-xs text-text-muted mt-0.5">£{product.price.toFixed(2)}</p>
-                </div>
+                <button
+                  type="button"
+                  className="block w-full text-left"
+                  onClick={() => toggleItem(product)}
+                  aria-pressed={Boolean(inOrder)}
+                  aria-label={`${inOrder ? 'Remove' : 'Select'} ${product.name}`}
+                >
+                  <LazyImage
+                    src={product.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=70'}
+                    alt={product.name}
+                    width={400}
+                    height={300}
+                    className="w-full aspect-[4/3]"
+                  />
+                  <div className="p-3">
+                    <p className="font-sans font-medium text-text-primary text-sm leading-tight">{product.name}</p>
+                    <p className="text-xs text-text-muted mt-0.5">£{product.price.toFixed(2)}</p>
+                  </div>
+                </button>
+                {orderType === 'cake' && inOrder && product.cake_options && (
+                  <div className="flex flex-col gap-2 px-3 pb-3" onClick={(event) => event.stopPropagation()}>
+                    {product.cake_options.sizes.length > 0 && (
+                      <label className="flex flex-col gap-1 text-xs text-text-muted">
+                        Size
+                        <select
+                          value={getCustomizationValue(inOrder, 'size') || product.cake_options.sizes[0].label}
+                          onChange={(event) => updateCustomisation(product.id, 'size', event.target.value)}
+                          className="h-9 rounded-lg border border-border bg-background px-2 text-xs text-text-primary"
+                        >
+                          {product.cake_options.sizes.map((size) => (
+                            <option key={size.label} value={size.label}>
+                              {size.label}{size.price_addition > 0 ? ` (+£${size.price_addition.toFixed(2)})` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {product.cake_options.flavours.some((flavour) => flavour.available) && (
+                      <label className="flex flex-col gap-1 text-xs text-text-muted">
+                        Flavour
+                        <select
+                          value={getCustomizationValue(inOrder, 'flavour') || product.cake_options.flavours.find((flavour) => flavour.available)?.label}
+                          onChange={(event) => updateCustomisation(product.id, 'flavour', event.target.value)}
+                          className="h-9 rounded-lg border border-border bg-background px-2 text-xs text-text-primary"
+                        >
+                          {product.cake_options.flavours.filter((flavour) => flavour.available).map((flavour) => (
+                            <option key={flavour.label} value={flavour.label}>{flavour.label}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <label className="flex flex-col gap-1 text-xs text-text-muted">
+                      Message on cake
+                      <input
+                        type="text"
+                        maxLength={30}
+                        value={getCustomizationValue(inOrder, 'message')}
+                        onChange={(event) => updateCustomisation(product.id, 'message', event.target.value)}
+                        onClick={(event) => event.stopPropagation()}
+                        className="h-9 rounded-lg border border-border bg-background px-2 text-xs text-text-primary"
+                      />
+                    </label>
+                  </div>
+                )}
                 {inOrder && (
                   <div
-                    className="absolute bottom-10 right-2 flex items-center gap-1"
+                    className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-background/95 p-1 shadow-sm"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <button onClick={() => setQty(product.id, inOrder.quantity - 1)} className="w-6 h-6 rounded-full bg-background border border-border text-sm flex items-center justify-center">−</button>
+                    <button
+                      onClick={() => setQty(product.id, inOrder.quantity - 1)}
+                      className="w-6 h-6 rounded-full bg-background border border-border text-sm flex items-center justify-center"
+                      aria-label={`Decrease ${product.name} quantity`}
+                    >
+                      −
+                    </button>
                     <span className="tabular-nums text-sm font-medium w-5 text-center">{inOrder.quantity}</span>
-                    <button onClick={() => setQty(product.id, inOrder.quantity + 1)} className="w-6 h-6 rounded-full bg-background border border-border text-sm flex items-center justify-center">+</button>
+                    <button
+                      onClick={() => setQty(product.id, inOrder.quantity + 1)}
+                      className="w-6 h-6 rounded-full bg-background border border-border text-sm flex items-center justify-center"
+                      aria-label={`Increase ${product.name} quantity`}
+                    >
+                      +
+                    </button>
                   </div>
                 )}
               </div>
@@ -363,7 +458,7 @@ function StepReview({
   const productMap = new Map(products.map((p) => [p.id, p]));
   const total = items.reduce((s, item) => {
     const p = productMap.get(item.product_id);
-    return s + (p?.price ?? 0) * item.quantity;
+    return s + ((p?.price ?? 0) + getSizeAddition(p, item)) * item.quantity;
   }, 0);
 
   return (
@@ -384,10 +479,21 @@ function StepReview({
         <ul className="flex flex-col gap-2">
           {items.map((item) => {
             const product = productMap.get(item.product_id);
+            const size = getCustomizationValue(item, 'size');
+            const flavour = getCustomizationValue(item, 'flavour');
+            const message = getCustomizationValue(item, 'message');
+            const unitPrice = (product?.price ?? 0) + getSizeAddition(product, item);
             return (
               <li key={item.product_id} className="flex justify-between text-sm">
-                <span className="text-text-secondary">{product?.name ?? item.product_id} × {item.quantity}</span>
-                <span className="tabular-nums font-medium">£{((product?.price ?? 0) * item.quantity).toFixed(2)}</span>
+                <span className="text-text-secondary">
+                  {product?.name ?? item.product_id} × {item.quantity}
+                  {(size || flavour || message) && (
+                    <span className="block text-xs text-text-muted">
+                      {[size, flavour, message && `“${message}”`].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </span>
+                <span className="tabular-nums font-medium">£{(unitPrice * item.quantity).toFixed(2)}</span>
               </li>
             );
           })}
@@ -426,12 +532,13 @@ function StepReview({
 // ── Main page ─────────────────────────────────────────────────
 export default function OrderPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const { user, profile, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const { data: branches = [], isLoading: loadingBranches } = useBranches();
   const { data: allProducts = [] } = useProducts();
-  const { data: cakeProducts = [] } = useCakes();
+  const { data: cakeProducts = [], isLoading: loadingCakeProducts } = useCakes();
   const cart = useCart();
   const createOrder = useCreateOrder();
 
@@ -446,13 +553,43 @@ export default function OrderPage() {
     cart.items.map((i) => ({ product_id: i.product.id, quantity: i.quantity }))
   );
   const [notes, setNotes] = useState('');
+  const [prefilledCakeSlug, setPrefilledCakeSlug] = useState('');
+  const requestedCakeSlug = searchParams.get('cake');
+  const returnTo = `${location.pathname}${location.search}`;
+
+  useEffect(() => {
+    if (
+      loadingCakeProducts ||
+      !requestedCakeSlug ||
+      requestedCakeSlug === 'custom' ||
+      prefilledCakeSlug === requestedCakeSlug
+    ) return;
+
+    setPrefilledCakeSlug(requestedCakeSlug);
+    const cake = cakeProducts.find((product) => product.slug === requestedCakeSlug);
+    if (!cake) {
+      toast('That cake is no longer available. Please choose another cake.', 'error');
+      return;
+    }
+
+    const customisation: Record<string, unknown> = {};
+    const size = searchParams.get('size');
+    const flavour = searchParams.get('flavour');
+    const message = searchParams.get('message');
+    if (size) customisation.size = size;
+    if (flavour) customisation.flavour = flavour;
+    if (message) customisation.message = message.slice(0, 30);
+
+    setOrderType('cake');
+    setOrderItems([{ product_id: cake.id, quantity: 1, customisation }]);
+  }, [cakeProducts, loadingCakeProducts, prefilledCakeSlug, requestedCakeSlug, searchParams, toast]);
 
   // Redirect to login if not authenticated (preserve state via URL)
   useEffect(() => {
     if (!authLoading && !user && step >= 2) {
-      navigate('/login', { state: { from: '/order' } });
+      navigate('/login', { state: { from: returnTo } });
     }
-  }, [authLoading, user, step, navigate]);
+  }, [authLoading, user, step, navigate, returnTo]);
 
   if (loadingBranches) {
     return (
@@ -466,7 +603,7 @@ export default function OrderPage() {
   }
 
   async function handleConfirm() {
-    if (!user) { navigate('/login', { state: { from: '/order' } }); return; }
+    if (!user) { navigate('/login', { state: { from: returnTo } }); return; }
 
     try {
       const orderId = await createOrder.mutateAsync({
@@ -531,7 +668,7 @@ export default function OrderPage() {
                 items={orderItems}
                 setItems={setOrderItems}
                 onNext={() => {
-                  if (!user) { navigate('/login', { state: { from: '/order' } }); return; }
+                  if (!user) { navigate('/login', { state: { from: returnTo } }); return; }
                   setStep(2);
                 }}
                 onBack={() => setStep(0)}

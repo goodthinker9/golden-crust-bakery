@@ -25,12 +25,19 @@ export default function MenuItemPage() {
   function handleAdd() {
     if (!product) return;
     const branch = branches.find((b) => b.id === branchId) ?? branches[0];
-    if (!branch) return;
-    addItem(
+    if (!branch) {
+      toast('No bakery is available for this order right now.', 'error');
+      return;
+    }
+    const result = addItem(
       { id: product.id, name: product.name, slug: product.slug, price: product.price, image_url: product.image_url },
       branch.id,
       branch.name
     );
+    if (!result.ok) {
+      toast(`Your box is set to ${result.existingBranch}. Remove its items before choosing another bakery.`, 'error');
+      return;
+    }
     toast(`${product.name} added to your box`, 'success');
   }
 

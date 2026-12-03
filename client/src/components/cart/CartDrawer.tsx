@@ -126,7 +126,7 @@ export function CartDrawer() {
                   <Button className="w-full" size="md">Proceed to checkout</Button>
                 </Link>
                 <p className="text-xs text-text-muted text-center">
-                  Pickup only · Payment at checkout
+                  Pickup only · Payment at pickup
                 </p>
               </div>
             )}

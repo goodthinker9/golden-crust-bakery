@@ -83,56 +83,107 @@ export default function JournalPage() {
         ) : filtered.length === 0 ? (
           <EmptyState title="No posts" description="Try a different tag." icon="📖" />
         ) : (
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-          >
-            {filtered.map((post: JournalPost, i: number) => (
-              <motion.article
-                key={post.id}
-                variants={staggerItem}
-                className={`bg-surface rounded-3xl border border-border overflow-hidden shadow-card hover:shadow-card-hover transition-shadow ${i === 0 ? 'md:col-span-2' : ''}`}
-              >
-                <Link to={`/journal/${post.slug}`} aria-label={post.title}>
-                  <LazyImage
-                    src={post.cover_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=70'}
-                    alt={post.title}
-                    width={i === 0 ? 1200 : 600}
-                    height={400}
-                    className={`w-full ${i === 0 ? 'aspect-video' : 'aspect-[4/3]'}`}
-                  />
-                </Link>
-                <div className="p-6">
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    {post.tags.slice(0, 3).map((t) => (
-                      <Chip key={t} label={t} variant="muted" size="sm" />
-                    ))}
-                  </div>
-                  <Link to={`/journal/${post.slug}`}>
-                    <h2 className="font-display text-xl md:text-2xl text-text-primary hover:text-accent transition-colors leading-tight mb-2">
-                      {post.title}
-                    </h2>
-                  </Link>
-                  {post.excerpt && (
-                    <p className="text-sm text-text-muted leading-relaxed line-clamp-2 mb-4">{post.excerpt}</p>
-                  )}
-                  <div className="flex items-center gap-3 text-xs text-text-muted">
-                    {post.published_at && (
-                      <time dateTime={post.published_at}>
-                        {new Date(post.published_at).toLocaleDateString('en-GB', {
-                          day: 'numeric', month: 'long', year: 'numeric',
-                        })}
-                      </time>
-                    )}
-                    <span>·</span>
-                    <span>{readingTime(post.body)} min read</span>
-                  </div>
+          <div>
+            <motion.article
+              key={filtered[0].id}
+              variants={staggerItem}
+              initial="hidden"
+              animate="visible"
+              className="mb-12 grid overflow-hidden rounded-[2rem] border border-border bg-surface shadow-card lg:grid-cols-[1.2fr_0.8fr]"
+            >
+              <Link to={`/journal/${filtered[0].slug}`} aria-label={filtered[0].title}>
+                <LazyImage
+                  src={filtered[0].cover_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&q=80'}
+                  alt={filtered[0].title}
+                  width={1200}
+                  height={800}
+                  className="aspect-[4/3] h-full w-full lg:aspect-auto"
+                />
+              </Link>
+              <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">A story from the kitchen</p>
+                <div className="mb-3 flex flex-wrap gap-1.5">
+                  {filtered[0].tags.slice(0, 3).map((tag) => (
+                    <Chip key={tag} label={tag} variant="muted" size="sm" />
+                  ))}
                 </div>
-              </motion.article>
-            ))}
-          </motion.div>
+                <Link to={`/journal/${filtered[0].slug}`}>
+                  <h2 className="font-display text-3xl leading-tight text-text-primary transition-colors hover:text-accent md:text-4xl">
+                    {filtered[0].title}
+                  </h2>
+                </Link>
+                {filtered[0].excerpt && (
+                  <p className="mt-4 text-sm leading-relaxed text-text-secondary sm:text-base">{filtered[0].excerpt}</p>
+                )}
+                <div className="mt-6 flex items-center gap-3 text-xs text-text-muted">
+                  {filtered[0].published_at && (
+                    <time dateTime={filtered[0].published_at}>
+                      {new Date(filtered[0].published_at).toLocaleDateString('en-GB', {
+                        day: 'numeric', month: 'long', year: 'numeric',
+                      })}
+                    </time>
+                  )}
+                  <span>·</span>
+                  <span>{readingTime(filtered[0].body)} min read</span>
+                  <span aria-hidden>·</span>
+                  <span>Read story →</span>
+                </div>
+              </div>
+            </motion.article>
+
+            {filtered.length > 1 && (
+              <motion.div
+                className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+                variants={staggerContainer}
+                initial="hidden"
+                animate="visible"
+              >
+                {filtered.slice(1).map((post: JournalPost) => (
+                  <motion.article
+                    key={post.id}
+                    variants={staggerItem}
+                    className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card transition-shadow hover:shadow-card-hover"
+                  >
+                    <Link to={`/journal/${post.slug}`} aria-label={post.title}>
+                      <LazyImage
+                        src={post.cover_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=70'}
+                        alt={post.title}
+                        width={600}
+                        height={450}
+                        className="aspect-[4/3] w-full"
+                      />
+                    </Link>
+                    <div className="p-6">
+                      <div className="mb-3 flex flex-wrap gap-1.5">
+                        {post.tags.slice(0, 3).map((tag) => (
+                          <Chip key={tag} label={tag} variant="muted" size="sm" />
+                        ))}
+                      </div>
+                      <Link to={`/journal/${post.slug}`}>
+                        <h2 className="mb-2 font-display text-xl leading-tight text-text-primary transition-colors hover:text-accent md:text-2xl">
+                          {post.title}
+                        </h2>
+                      </Link>
+                      {post.excerpt && (
+                        <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-text-muted">{post.excerpt}</p>
+                      )}
+                      <div className="flex items-center gap-3 text-xs text-text-muted">
+                        {post.published_at && (
+                          <time dateTime={post.published_at}>
+                            {new Date(post.published_at).toLocaleDateString('en-GB', {
+                              day: 'numeric', month: 'long', year: 'numeric',
+                            })}
+                          </time>
+                        )}
+                        <span>·</span>
+                        <span>{readingTime(post.body)} min read</span>
+                      </div>
+                    </div>
+                  </motion.article>
+                ))}
+              </motion.div>
+            )}
+          </div>
         )}
       </div>
     </PageTransition>

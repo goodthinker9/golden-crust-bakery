@@ -4,6 +4,7 @@ import { useJournalPosts } from '@/hooks/useJournal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
+import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { staggerContainer, staggerItem } from '@/lib/animations';
 import type { JournalPost } from '@/types/api';
 
@@ -12,14 +13,14 @@ function readingTime(body: string) {
 }
 
 export default function JournalSection() {
-  const { data: posts = [], isLoading } = useJournalPosts();
+  const { data: posts = [], isLoading, isError, refetch } = useJournalPosts();
   const display = (posts as JournalPost[]).slice(0, 3);
 
   return (
     <section className="py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-end justify-between gap-4 mb-10 flex-wrap">
-          <SectionHeader eyebrow="From the kitchen" title="The journal" />
+          <SectionHeader eyebrow="From the bakery" title={<>Flour on<br /><em>the keyboard.</em></>} />
           <Link to="/journal" className="text-sm font-medium text-accent hover:underline shrink-0">
             All articles →
           </Link>
@@ -32,7 +33,11 @@ export default function JournalSection() {
           whileInView="visible"
           viewport={{ once: true, margin: '-80px' }}
         >
-          {isLoading
+          {isError && display.length === 0
+            ? <HomeDataNotice message="Journal articles couldn't be loaded." onRetry={() => { void refetch(); }} />
+            : !isLoading && display.length === 0
+              ? <HomeDataNotice message="There are no journal articles to show right now." />
+              : isLoading
             ? Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="rounded-3xl overflow-hidden border border-border">
                   <Skeleton className="w-full aspect-video" rounded="sm" />
@@ -79,7 +84,7 @@ export default function JournalSection() {
                     </div>
                   </div>
                 </motion.article>
-              ))}
+                ))}
         </motion.div>
       </div>
     </section>

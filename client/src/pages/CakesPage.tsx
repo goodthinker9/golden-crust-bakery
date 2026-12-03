@@ -58,44 +58,88 @@ export default function CakesPage() {
         ) : cakes.length === 0 ? (
           <EmptyState title="No cakes right now" description="Check back soon." icon="🎂" />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {cakes.map((cake: Product) => (
-              <article key={cake.id} className="bg-surface rounded-3xl border border-border overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-300">
-                <Link to={`/cakes/${cake.slug}`} aria-label={cake.name}>
+          <div>
+            {cakes[0] && (
+              <article className="mb-10 grid overflow-hidden rounded-[2rem] border border-border bg-surface shadow-card lg:grid-cols-[1.15fr_0.85fr]">
+                <Link to={`/cakes/${cakes[0].slug}`} aria-label={cakes[0].name} className="block">
                   <LazyImage
-                    src={cake.image_url ?? 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&q=80'}
-                    alt={cake.name}
-                    width={800}
-                    height={600}
-                    className="w-full aspect-[4/3]"
+                    src={cakes[0].image_url ?? 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=1200&q=85'}
+                    alt={cakes[0].name}
+                    width={1200}
+                    height={900}
+                    className="h-full min-h-72 w-full aspect-[4/3] lg:aspect-auto"
                   />
                 </Link>
-                <div className="p-6">
-                  <div className="flex flex-wrap gap-1 mb-3">
-                    {cake.is_vegan && <Chip label="Vegan" variant="green" />}
-                    {cake.cake_options && (
-                      <Chip label={`${cake.cake_options.lead_time_hours}h notice`} variant="gold" />
+                <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">The celebration collection</p>
+                  <div className="mb-3 flex flex-wrap gap-1">
+                    {cakes[0].is_vegan && <Chip label="Vegan" variant="green" />}
+                    {cakes[0].cake_options && (
+                      <Chip label={`${cakes[0].cake_options.lead_time_hours}h notice`} variant="gold" />
                     )}
                   </div>
-                  <Link to={`/cakes/${cake.slug}`}>
-                    <h3 className="font-display text-2xl text-text-primary hover:text-accent transition-colors mb-2">
-                      {cake.name}
+                  <Link to={`/cakes/${cakes[0].slug}`}>
+                    <h3 className="font-display text-3xl leading-tight text-text-primary transition-colors hover:text-accent sm:text-4xl">
+                      {cakes[0].name}
                     </h3>
                   </Link>
-                  {cake.description && (
-                    <p className="text-sm text-text-secondary leading-relaxed mb-4 line-clamp-2">
-                      {cake.description}
+                  {cakes[0].description && (
+                    <p className="mt-4 max-w-lg text-sm leading-relaxed text-text-secondary sm:text-base">
+                      {cakes[0].description}
                     </p>
                   )}
-                  <div className="flex items-center justify-between">
-                    <span className="font-display text-2xl text-text-primary">From £{cake.price.toFixed(2)}</span>
-                    <Button size="sm" onClick={() => setBuilderCake(cake)}>
-                      Customise →
-                    </Button>
+                  {cakes[0].cake_options?.sizes && (
+                    <p className="mt-4 text-xs text-text-muted">
+                      Sizes: {cakes[0].cake_options.sizes.map((size) => size.label).join(' · ')}
+                    </p>
+                  )}
+                  <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-border pt-5">
+                    <span className="font-display text-3xl text-text-primary">From £{cakes[0].price.toFixed(2)}</span>
+                    <Button size="md" onClick={() => setBuilderCake(cakes[0])}>Build your cake</Button>
                   </div>
                 </div>
               </article>
-            ))}
+            )}
+
+            {cakes.length > 1 && (
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {cakes.slice(1).map((cake: Product) => (
+                  <article key={cake.id} className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card transition-shadow duration-300 hover:shadow-card-hover">
+                    <Link to={`/cakes/${cake.slug}`} aria-label={cake.name}>
+                      <LazyImage
+                        src={cake.image_url ?? 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&q=80'}
+                        alt={cake.name}
+                        width={800}
+                        height={600}
+                        className="aspect-[4/3] w-full"
+                      />
+                    </Link>
+                    <div className="p-6">
+                      <div className="mb-3 flex flex-wrap gap-1">
+                        {cake.is_vegan && <Chip label="Vegan" variant="green" />}
+                        {cake.cake_options && (
+                          <Chip label={`${cake.cake_options.lead_time_hours}h notice`} variant="gold" />
+                        )}
+                      </div>
+                      <Link to={`/cakes/${cake.slug}`}>
+                        <h3 className="mb-2 font-display text-2xl text-text-primary transition-colors hover:text-accent">
+                          {cake.name}
+                        </h3>
+                      </Link>
+                      {cake.description && (
+                        <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-text-secondary">
+                          {cake.description}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-display text-2xl text-text-primary">From £{cake.price.toFixed(2)}</span>
+                        <Button size="sm" onClick={() => setBuilderCake(cake)}>Customise →</Button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

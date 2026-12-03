@@ -5,6 +5,7 @@ import { useCoffee } from '@/hooks/useProducts';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { staggerContainer, staggerItem } from '@/lib/animations';
 import type { Product } from '@/types/api';
 
@@ -41,7 +42,12 @@ function BrewCalc() {
 }
 
 export default function CoffeeSection() {
-  const { data: coffees = [], isLoading } = useCoffee();
+  const {
+    data: coffees = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useCoffee();
   const display = coffees.slice(0, 4);
 
   return (
@@ -50,9 +56,9 @@ export default function CoffeeSection() {
         <div className="grid md:grid-cols-2 gap-16 items-start">
           <div>
             <SectionHeader
-              eyebrow="Single-origin · Seasonally changing"
-              title="Coffee worth lingering for"
-              subtitle="We rotate our espresso every six weeks, chasing the best available lots."
+              eyebrow="08:30 — Coffee"
+              title={<>Roasted on Tuesdays.<br /><em>Poured all week.</em></>}
+              subtitle="Single-origin roasts, made to order. On the bar every day, and in a bag to take home."
               className="mb-10"
             />
 
@@ -73,7 +79,11 @@ export default function CoffeeSection() {
                       </div>
                     </div>
                   ))
-                : (display as Product[]).map((coffee) => (
+                : isError && display.length === 0
+                  ? <HomeDataNotice message="Coffee options couldn't be loaded." onRetry={() => { void refetch(); }} />
+                  : display.length === 0
+                    ? <HomeDataNotice message="There are no coffees to show right now." />
+                    : (display as Product[]).map((coffee) => (
                     <motion.div
                       key={coffee.id}
                       variants={staggerItem}
@@ -96,7 +106,7 @@ export default function CoffeeSection() {
                         <span className="text-sm font-semibold text-text-primary">£{coffee.price.toFixed(2)}</span>
                       </div>
                     </motion.div>
-                  ))}
+                    ))}
             </motion.div>
 
             <div className="mt-6">

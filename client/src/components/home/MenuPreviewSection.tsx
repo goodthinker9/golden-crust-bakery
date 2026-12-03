@@ -1,32 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useProducts, useCategories } from '@/hooks/useProducts';
 import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { Chip } from '@/components/ui/Chip';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { useBranches } from '@/hooks/useBranches';
+import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import type { Product, Category } from '@/types/api';
 
 export default function MenuPreviewSection() {
-  const { data: categories = [] } = useCategories();
+  const {
+    data: categories = [],
+    isError: categoriesError,
+    refetch: refetchCategories,
+  } = useCategories();
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [hoveredProduct, setHoveredProduct] = useState<Product | null>(null);
-  const { data: products = [], isLoading } = useProducts({
+  const {
+    data: products = [],
+    isLoading,
+    isError: productsError,
+    refetch: refetchProducts,
+  } = useProducts({
     category: activeCategory || undefined,
   });
   const { data: branches = [] } = useBranches();
   const { addItem, branchId } = useCart();
   const { toast } = useToast();
 
-  // Set default category once loaded
-  if (categories.length > 0 && !activeCategory) {
-    setActiveCategory(categories[0]?.slug ?? '');
-  }
+  useEffect(() => {
+    if (categories.length > 0 && !activeCategory) {
+      setActiveCategory(categories[0]?.slug ?? '');
+    }
+  }, [categories, activeCategory]);
 
   const displayProducts = products.slice(0, 6);
   const plateImage =
@@ -36,12 +46,19 @@ export default function MenuPreviewSection() {
 
   function handleAdd(product: Product) {
     const branch = branches.find((b) => b.id === branchId) ?? branches[0];
-    if (!branch) return;
-    addItem(
+    if (!branch) {
+      toast('No bakery is available for this order right now.', 'error');
+      return;
+    }
+    const result = addItem(
       { id: product.id, name: product.name, slug: product.slug, price: product.price, image_url: product.image_url },
       branch.id,
       branch.name
     );
+    if (!result.ok) {
+      toast(`Your box is set to ${result.existingBranch}. Remove its items before choosing another bakery.`, 'error');
+      return;
+    }
     toast(`${product.name} added to your box`, 'success');
   }
 
@@ -49,14 +66,23 @@ export default function MenuPreviewSection() {
     <section className="py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <SectionHeader
-          eyebrow="Everything we make"
-          title="The menu"
-          subtitle="Hover a row to see it. Click to explore further."
+          eyebrow="07:00 — The menu"
+          title={<>Short menu.<br /><em>Made this morning.</em></>}
+          subtitle="Six things done properly beat sixty done fast."
           className="mb-10"
         />
 
+        {categoriesError && categories.length === 0 && (
+          <div className="mb-6">
+            <HomeDataNotice
+              message="Menu categories couldn't be loaded."
+              onRetry={() => { void refetchCategories(); }}
+            />
+          </div>
+        )}
+
         {/* Category tabs */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar mb-10 pb-1">
+        <div className="mb-10 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {(categories as Category[]).map((cat) => (
             <button
               key={cat.id}
@@ -82,35 +108,54 @@ export default function MenuPreviewSection() {
                     <Skeleton className="h-5 w-16" />
                   </div>
                 ))
-              : displayProducts.map((product: Product) => (
+              : productsError && displayProducts.length === 0
+                ? <HomeDataNotice message="Menu items couldn't be loaded." onRetry={() => { void refetchProducts(); }} />
+                : displayProducts.length === 0
+                  ? <HomeDataNotice message="There are no menu items to show right now." />
+                  : displayProducts.map((product: Product) => (
                   <div
                     key={product.id}
-                    className="py-4 flex items-center gap-4 group cursor-pointer"
+                    className="group flex items-start gap-4 py-4 cursor-pointer"
                     onMouseEnter={() => setHoveredProduct(product)}
                     onMouseLeave={() => setHoveredProduct(null)}
-                    onFocus={() => setHoveredProduct(product)}
-                    onBlur={() => setHoveredProduct(null)}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`View ${product.name}`}
                   >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-display text-lg text-text-primary group-hover:text-accent transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <Link
+                          to={`/menu/${product.slug}`}
+                          onFocus={() => setHoveredProduct(product)}
+                          className="font-display text-lg text-text-primary transition-colors group-hover:text-accent"
+                        >
                           {product.name}
+                        </Link>
+                        <span className="font-sans font-semibold text-text-primary tabular-nums text-sm shrink-0">
+                          £{product.price.toFixed(2)}
                         </span>
-                        {product.is_vegan && <Chip label="Vegan" variant="green" size="sm" />}
                       </div>
-                      {hoveredProduct?.id === product.id && product.allergens.length > 0 && (
-                        <p className="text-xs text-text-muted mt-0.5">
-                          Contains: {product.allergens.join(', ')}
-                        </p>
-                      )}
+
+                      {/* One-line description + out-time + tag chips (Fika-style) */}
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        {product.description && (
+                          <span className="text-xs text-text-muted line-clamp-1 max-w-xs">
+                            {product.description.split('.')[0]}
+                          </span>
+                        )}
+                        {product.is_vegan && (
+                          <span className="font-sans text-2xs italic text-emerald-600">Vegan</span>
+                        )}
+                        {product.tags.includes('bestseller') && (
+                          <span className="font-sans text-2xs italic text-gold-500">New</span>
+                        )}
+                        {hoveredProduct?.id === product.id && product.allergens.length > 0 && (
+                          <span className="text-2xs text-text-muted">
+                            Contains {product.allergens.slice(0, 3).map(a => a.charAt(0).toUpperCase() + a.slice(1)).join(' · ')}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <span className="font-sans font-semibold text-text-primary tabular-nums shrink-0">
-                      £{product.price.toFixed(2)}
-                    </span>
-                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+
+                    {/* Hover actions */}
+                    <div className="flex shrink-0 items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity pt-0.5">
                       <button
                         onClick={(e) => { e.stopPropagation(); handleAdd(product); }}
                         className="text-xs text-accent font-medium hover:underline"
@@ -127,10 +172,10 @@ export default function MenuPreviewSection() {
                       </Link>
                     </div>
                   </div>
-                ))}
+                  ))}
           </div>
 
-          {/* Plate image */}
+          {/* Plate image with hover detail */}
           <div className="hidden md:block sticky top-24">
             <AnimatePresence mode="wait">
               <motion.div
@@ -139,7 +184,7 @@ export default function MenuPreviewSection() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="aspect-square rounded-3xl overflow-hidden shadow-card-hover"
+                className="relative aspect-square rounded-3xl overflow-hidden shadow-card-hover"
               >
                 <LazyImage
                   src={plateImage}
@@ -148,6 +193,23 @@ export default function MenuPreviewSection() {
                   height={760}
                   className="w-full h-full"
                 />
+                {/* Allergens + See this one — appears on hover */}
+                {hoveredProduct && (
+                  <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-brown-900/80 to-transparent">
+                    <p className="font-display text-cream-50 text-lg mb-1">{hoveredProduct.name}</p>
+                    {hoveredProduct.allergens.length > 0 && (
+                      <p className="font-sans text-xs text-cream-100/70 mb-3">
+                        Contains {hoveredProduct.allergens.map(a => a.charAt(0).toUpperCase() + a.slice(1)).join(' · ')}
+                      </p>
+                    )}
+                    <Link
+                      to={`/menu/${hoveredProduct.slug}`}
+                      className="font-sans text-xs font-medium text-gold-300 hover:text-gold-200 transition-colors"
+                    >
+                      See this one →
+                    </Link>
+                  </div>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

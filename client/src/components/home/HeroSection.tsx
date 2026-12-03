@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useBranchToday } from '@/hooks/useBranches';
-import { Button } from '@/components/ui/Button';
 import { Marquee } from '@/components/layout/Marquee';
 import { staggerContainer, staggerItem } from '@/lib/animations';
+import { formatLondonTime } from '@/lib/londonTime';
 import type { InventoryItem } from '@/types/api';
 
 const CROISSANT_IMAGE = 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=85';
+const BAKERY_IMAGE = 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=2400&q=85';
 const MARQUEE_ITEMS = [
   'Country Sourdough',
   'Butter Croissant',
@@ -20,8 +21,7 @@ const MARQUEE_ITEMS = [
   'Seeded Rye',
 ];
 
-// Floating product chip from live inventory data
-function LiveChip({ slug }: { slug: string }) {
+function LiveProductCard({ slug }: { slug: string }) {
   const { data: inventory = [] } = useBranchToday(slug);
   const available = (inventory as InventoryItem[]).filter((i) => !i.sold_out_at && i.qty_left > 0);
   const item = available[0];
@@ -29,25 +29,32 @@ function LiveChip({ slug }: { slug: string }) {
   if (!item?.products) return null;
 
   const readyTime = item.ready_at
-    ? new Date(item.ready_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    ? formatLondonTime(new Date(item.ready_at))
     : null;
   const isLow = item.qty_left <= 5;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ delay: 1.2, duration: 0.5 }}
-      className="inline-flex items-center gap-2 px-4 py-2 bg-surface/90 backdrop-blur-sm border border-border rounded-full shadow-card text-sm font-sans"
+      initial={{ opacity: 0, y: 12, rotate: 8 }}
+      animate={{ opacity: 1, y: 0, rotate: 3 }}
+      transition={{ delay: 0.9, duration: 0.55 }}
+      className="home-hero__availability"
     >
-      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-      <span className="font-medium text-text-primary">{item.products.name}</span>
-      {readyTime && <span className="text-text-muted">· out of the oven {readyTime}</span>}
-      {isLow && (
-        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
-          Last few
+      <Link to={`/menu/${item.products.slug}`} className="home-hero__availability-link">
+        <img
+          src={item.products.image_url ?? CROISSANT_IMAGE}
+          alt=""
+          className="home-hero__availability-image"
+        />
+        <span className="home-hero__availability-copy">
+          <span className="home-hero__availability-badge">{isLow ? 'Last few' : 'Fresh today'}</span>
+          <strong>{item.products.name}</strong>
+          <small>
+            £{item.products.price.toFixed(2)}
+            {readyTime ? ` · out at ${readyTime}` : ` · ${item.qty_left} left`}
+          </small>
         </span>
-      )}
+      </Link>
     </motion.div>
   );
 }
@@ -60,13 +67,13 @@ export default function HeroSection() {
         initial={{ opacity: 0, scale: 1.06 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.4, ease: [0.19, 1, 0.22, 1] }}
-        style={{ backgroundImage: `url("${CROISSANT_IMAGE}")` }}
+        style={{ backgroundImage: `url("${BAKERY_IMAGE}")` }}
         aria-hidden
       />
 
       <div className="home-hero__veil" aria-hidden />
 
-      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-4 pb-20 pt-24 text-center sm:px-6">
+      <div className="home-hero__content">
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -76,58 +83,59 @@ export default function HeroSection() {
           London's neighbourhood bakery · Baked fresh every morning
         </motion.p>
 
-        <motion.h1
-          className="home-hero__title"
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-          aria-label="Baked at five."
-        >
-          <motion.span variants={staggerItem}>Baked</motion.span>
-          <motion.span variants={staggerItem} className="home-hero__product" style={{ rotate: -3 }}>
-            <img src={CROISSANT_IMAGE} alt="" />
-            <span>
-              Butter croissant
-              <small>27 layers · out at 06:40</small>
-            </span>
-          </motion.span>
-          <motion.span variants={staggerItem}>at five.</motion.span>
-        </motion.h1>
+        <div className="home-hero__title-wrap">
+          <motion.h1
+            className="home-hero__title"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            aria-label="Baked at five."
+          >
+            <motion.span variants={staggerItem}>Baked</motion.span>
+            <motion.span variants={staggerItem}>at five.</motion.span>
+          </motion.h1>
+          <motion.img
+            className="home-hero__pastry"
+            src={CROISSANT_IMAGE}
+            alt=""
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.82, rotate: -15 }}
+            animate={{ opacity: 1, scale: 1, rotate: -8 }}
+            transition={{ delay: 0.45, duration: 0.65, ease: [0.19, 1, 0.22, 1] }}
+          />
+          <LiveProductCard slug="marylebone" />
+        </div>
 
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55, duration: 0.5 }}
-          className="mt-5 max-w-xl text-balance font-sans text-base text-text-secondary md:text-lg"
+          className="mx-auto mt-5 max-w-xl text-center text-balance font-sans text-base text-text-secondary md:text-lg"
         >
           Sourdough, flaky pastries, and coffee made before the city wakes.
           Come early; when today's bake is gone, it is gone.
         </motion.p>
 
         <motion.div
+          className="home-hero__actions"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.4 }}
-          className="mt-7 flex flex-wrap justify-center gap-3"
         >
-          <Link to="/order">
-            <Button size="lg" magnetic>Pre-order for tomorrow <span aria-hidden>→</span></Button>
+          <Link to="/order" className="home-hero__cta home-hero__cta--primary">
+            Pre-order for tomorrow <span aria-hidden>→</span>
           </Link>
-          <Link to="/menu">
-            <Button size="lg" variant="outline">Explore the menu</Button>
+          <Link to="/menu" className="home-hero__cta home-hero__cta--outline">
+            Explore the menu
           </Link>
         </motion.div>
-
-        <div className="mt-5">
-          <LiveChip slug="marylebone" />
-        </div>
       </div>
 
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1, duration: 0.6 }}
-        className="absolute bottom-0 left-0 right-0 border-t border-border bg-background/70 py-4 backdrop-blur-sm"
+        className="home-hero__marquee"
       >
         <Marquee items={MARQUEE_ITEMS} speed="normal" />
       </motion.div>

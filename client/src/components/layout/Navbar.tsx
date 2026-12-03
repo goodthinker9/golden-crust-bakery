@@ -5,7 +5,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/store/cartStore';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { Button } from '@/components/ui/Button';
+import { useBranches } from '@/hooks/useBranches';
 import { clsx } from 'clsx';
+import type { Branch } from '@/types/api';
 
 const NAV_LINKS = [
   { to: '/menu',      label: 'Menu' },
@@ -15,18 +17,40 @@ const NAV_LINKS = [
   { to: '/journal',   label: 'Journal' },
 ];
 
+function isBranchOpen(branch: Branch, now: Date) {
+  const londonTime = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(now);
+  const [hours, minutes] = londonTime.split(':').map(Number);
+  const [openHour, openMinute] = branch.opens_at.split(':').map(Number);
+  const [closeHour, closeMinute] = branch.closes_at.split(':').map(Number);
+  const currentMinutes = hours * 60 + minutes;
+  return currentMinutes >= openHour * 60 + openMinute && currentMinutes < closeHour * 60 + closeMinute;
+}
+
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
   const { user, signOut } = useAuth();
   const { itemCount, toggleCart } = useCart();
+  const { data: branches = [], isError: branchesError } = useBranches();
   const count = itemCount();
   const navigate = useNavigate();
+  const featuredBranch = branches[0];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 32);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   // Lock body scroll when mobile menu is open
@@ -35,7 +59,17 @@ export function Navbar() {
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
+
   async function handleSignOut() {
+    setMenuOpen(false);
     await signOut();
     navigate('/');
   }
@@ -77,10 +111,18 @@ export function Navbar() {
           {/* Right side */}
           <div className="hidden md:flex items-center gap-3">
             {/* Today's opening hours */}
-            <span className="hidden lg:inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted tabular-nums">
-              <span className="h-2 w-2 rounded-full bg-gold-500" aria-hidden />
-              Open · until 18:00
-            </span>
+            {featuredBranch ? (
+              <span className="hidden lg:inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted tabular-nums">
+                <span className={`h-2 w-2 rounded-full ${isBranchOpen(featuredBranch, now) ? 'bg-emerald-500' : 'bg-brown-400'}`} aria-hidden />
+                {isBranchOpen(featuredBranch, now)
+                  ? `Open · until ${featuredBranch.closes_at.slice(0, 5)}`
+                  : `Closed · ${featuredBranch.opens_at.slice(0, 5)}–${featuredBranch.closes_at.slice(0, 5)}`}
+              </span>
+            ) : branchesError ? (
+              <span className="hidden lg:inline-flex rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted">
+                Opening hours unavailable
+              </span>
+            ) : null}
 
             {user ? (
               <>
@@ -129,6 +171,7 @@ export function Navbar() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
           >
             <span className="flex flex-col gap-1.5 w-5">
               <motion.span
@@ -148,29 +191,18 @@ export function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile slide-in menu */}
+      {/* Mobile full-screen navigation */}
       <AnimatePresence>
         {menuOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-30 bg-brown-900/40 backdrop-blur-sm md:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMenuOpen(false)}
-            />
-            <motion.div
-              className="fixed top-0 right-0 bottom-0 z-30 w-72 bg-background border-l border-border p-6 flex flex-col gap-6 md:hidden"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-display text-lg text-text-primary">Golden Crust</span>
-                <button onClick={() => setMenuOpen(false)} className="p-1 text-text-muted">✕</button>
-              </div>
-
+          <motion.div
+            id="mobile-navigation"
+            className="fixed inset-0 z-30 flex min-h-dvh flex-col bg-background px-6 pb-8 pt-28 md:hidden"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25, ease: [0.19, 1, 0.22, 1] }}
+          >
+              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Where mornings begin</p>
               <nav className="flex flex-col gap-1">
                 {NAV_LINKS.map((link) => (
                   <NavLink
@@ -179,8 +211,8 @@ export function Navbar() {
                     onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
                       clsx(
-                        'px-3 py-2.5 rounded-xl text-base font-sans font-medium transition-colors',
-                        isActive ? 'text-accent bg-gold-300/20' : 'text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800'
+                        'rounded-xl px-2 py-2 font-display text-4xl leading-tight transition-colors',
+                        isActive ? 'text-accent' : 'text-text-primary hover:text-accent'
                       )
                     }
                   >
@@ -189,22 +221,34 @@ export function Navbar() {
                 ))}
               </nav>
 
-              <div className="mt-auto flex flex-col gap-3">
+              <div className="mt-auto flex flex-col gap-4 border-t border-border pt-5">
+                {featuredBranch && (
+                  <p className="text-sm text-text-muted">
+                    {featuredBranch.name.replace('Golden Crust – ', '')} · {isBranchOpen(featuredBranch, now) ? 'Open now' : 'Closed'} · {featuredBranch.opens_at.slice(0, 5)}–{featuredBranch.closes_at.slice(0, 5)}
+                  </p>
+                )}
                 <Link to="/order" onClick={() => setMenuOpen(false)}>
                   <Button className="w-full" size="md">Order now</Button>
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => { setMenuOpen(false); toggleCart(); }}
+                  className="flex h-11 items-center justify-center rounded-full border border-border text-sm font-medium text-text-primary"
+                >
+                  Your box ({count})
+                </button>
                 {user ? (
-                  <button onClick={handleSignOut} className="text-sm text-center text-text-muted">
-                    Sign out
-                  </button>
+                  <div className="flex items-center justify-center gap-4 text-sm">
+                    <Link to="/account" onClick={() => setMenuOpen(false)} className="text-text-secondary">Account</Link>
+                    <button onClick={handleSignOut} className="text-text-muted">Sign out</button>
+                  </div>
                 ) : (
                   <Link to="/login" onClick={() => setMenuOpen(false)} className="text-sm text-center text-text-secondary">
                     Sign in
                   </Link>
                 )}
               </div>
-            </motion.div>
-          </>
+          </motion.div>
         )}
       </AnimatePresence>
       <CartDrawer />
