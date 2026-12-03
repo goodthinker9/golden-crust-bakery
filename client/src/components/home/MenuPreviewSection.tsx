@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useProducts, useCategories } from '@/hooks/useProducts';
 import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
@@ -64,13 +63,17 @@ export default function MenuPreviewSection() {
 
   return (
     <section className="py-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        <SectionHeader
-          eyebrow="07:00 — The menu"
-          title={<>Short menu.<br /><em>Made this morning.</em></>}
-          subtitle="Six things done properly beat sixty done fast."
-          className="mb-10"
-        />
+      <div className="max-w-6xl mx-auto">
+        <p className="section-eyebrow mb-2">07:00 — The menu</p>
+
+        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-4 mb-12">
+          <h2 className="section-title">
+            Short menu.<br /><em>Made this morning.</em>
+          </h2>
+          <Link to="/menu" className="text-sm font-medium text-accent hover:underline shrink-0 self-end">
+            Full menu &amp; allergens →
+          </Link>
+        </div>
 
         {categoriesError && categories.length === 0 && (
           <div className="mb-6">
@@ -81,21 +84,26 @@ export default function MenuPreviewSection() {
           </div>
         )}
 
-        {/* Category tabs */}
-        <div className="mb-10 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {(categories as Category[]).map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.slug)}
-              className={`shrink-0 px-4 py-2 rounded-full text-sm font-sans font-medium border transition-colors ${
-                activeCategory === cat.slug
-                  ? 'bg-brown-900 text-cream-50 border-brown-900 dark:bg-cream-50 dark:text-brown-900 dark:border-cream-50'
-                  : 'border-border text-text-secondary hover:border-accent hover:text-accent'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+        {/* Category tabs with counts */}
+        <div className="mb-10 flex gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Menu categories">
+          {(categories as Category[]).map((cat) => {
+            const count = products.filter((p: Product) => p.category_id === cat.id).length;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.slug)}
+                role="tab"
+                aria-selected={activeCategory === cat.slug}
+                className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-sans font-medium border transition-colors ${
+                  activeCategory === cat.slug
+                    ? 'bg-brown-900 text-cream-50 border-brown-900 dark:bg-cream-50 dark:text-brown-900 dark:border-cream-50'
+                    : 'border-border text-text-secondary hover:border-accent hover:text-accent'
+                }`}
+              >
+                {cat.name} <span className="tabular-nums opacity-60">{String(count).padStart(2, '0')}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid md:grid-cols-[1fr_380px] gap-10 items-start">

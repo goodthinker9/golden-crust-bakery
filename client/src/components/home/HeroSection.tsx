@@ -80,7 +80,7 @@ export default function HeroSection() {
           transition={{ delay: 0.1, duration: 0.5 }}
           className="font-sans text-xs font-semibold tracking-widest uppercase text-text-secondary"
         >
-          London's neighbourhood bakery · Baked fresh every morning
+          A small bakery in London · Open daily 7 am to 6 pm
         </motion.p>
 
         <div className="home-hero__title-wrap">
@@ -89,10 +89,12 @@ export default function HeroSection() {
             variants={staggerContainer}
             initial="hidden"
             animate="visible"
-            aria-label="Baked at five."
+            aria-label="Baked at five. Gone by noon."
           >
             <motion.span variants={staggerItem}>Baked</motion.span>
+            <motion.span variants={staggerItem} className="home-hero__title-line2">Gone</motion.span>
             <motion.span variants={staggerItem}>at five.</motion.span>
+            <motion.span variants={staggerItem} className="home-hero__title-line2">by noon.</motion.span>
           </motion.h1>
           <motion.img
             className="home-hero__pastry"
@@ -112,8 +114,17 @@ export default function HeroSection() {
           transition={{ delay: 0.55, duration: 0.5 }}
           className="mx-auto mt-5 max-w-xl text-center text-balance font-sans text-base text-text-secondary md:text-lg"
         >
-          Sourdough, flaky pastries, and coffee made before the city wakes.
-          Come early; when today's bake is gone, it is gone.
+          Everything is baked here before sunrise and poured to order,
+          until the shelves are empty.
+        </motion.p>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.7, duration: 0.5 }}
+          className="mt-2 text-center font-sans text-xs italic tracking-wide text-text-muted"
+        >
+          05:00 · just out · gone by noon
         </motion.p>
 
         <motion.div
@@ -123,10 +134,10 @@ export default function HeroSection() {
           transition={{ delay: 0.8, duration: 0.4 }}
         >
           <Link to="/order" className="home-hero__cta home-hero__cta--primary">
-            Pre-order for tomorrow <span aria-hidden>→</span>
+            Pre-order <span aria-hidden>→</span>
           </Link>
           <Link to="/menu" className="home-hero__cta home-hero__cta--outline">
-            Explore the menu
+            See the menu
           </Link>
         </motion.div>
       </div>

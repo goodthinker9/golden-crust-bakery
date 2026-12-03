@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useJournalPosts } from '@/hooks/useJournal';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
@@ -19,10 +18,15 @@ export default function JournalSection() {
   return (
     <section className="py-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-end justify-between gap-4 mb-10 flex-wrap">
-          <SectionHeader eyebrow="From the bakery" title={<>Flour on<br /><em>the keyboard.</em></>} />
-          <Link to="/journal" className="text-sm font-medium text-accent hover:underline shrink-0">
-            All articles →
+        <div className="flex items-end justify-between gap-4 mb-12 flex-wrap">
+          <div>
+            <p className="section-eyebrow mb-2">From the bakery</p>
+            <h2 className="font-display text-5xl md:text-6xl text-text-primary leading-[0.95] tracking-tight">
+              Flour on<br /><em>the keyboard.</em>
+            </h2>
+          </div>
+          <Link to="/journal" className="text-sm font-medium text-accent hover:underline shrink-0 self-end">
+            All stories →
           </Link>
         </div>
 
