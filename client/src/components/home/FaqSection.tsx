@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Link } from 'react-router-dom';
 import { Accordion } from '@/components/ui/Accordion';
 import { Tag } from '@/components/ui/Tag';
+import { motion } from 'framer-motion';
 
 const FAQS = [
   {
@@ -69,29 +70,47 @@ export default function FaqSection() {
   const filtered = FAQS.filter((f) => activeCategory === 'all' || f.category === activeCategory);
 
   return (
-    <section className="bg-cream-100 dark:bg-brown-800 py-20 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">
-        <SectionHeader
-          eyebrow="Good to know"
-          title={<>Before you<br /><em>come by.</em></>}
-          subtitle="The short answers. For anything else, write to us."
-          align="center"
-          className="mb-10"
-        />
-
-        {/* Category filter chips with counts */}
-        <div className="flex flex-wrap gap-2 justify-center mb-8" role="group" aria-label="Filter FAQ by category">
-          {CATEGORIES.map((cat) => (
-            <Tag
-              key={cat}
-              label={CATEGORY_LABELS[cat] ?? cat}
-              active={activeCategory === cat}
-              onClick={() => setActiveCategory(cat)}
+    <section className="faq-section">
+      <div className="faq-section__layout">
+        <div className="faq-section__intro">
+          <p className="section-eyebrow mb-3">Good to know</p>
+          <h2 className="section-title">
+            Before you<br /><em>come by.</em>
+          </h2>
+          <p className="faq-section__description">
+            The short answers. For anything else, write to us.
+          </p>
+          <div className="faq-section__art">
+            <motion.img
+              src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80"
+              alt="Coffee prepared for the morning"
+              loading="lazy"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.5 }}
             />
-          ))}
+            <img src="/images/hero-croissant.png" alt="" loading="lazy" />
+          </div>
+          <div className="faq-section__note">
+            <span>Still hungry?</span>
+            <Link to="/contact">Write to the bakery <span aria-hidden>→</span></Link>
+          </div>
         </div>
 
-        <Accordion items={filtered} allowMultiple />
+        <div className="faq-section__content">
+          <div className="faq-section__filters" role="group" aria-label="Filter FAQ by category">
+            {CATEGORIES.map((cat) => (
+              <Tag
+                key={cat}
+                label={CATEGORY_LABELS[cat] ?? cat}
+                active={activeCategory === cat}
+                onClick={() => setActiveCategory(cat)}
+              />
+            ))}
+          </div>
+          <Accordion items={filtered} allowMultiple />
+        </div>
       </div>
     </section>
   );

@@ -85,7 +85,7 @@ export default function MenuPreviewSection() {
         )}
 
         {/* Category tabs with counts */}
-        <div className="mb-10 flex gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Menu categories">
+        <div className="menu-preview__tabs mb-10 flex gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Menu categories">
           {(categories as Category[]).map((cat) => {
             const count = products.filter((p: Product) => p.category_id === cat.id).length;
             return (
@@ -106,9 +106,9 @@ export default function MenuPreviewSection() {
           })}
         </div>
 
-        <div className="grid md:grid-cols-[1fr_380px] gap-10 items-start">
+        <div className="menu-preview__layout grid md:grid-cols-[1fr_380px] gap-10 items-start">
           {/* Product list */}
-          <div className="flex flex-col divide-y divide-border">
+          <div className="menu-preview__menu-card flex flex-col divide-y divide-border">
             {isLoading
               ? Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="py-5 flex gap-4">
@@ -192,7 +192,7 @@ export default function MenuPreviewSection() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="relative aspect-square rounded-3xl overflow-hidden shadow-card-hover"
+                className="menu-preview__plate relative aspect-square overflow-hidden shadow-card-hover"
               >
                 <LazyImage
                   src={plateImage}

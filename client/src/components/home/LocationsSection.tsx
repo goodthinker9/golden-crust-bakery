@@ -1,139 +1,142 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useBranches } from '@/hooks/useBranches';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { LazyImage } from '@/components/ui/LazyImage';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { getLondonTimeParts } from '@/lib/londonTime';
 import type { Branch } from '@/types/api';
 
 function isOpen(opensAt: string, closesAt: string) {
   const { hour, minute } = getLondonTimeParts(new Date());
-  const [oh, om] = opensAt.split(':').map(Number);
-  const [ch, cm] = closesAt.split(':').map(Number);
-  const mins = hour * 60 + minute;
-  return mins >= oh * 60 + om && mins < ch * 60 + cm;
+  const [openHour, openMinute] = opensAt.split(':').map(Number);
+  const [closeHour, closeMinute] = closesAt.split(':').map(Number);
+  const now = hour * 60 + minute;
+  return now >= openHour * 60 + openMinute && now < closeHour * 60 + closeMinute;
+}
+
+function branchName(branch: Branch) {
+  return branch.name.replace('Golden Crust – ', '');
 }
 
 export default function LocationsSection() {
   const { data: branches = [], isLoading, isError, refetch } = useBranches();
   const [active, setActive] = useState(0);
 
-  useEffect(() => {
-    if (branches.length > 0) setActive(0);
-  }, [branches.length]);
-
-  const branch = (branches as Branch[])[active];
-
   return (
-    <section className="section-alt py-20 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto">
-
-        <p className="section-eyebrow mb-2">Come by</p>
-
-        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-4 mb-12">
-          <h2 className="section-title">
-            Three shops.<br /><em>One oven.</em>
-          </h2>
-          <Link to="/locations" className="text-sm font-medium text-accent hover:underline shrink-0 self-end">
-            All locations →
-          </Link>
+    <section className="locations-section">
+      <div className="locations-section__inner">
+        <div className="locations-section__heading">
+          <div>
+            <p className="section-eyebrow mb-3">Come by</p>
+            <h2 className="section-title">
+              Three shops.<br /><em>Find your bakery.</em>
+            </h2>
+          </div>
+          <div className="locations-section__intro">
+            <p>Find each bakery’s address, opening hours and directions.</p>
+            <Link to="/locations" className="locations-section__all">
+              All locations <span aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
 
         {isLoading ? (
-          <div className="grid md:grid-cols-[auto_1fr] gap-10">
-            <div className="flex md:flex-col gap-2">
-              {[1,2,3].map(i => <Skeleton key={i} className="h-10 w-28" />)}
+          <div className="locations-section__loading">
+            <Skeleton className="h-48 w-full rounded-2xl" />
+            <div className="locations-section__cards">
+              {[1, 2, 3].map((index) => <Skeleton key={index} className="h-80 rounded-2xl" />)}
             </div>
-            <Skeleton className="w-full aspect-video rounded-2xl" />
           </div>
         ) : isError && branches.length === 0 ? (
           <HomeDataNotice message="Locations couldn't be loaded." onRetry={() => { void refetch(); }} />
         ) : branches.length === 0 ? (
           <HomeDataNotice message="No locations available right now." />
         ) : (
-          <div className="grid md:grid-cols-[200px_1fr] gap-10 items-start">
-            {/* Tab list — numbered like Fika */}
-            <div className="flex md:flex-col gap-1">
-              {(branches as Branch[]).map((b, i) => {
-                const open = isOpen(b.opens_at, b.closes_at);
+          <>
+            <div className="locations-map" role="group" aria-label="Schematic map of Golden Crust locations">
+              <svg className="locations-map__roads" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M20 42 C190 75 250 10 410 42 S650 96 800 45 1020 15 1180 52" />
+                <path d="M12 186 C190 135 285 220 450 175 S720 130 890 183 1070 205 1190 158" />
+                <path d="M180 0 L240 240 M390 0 L350 240 M600 0 L650 240 M820 0 L770 240 M1030 0 L1080 240" />
+                <path className="locations-map__main-road" d="M0 130 C230 170 350 70 550 112 S860 187 1200 95" />
+                <path className="locations-map__route" d="M150 154 C395 63 735 70 1055 148" />
+              </svg>
+              {branches.map((branch, index) => {
+                const left = branches.length === 1 ? 50 : 14 + (72 * index) / (branches.length - 1);
+                const top = index % 2 === 0 ? 59 : 28;
                 return (
                   <button
-                    key={b.id}
-                    onClick={() => setActive(i)}
-                    className={`location-tab ${active === i ? 'location-tab--active' : ''}`}
-                    aria-pressed={active === i}
+                    key={branch.id}
+                    type="button"
+                    className={`locations-map__pin ${active === index ? 'locations-map__pin--active' : ''}`}
+                    style={{ left: `${left}%`, top: `${top}%` }}
+                    onClick={() => setActive(index)}
+                    aria-label={`Select ${branchName(branch)}`}
+                    aria-pressed={active === index}
                   >
-                    <span className="location-tab__num">{i + 1}</span>
-                    <span className="location-tab__name">{b.name.replace('Golden Crust – ', '')}</span>
-                    <span className={`location-tab__status ${open ? 'location-tab__status--open' : ''}`}>
-                      {open ? 'Open' : 'Closed'}
-                    </span>
+                    <span>{index + 1}</span>
+                    <small>{branchName(branch)}</small>
                   </button>
                 );
               })}
+              <span className="locations-map__caption">Schematic map · London</span>
             </div>
 
-            {/* Detail panel */}
-            {branch && (
-              <div className="flex flex-col gap-6">
-                <LazyImage
-                  src={branch.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&q=80'}
-                  alt={branch.name}
-                  width={1200}
-                  height={500}
-                  className="w-full aspect-[21/9] rounded-2xl"
-                />
-
-                <div className="grid sm:grid-cols-2 gap-6">
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="font-display text-2xl text-text-primary">
-                        {branch.name.replace('Golden Crust – ', '')}
-                      </h3>
-                      <span className={`text-xs font-sans font-semibold ${
-                        isOpen(branch.opens_at, branch.closes_at)
-                          ? 'text-emerald-600'
-                          : 'text-text-muted'
-                      }`}>
-                        {isOpen(branch.opens_at, branch.closes_at) ? 'Open now' : 'Closed'}
-                      </span>
+            <div className="locations-section__cards">
+              {(branches as Branch[]).map((branch, index) => {
+                const open = isOpen(branch.opens_at, branch.closes_at);
+                return (
+                  <motion.article
+                    key={branch.id}
+                    className={`location-card ${active === index ? 'location-card--active' : ''}`}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.4, delay: index * 0.06 }}
+                  >
+                    <div className="location-card__photo">
+                      <img
+                        src={branch.image_url ?? 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=900&q=80'}
+                        alt={`${branchName(branch)} bakery`}
+                        width={900}
+                        height={600}
+                        loading="lazy"
+                      />
+                      <span className="location-card__number">{index + 1}</span>
                     </div>
-                    <p className="text-sm text-text-secondary mb-1">{branch.address}</p>
-                    <p className="text-sm text-text-muted">{branch.opens_at} – {branch.closes_at}</p>
-
-                    {branch.features.length > 0 && (
-                      <ul className="mt-3 flex flex-col gap-0.5">
-                        {branch.features.map((f) => (
-                          <li key={f} className="text-xs text-text-muted before:content-['·'] before:mr-1.5">
-                            {f.replace('-', ' ')}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-3 justify-end">
-                    {branch.phone && (
-                      <a href={`tel:${branch.phone}`} className="text-sm font-medium text-text-primary hover:text-accent transition-colors">
-                        {branch.phone}
-                      </a>
-                    )}
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.address)}`}
-                      target="_blank" rel="noopener noreferrer"
-                      className="text-sm font-medium text-accent hover:underline"
-                    >
-                      Directions →
-                    </a>
-                    <Link to={`/locations/${branch.slug}`} className="text-sm font-medium text-text-secondary hover:text-accent transition-colors">
-                      Shop page →
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+                    <div className="location-card__body">
+                      <div className="location-card__heading">
+                        <button
+                          type="button"
+                          className="location-card__select"
+                          onClick={() => setActive(index)}
+                          aria-pressed={active === index}
+                        >
+                          {branchName(branch)}
+                        </button>
+                        <span className={`location-card__status ${open ? 'location-card__status--open' : ''}`}>
+                          {open ? 'Open' : 'Closed'}
+                        </span>
+                      </div>
+                      <p className="location-card__address">{branch.address}</p>
+                      <p className="location-card__hours">{branch.opens_at} – {branch.closes_at}</p>
+                      <div className="location-card__links">
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.address)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Directions <span aria-hidden>→</span>
+                        </a>
+                        <Link to={`/locations/${branch.slug}`}>Shop page</Link>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </section>

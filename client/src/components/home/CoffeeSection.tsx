@@ -10,33 +10,40 @@ function BrewCalc() {
   const [cups, setCups] = useState(2);
   const coffeeG = Math.round(cups * 15);
   const waterMl = coffeeG * 16;
+
   return (
     <div className="brew-calc">
       <h3 className="brew-calc__title">Brew guide</h3>
       <p className="brew-calc__sub">How much coffee for how many cups.</p>
-
       <div className="brew-calc__row">
         <span className="brew-calc__label">Cups</span>
         <span className="brew-calc__value tabular-nums">{cups} cups</span>
       </div>
       <input
-        type="range" min={1} max={8} value={cups}
-        onChange={(e) => setCups(+e.target.value)}
+        type="range"
+        min={1}
+        max={6}
+        value={cups}
+        onChange={(event) => setCups(Number(event.target.value))}
         className="brew-calc__slider"
         aria-label={`${cups} cups`}
       />
-
-      <div className="brew-calc__nums">
+      <div className="brew-calc__nums" aria-live="polite">
         {[
-          { v: `${coffeeG}`, u: 'g coffee' },
-          { v: `${waterMl}`, u: 'ml water' },
-          { v: '1:16', u: 'ratio' },
-        ].map(({ v, u }) => (
-          <div key={u} className="brew-calc__num">
-            <motion.span key={v} initial={{ opacity: 0.4, y: -4 }} animate={{ opacity: 1, y: 0 }}
+          { value: `${coffeeG}`, unit: 'g coffee' },
+          { value: `${waterMl}`, unit: 'ml water' },
+          { value: '1:16', unit: 'ratio' },
+        ].map(({ value, unit }) => (
+          <div key={unit} className="brew-calc__num">
+            <motion.span
+              key={value}
+              initial={{ opacity: 0.4, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
               className="brew-calc__num-value"
-            >{v}</motion.span>
-            <span className="brew-calc__num-unit">{u}</span>
+            >
+              {value}
+            </motion.span>
+            <span className="brew-calc__num-unit">{unit}</span>
           </div>
         ))}
       </div>
@@ -49,76 +56,78 @@ export default function CoffeeSection() {
   const display = (coffees as Product[]).slice(0, 4);
 
   return (
-    <section className="section-alt py-20 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto">
+    <section className="coffee-section">
+      <div className="coffee-section__inner">
+        <motion.div
+          className="coffee-section__art"
+          initial={{ opacity: 0, scale: 0.97 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65 }}
+          aria-label="Coffee brewed fresh at Golden Crust"
+        >
+          <img
+            src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000&q=85"
+            alt="Freshly brewed coffee on the counter"
+            loading="lazy"
+            className="coffee-section__image"
+          />
+          <img
+            src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600&q=85"
+            alt=""
+            loading="lazy"
+            className="coffee-section__image-inset"
+          />
+          <span className="coffee-section__stamp">A good cup<br />for the morning</span>
+        </motion.div>
 
-        {/* Eyebrow */}
-        <p className="section-eyebrow mb-2">08:30 — Coffee</p>
+        <div className="coffee-section__content">
+          <p className="coffee-section__eyebrow">08:30 — Coffee</p>
+          <h2 className="coffee-section__title">
+            A good cup.<br />
+            <em>Made for mornings.</em>
+          </h2>
+          <p className="coffee-section__intro">
+            Thoughtful coffee, brewed fresh. Find your usual, or take a bag home.
+          </p>
+          <Link to="/coffee" className="coffee-section__cta">
+            Buy beans <span aria-hidden>→</span>
+          </Link>
 
-        <div className="grid md:grid-cols-[1fr_auto] gap-14 items-start">
-          {/* Left: headline + coffee list */}
-          <div>
-            <h2 className="section-title mb-10">
-              Roasted on Tuesdays.<br /><em>Poured all week.</em>
-            </h2>
-
+          <div className="coffee-section__products">
             {isLoading ? (
-              <div className="flex flex-col divide-y divide-border">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="py-5 flex gap-6">
-                    <Skeleton className="h-5 w-40" /><Skeleton className="h-5 w-16 ml-auto" />
-                  </div>
-                ))}
-              </div>
+              Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="coffee-section__product-skeleton">
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              ))
             ) : isError && display.length === 0 ? (
-              <HomeDataNotice message="Coffee options couldn't be loaded." onRetry={() => { void refetch(); }} />
-            ) : display.length === 0 ? (
-              <HomeDataNotice message="No coffees available right now." />
-            ) : (
-              <div className="flex flex-col divide-y divide-border/60">
-                {display.map((coffee) => {
-                  const tasting = coffee.tags.filter(t =>
-                    !['coffee','vegan','morning','seasonal'].includes(t)
-                  ).slice(0, 3);
-                  return (
-                    <div key={coffee.id} className="group flex items-baseline gap-3 py-5">
-                      <Link
-                        to={`/coffee/${coffee.slug}`}
-                        className="font-display text-xl text-text-primary hover:text-accent transition-colors"
-                      >
-                        {coffee.name}
-                      </Link>
-                      {tasting.length > 0 && (
-                        <span className="hidden sm:flex items-center gap-1 text-xs text-text-muted italic">
-                          {tasting.map((t, i) => (
-                            <span key={t}>{i > 0 && <span className="mx-0.5 not-italic text-cream-200">·</span>}{t}</span>
-                          ))}
-                        </span>
-                      )}
-                      <span className="ml-auto font-sans text-sm font-medium text-text-secondary tabular-nums shrink-0">
-                        £{coffee.price.toFixed(2)}
-                      </span>
-                      <Link
-                        to={`/coffee/${coffee.slug}`}
-                        className="shrink-0 text-xs text-accent opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        See the coffee →
-                      </Link>
-                    </div>
-                  );
-                })}
+              <div className="coffee-section__notice">
+                <HomeDataNotice message="Coffee options couldn't be loaded." onRetry={() => { void refetch(); }} />
               </div>
+            ) : display.length === 0 ? (
+              <div className="coffee-section__notice">
+                <HomeDataNotice message="No coffees available right now." />
+              </div>
+            ) : (
+              display.map((coffee) => {
+                const tasting = coffee.tags
+                  .filter((tag) => !['coffee', 'vegan', 'morning', 'seasonal'].includes(tag))
+                  .slice(0, 3);
+                return (
+                  <Link key={coffee.id} to={`/coffee/${coffee.slug}`} className="coffee-section__product">
+                    <span className="coffee-section__product-name">{coffee.name}</span>
+                    <span className="coffee-section__product-price">£{coffee.price.toFixed(2)}</span>
+                    {tasting.length > 0 && (
+                      <span className="coffee-section__product-notes">{tasting.join(' · ')}</span>
+                    )}
+                  </Link>
+                );
+              })
             )}
-
-            <Link to="/coffee" className="inline-block mt-7 text-sm font-medium text-accent hover:underline">
-              Buy beans →
-            </Link>
           </div>
-
-          {/* Right: brew calc */}
-          <div className="md:w-64 lg:w-80 shrink-0">
-            <BrewCalc />
-          </div>
+          <BrewCalc />
         </div>
       </div>
     </section>

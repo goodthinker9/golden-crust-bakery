@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useProducts } from '@/hooks/useProducts';
 import { useBranches } from '@/hooks/useBranches';
 import { useCart } from '@/store/cartStore';
@@ -14,48 +15,52 @@ export default function PreorderSection() {
   const { toast } = useToast();
 
   const display = (products as Product[]).slice(0, 6);
-  const cartCount = items.reduce((s, i) => s + i.quantity, 0);
+  const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   function handleAdd(product: Product) {
-    const branch = (branches as Branch[]).find((b) => b.id === branchId) ?? (branches as Branch[])[0];
-    if (!branch) { toast('Choose a bakery before adding items.', 'error'); return; }
+    const branch = (branches as Branch[]).find((item) => item.id === branchId) ?? (branches as Branch[])[0];
+    if (!branch) {
+      toast('Choose a bakery before adding items.', 'error');
+      return;
+    }
+
     const result = addItem(
       { id: product.id, name: product.name, slug: product.slug, price: product.price, image_url: product.image_url },
-      branch.id, branch.name
+      branch.id,
+      branch.name
     );
-    if (!result.ok) { toast(`Your box is set to ${result.existingBranch}.`, 'error'); return; }
+    if (!result.ok) {
+      toast(`Your box is set to ${result.existingBranch}.`, 'error');
+      return;
+    }
+
     if (!branchId) setBranch(branch.id, branch.name);
+    toast(`${product.name} added to your box`, 'success');
   }
 
   return (
-    <section className="bg-brown-900 text-cream-50 py-20 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto">
-
-        <p className="text-xs font-semibold uppercase tracking-widest text-brown-400 mb-2">12:00 — Pre-order</p>
-
-        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-4 mb-12">
-          <h2 className="font-display text-5xl md:text-6xl text-cream-50 leading-none tracking-tight">
-            Pack a box<br /><em>for the morning.</em>
-          </h2>
-          <p className="text-sm text-brown-400 md:text-right md:max-w-xs">
-            Order before 8 pm, collect from 7 am. Pay in the branch when you arrive.
-          </p>
+    <section className="preorder-section">
+      <div className="preorder-section__inner">
+        <div className="preorder-section__heading">
+          <div>
+            <p className="section-eyebrow mb-3">12:00 — Pre-order</p>
+            <h2 className="section-title">
+              Pack a box<br /><em>for the morning.</em>
+            </h2>
+          </div>
+          <p>Pick your bakes, choose a bakery and set a collection time for your box.</p>
         </div>
 
-        <div className="grid md:grid-cols-[1fr_280px] gap-10 items-start">
-
-          {/* Item tap list — Fika style: text rows on dark */}
+        <div className="preorder-section__layout">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-brown-500 mb-4">
-              Tap a bake to put it in the box
-            </p>
-
+            <p className="preorder-section__label">Tap a bake to put it in the box</p>
             {productsLoading ? (
-              <div className="flex flex-col divide-y divide-brown-800">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="py-4 flex gap-4">
-                    <Skeleton className="h-5 w-32 bg-brown-800" />
-                    <Skeleton className="h-5 w-12 ml-auto bg-brown-800" />
+              <div className="preorder-section__items">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div key={index} className="preorder-item preorder-item--loading">
+                    <Skeleton className="h-24 w-full rounded-lg" />
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-3 w-1/3" />
                   </div>
                 ))}
               </div>
@@ -64,133 +69,135 @@ export default function PreorderSection() {
             ) : display.length === 0 ? (
               <HomeDataNotice message="No pastries available right now." />
             ) : (
-              <div className="flex flex-col divide-y divide-brown-800">
+              <div className="preorder-section__items">
                 {display.map((product) => {
-                  const inCart = items.find((i) => i.product.id === product.id);
+                  const inCart = items.find((item) => item.product.id === product.id);
                   return (
-                    <button
+                    <motion.button
                       key={product.id}
+                      type="button"
                       onClick={() => handleAdd(product)}
-                      className="group flex items-center gap-3 py-4 text-left w-full hover:text-gold-400 transition-colors"
+                      className="preorder-item"
+                      whileHover={{ y: -3 }}
+                      whileTap={{ scale: 0.98 }}
+                      aria-label={`Add ${product.name} to the box, £${product.price.toFixed(2)}`}
                     >
-                      {product.image_url && (
-                        <img src={product.image_url} alt="" loading="lazy"
-                          className="w-10 h-10 rounded-lg object-cover shrink-0 opacity-70 group-hover:opacity-100 transition-opacity"
-                        />
-                      )}
-                      <span className="font-display text-lg text-cream-100 group-hover:text-gold-300 transition-colors">
-                        {product.name}
+                      <span className="preorder-item__image">
+                        {product.image_url ? (
+                          <img src={product.image_url} alt="" loading="lazy" />
+                        ) : <span aria-hidden />}
                       </span>
-                      <span className="ml-auto font-sans text-sm text-brown-400 tabular-nums shrink-0">
+                      <span className="preorder-item__name">{product.name}</span>
+                      <span className="preorder-item__price">
                         £{product.price.toFixed(2)}
+                        {inCart && <b aria-label={`${inCart.quantity} in box`}> · {inCart.quantity}</b>}
                       </span>
-                      {inCart ? (
-                        <span className="w-5 h-5 rounded-full bg-gold-400 text-brown-900 text-xs font-bold flex items-center justify-center shrink-0">
-                          {inCart.quantity}
-                        </span>
-                      ) : (
-                        <span className="text-brown-600 group-hover:text-gold-400 transition-colors text-sm shrink-0">+</span>
-                      )}
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
             )}
           </div>
 
-          {/* Summary / order form */}
-          <div className="flex flex-col gap-5">
+          <div className="preorder-panel">
+            <div className="preorder-panel__controls">
+              <div>
+                <p className="preorder-section__label">Collect from</p>
+                {branchesError && branches.length === 0 ? (
+                  <HomeDataNotice message="Locations unavailable." onRetry={() => { void refetchBranches(); }} />
+                ) : branchesLoading ? (
+                  <div className="flex gap-2">
+                    {[1, 2, 3].map((index) => <Skeleton key={index} className="h-9 flex-1" />)}
+                  </div>
+                ) : (
+                  <div className="preorder-panel__choices">
+                    {(branches as Branch[]).map((branch) => (
+                      <button
+                        key={branch.id}
+                        type="button"
+                        onClick={() => {
+                          if (items.length > 0 && branchId && branchId !== branch.id) {
+                            toast('Clear your box to change branch.', 'info');
+                            return;
+                          }
+                          setBranch(branch.id, branch.name);
+                        }}
+                        className={branchId === branch.id ? 'preorder-choice preorder-choice--active' : 'preorder-choice'}
+                        aria-pressed={branchId === branch.id}
+                      >
+                        {branch.name.replace('Golden Crust – ', '')}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
-            {/* Branch */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-brown-500 mb-2">Collect from</p>
-              {branchesError && branches.length === 0 ? (
-                <HomeDataNotice message="Locations unavailable." onRetry={() => { void refetchBranches(); }} />
-              ) : branchesLoading ? (
-                <div className="flex gap-2">
-                  {[1,2,3].map(i => <Skeleton key={i} className="h-9 flex-1 bg-brown-800" />)}
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {(branches as Branch[]).map((b) => (
+              <div>
+                <p className="preorder-section__label">Ready at</p>
+                <div className="preorder-panel__choices">
+                  {['07:00', '08:00', '09:00'].map((time) => (
                     <button
-                      key={b.id}
-                      onClick={() => {
-                        if (items.length > 0 && branchId && branchId !== b.id) {
-                          toast('Clear your box to change branch.', 'info');
-                          return;
-                        }
-                        setBranch(b.id, b.name);
-                      }}
-                      className={`px-3 py-1.5 rounded-full text-xs font-sans font-medium border transition-colors ${
-                        branchId === b.id
-                          ? 'border-gold-400 bg-gold-400/10 text-gold-400'
-                          : 'border-brown-700 text-brown-400 hover:border-brown-500 hover:text-cream-100'
-                      }`}
+                      key={time}
+                      type="button"
+                      onClick={() => setPickupTime(time)}
+                      className={pickupTime === time ? 'preorder-choice preorder-choice--active' : 'preorder-choice'}
+                      aria-pressed={pickupTime === time}
                     >
-                      {b.name.replace('Golden Crust – ', '')}
+                      {time}
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
-
-            {/* Time */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-brown-500 mb-2">Ready at</p>
-              <div className="flex gap-2 flex-wrap">
-                {['07:00', '08:00', '09:00'].map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setPickupTime(t)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-mono border transition-colors ${
-                      pickupTime === t
-                        ? 'border-gold-400 bg-gold-400/10 text-gold-400'
-                        : 'border-brown-700 text-brown-400 hover:border-brown-500 hover:text-cream-100'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
               </div>
             </div>
 
-            {/* Box summary */}
-            <div className="border-t border-brown-800 pt-4">
-              {items.length > 0 ? (
-                <>
-                  <ul className="flex flex-col gap-2 mb-4">
+            <div className="preorder-box" aria-label="Your bakery box">
+              <div className="preorder-box__lid" aria-hidden="true" />
+              <div className="preorder-box__inside">
+                {items.length > 0 ? (
+                  <ul className="preorder-box__list">
                     {items.map((item) => (
-                      <li key={item.product.id} className="flex items-center gap-2 text-sm">
-                        <span className="text-cream-200 truncate flex-1">{item.product.name}</span>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button onClick={() => updateQty(item.product.id, item.quantity - 1)} className="text-brown-500 hover:text-cream-100 w-4 text-center">−</button>
-                          <span className="tabular-nums w-3 text-center text-cream-100">{item.quantity}</span>
-                          <button onClick={() => updateQty(item.product.id, item.quantity + 1)} className="text-brown-500 hover:text-cream-100 w-4 text-center">+</button>
-                        </div>
-                        <span className="text-brown-400 tabular-nums w-12 text-right">£{(item.product.price * item.quantity).toFixed(2)}</span>
+                      <li key={item.product.id}>
+                        {item.product.image_url && <img src={item.product.image_url} alt="" loading="lazy" />}
+                        <span className="preorder-box__item-name">{item.product.name}</span>
+                        <span className="preorder-box__quantity">
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.product.id, item.quantity - 1)}
+                            aria-label={`Remove one ${item.product.name}`}
+                          >
+                            −
+                          </button>
+                          {item.quantity}
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.product.id, item.quantity + 1)}
+                            aria-label={`Add one ${item.product.name}`}
+                          >
+                            +
+                          </button>
+                        </span>
+                        <span className="preorder-box__line-total">
+                          £{(item.product.price * item.quantity).toFixed(2)}
+                        </span>
                       </li>
                     ))}
                   </ul>
-                  <div className="flex justify-between text-sm font-semibold mb-4">
-                    <span className="text-brown-400">{cartCount} in the box</span>
-                    <span className="text-cream-50 tabular-nums">£{total().toFixed(2)}</span>
+                ) : (
+                  <p className="preorder-box__empty">Nothing in here yet</p>
+                )}
+              </div>
+              <div className="preorder-box__footer">
+                <span>{cartCount} in the box · {pickupTime}</span>
+                <strong>£{total().toFixed(2)}</strong>
+                {items.length > 0 ? (
+                  <div className="preorder-box__actions">
+                    <Link to="/order">Pre-order this box <span aria-hidden>→</span></Link>
+                    <button type="button" onClick={clearCart}>Clear box</button>
                   </div>
-                  <Link to="/order" className="block w-full text-center py-3 rounded-full bg-cream-50 text-brown-900 font-sans font-semibold text-sm hover:bg-cream-100 transition-colors">
-                    Pre-order this box →
-                  </Link>
-                  <button onClick={clearCart} className="mt-2 w-full text-center text-xs text-brown-500 hover:text-brown-300 transition-colors">
-                    Clear box
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm text-brown-500 mb-4 text-center">Nothing in here yet</p>
-                  <Link to="/menu" className="block w-full text-center py-3 rounded-full border border-brown-700 text-brown-400 font-sans text-sm hover:border-brown-500 hover:text-cream-100 transition-colors">
-                    Just browsing the menu
-                  </Link>
-                </>
-              )}
+                ) : (
+                  <Link to="/menu" className="preorder-box__browse">Browse the menu <span aria-hidden>→</span></Link>
+                )}
+              </div>
             </div>
           </div>
         </div>

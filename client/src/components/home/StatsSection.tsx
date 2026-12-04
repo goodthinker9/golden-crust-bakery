@@ -2,84 +2,94 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { CounterUp } from '@/components/ui/CounterUp';
 import { staggerContainer, staggerItem } from '@/lib/animations';
-
-const STATS = [
-  {
-    value: 1200,
-    suffix: '',
-    label: 'croissants a week',
-    image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=120&q=70',
-    link: '/menu/butter-croissant',
-  },
-  {
-    value: 36,
-    suffix: ' h',
-    label: 'in every sourdough',
-    image: 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=120&q=70',
-    link: '/menu/country-sourdough',
-  },
-  {
-    value: 729,
-    suffix: '',
-    label: 'layers of butter',
-    image: 'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=120&q=70',
-    link: '/menu/butter-croissant',
-  },
-  {
-    value: 0,
-    suffix: '',
-    label: 'kept for tomorrow',
-    image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=120&q=70',
-    link: '/menu',
-  },
-];
+import { useBranches } from '@/hooks/useBranches';
+import { useCakes, useCoffee, useProducts } from '@/hooks/useProducts';
 
 export default function StatsSection() {
+  const { data: products = [], isLoading: productsLoading, isError: productsError } = useProducts();
+  const { data: cakes = [], isLoading: cakesLoading, isError: cakesError } = useCakes();
+  const { data: coffees = [], isLoading: coffeeLoading, isError: coffeeError } = useCoffee();
+  const { data: branches = [], isLoading: branchesLoading, isError: branchesError } = useBranches();
+  const stats = [
+    {
+      value: products.length,
+      loading: productsLoading,
+      error: productsError,
+      label: 'bakes on the menu',
+      image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=120&q=70',
+      link: '/menu',
+    },
+    {
+      value: cakes.length,
+      loading: cakesLoading,
+      error: cakesError,
+      label: 'cakes to order',
+      image: 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=120&q=70',
+      link: '/cakes',
+    },
+    {
+      value: coffees.length,
+      loading: coffeeLoading,
+      error: coffeeError,
+      label: 'coffee choices',
+      image: 'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=120&q=70',
+      link: '/coffee',
+    },
+    {
+      value: branches.length,
+      loading: branchesLoading,
+      error: branchesError,
+      label: 'London bakeries',
+      image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=120&q=70',
+      link: '/locations',
+    },
+  ];
+
   return (
-    <section className="bg-brown-900 text-cream-50 py-20 px-4 sm:px-6">
-      <div className="max-w-5xl mx-auto">
-        {/* Eyebrow + headline */}
+    <section className="stats-section">
+      <div className="stats-section__inner">
         <motion.div
-          className="mb-14"
+          className="stats-section__header"
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <p className="font-sans text-xs font-semibold uppercase tracking-widest text-brown-400 mb-3">
+          <div>
+            <p className="section-eyebrow mb-3">
             11:00 — By the numbers
-          </p>
-          <h2 className="font-display text-4xl md:text-5xl text-cream-50 leading-tight">
-            Counted every morning.
-          </h2>
-          <p className="font-sans text-base text-brown-400 mt-3 max-w-md">
-            One bake a day, at five. These are the numbers we check before the doors open.
+            </p>
+            <h2 className="stats-section__title">
+              Counted every<br />morning.
+            </h2>
+          </div>
+          <p className="stats-section__intro">
+            A snapshot of what you can find across Golden Crust.
           </p>
         </motion.div>
 
         <motion.div
-          className="grid grid-cols-2 md:grid-cols-4 gap-10"
+          className="stats-section__grid"
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-80px' }}
         >
-          {STATS.map((s) => (
-            <motion.div key={s.label} variants={staggerItem} className="flex flex-col gap-3">
-              <Link to={s.link} className="shrink-0 self-start">
-                <img
-                  src={s.image}
-                  alt=""
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  className="w-12 h-12 rounded-xl object-cover opacity-80 hover:opacity-100 transition-opacity"
-                />
+          {stats.map((s) => (
+            <motion.div key={s.label} variants={staggerItem} className="stats-section__item">
+              <Link to={s.link} className="stats-section__image-link" aria-label={`Explore ${s.label}`}>
+                <img src={s.image} alt="" width={100} height={100} loading="lazy" />
               </Link>
-              <p className="font-display text-5xl md:text-6xl text-gold-400 tabular-nums leading-none">
-                <CounterUp to={s.value} suffix={s.suffix} duration={2000} />
+              <p className="stats-section__value">
+                {s.loading ? (
+                  <span role="status" aria-label={`Loading ${s.label}`}>…</span>
+                ) : s.error ? (
+                  <span role="status" aria-label={`${s.label} unavailable`}>—</span>
+                ) : (
+                  <CounterUp to={s.value} duration={2000} />
+                )}
               </p>
-              <p className="font-sans text-sm text-brown-400 leading-snug">{s.label}</p>
+              <p className="stats-section__label">{s.label}</p>
             </motion.div>
           ))}
         </motion.div>

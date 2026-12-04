@@ -4,15 +4,15 @@ import { useEffect } from 'react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
-import { initLenis } from '@/lib/lenis';
+import { destroyLenis, initLenis } from '@/lib/lenis';
 import { clsx } from 'clsx';
 
 export function AppLayout() {
   const location = useLocation();
 
   useEffect(() => {
-    const lenis = initLenis();
-    return () => lenis.destroy();
+    initLenis();
+    return () => destroyLenis();
   }, []);
 
   return (

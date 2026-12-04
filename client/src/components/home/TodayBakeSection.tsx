@@ -3,7 +3,6 @@ import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardE
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { formatLondonTime, getLondonTimeParts, londonDateAtTime } from '@/lib/londonTime';
@@ -71,8 +70,9 @@ function TimeSlider({ value, onChange }: { value: number; onChange: (v: number) 
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         role="slider"
-        aria-label="Time slider"
+        aria-label="Choose arrival time"
         aria-valuemin={0}
         aria-valuemax={TOTAL_MINS}
         aria-valuenow={value}
@@ -154,6 +154,11 @@ export default function TodayBakeSection() {
   const availableNow = inventory.filter(
     (i) => isAvailableAt(i, sliderMins) === 'available'
   );
+  const bakedToday = inventory.reduce((total, item) => total + item.qty_baked, 0);
+  const firstReady = inventory
+    .map((item) => item.ready_at)
+    .filter((time): time is string => !!time)
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
 
   function retryAvailability() {
     if (branchesError || noBranches) {
@@ -164,48 +169,74 @@ export default function TodayBakeSection() {
   }
 
   return (
-    <section id="todays-bake" className="bg-cream-100 dark:bg-brown-800 py-20 px-4 sm:px-6 overflow-hidden">
-      <div className="max-w-5xl mx-auto">
-        <SectionHeader
-          eyebrow="05:40 — Today's bake"
-          title={unavailableMessage ? "Today's availability" : (
-            <>
-              Come at{' '}
-              <motion.span
-                key={selectedLabel}
-                initial={{ opacity: 0.4, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-accent tabular-nums"
-              >
-                {selectedLabel}
-              </motion.span>
-              .{' '}
-              <motion.span key={availableNow.length} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }}>
-                {isLoading ? '…' : `${availableNow.length} left`}
-              </motion.span>
-            </>
-          )}
-          subtitle={unavailableMessage
-            ? 'See what is fresh at your nearest Golden Crust bakery.'
-            : "Drag the slider to see what's on the counter at any point in the morning."}
-          className="mb-10"
-        />
+    <section id="todays-bake" className="today-bake-section bg-cream-100 dark:bg-brown-800 px-4 py-20 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <div className="today-bake__intro">
+          <div>
+            <p className="section-eyebrow mb-3">05:40 — Today's bake</p>
+            <h2 className="today-bake__title">
+              {unavailableMessage ? (
+                <>Today's<br /><em>availability.</em></>
+              ) : (
+                <>
+                  Come at{' '}
+                  <motion.span
+                    key={selectedLabel}
+                    initial={{ opacity: 0.45, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="tabular-nums"
+                  >
+                    {selectedLabel}.
+                  </motion.span>
+                  <br />
+                  <motion.span
+                    key={availableNow.length}
+                    initial={{ opacity: 0.45, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    {isLoading
+                      ? '…'
+                      : `${availableNow.length} ${availableNow.length === 1 ? 'is' : 'are'} left.`}
+                  </motion.span>
+                </>
+              )}
+            </h2>
+          </div>
+          <div className="today-bake__aside">
+            <p>
+              {unavailableMessage
+                ? 'See what is fresh at your nearest Golden Crust bakery.'
+                : "One bake a day. Drag the line to your arrival time and see what's still on the counter."}
+            </p>
+            <Link to="/menu" className="today-bake__menu-link">
+              See the full menu <span aria-hidden>→</span>
+            </Link>
+            {!unavailableMessage && !isLoading && (
+              <p className="today-bake__meta">
+                <span aria-hidden />
+                {bakedToday} baked today
+                {firstReady && ` · first out ${formatLondonTime(new Date(firstReady))}`}
+              </p>
+            )}
+          </div>
+        </div>
 
         {unavailableMessage ? (
           <HomeDataNotice message={unavailableMessage} onRetry={retryAvailability} />
         ) : (
           <>
             {branches.length > 1 && (
-              <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Select branch">
+              <div className="today-bake__branches" role="group" aria-label="Select branch">
                 {branches.map((b) => (
                   <button
                     key={b.id}
                     onClick={() => setSelectedBranch(b)}
-                    className={`rounded-full border px-4 py-1.5 font-sans text-sm font-medium transition-colors ${
+                    className={`today-bake__branch ${
                       selectedBranch?.id === b.id
-                        ? 'border-brown-900 bg-brown-900 text-cream-50 dark:border-cream-50 dark:bg-cream-50 dark:text-brown-900'
-                        : 'border-border text-text-secondary hover:border-accent hover:text-accent'
+                        ? 'today-bake__branch--active'
+                        : ''
                     }`}
+                    aria-pressed={selectedBranch?.id === b.id}
                   >
                     {b.name.replace('Golden Crust – ', '')}
                   </button>
@@ -213,14 +244,16 @@ export default function TodayBakeSection() {
               </div>
             )}
 
-            <TimeSlider value={sliderMins} onChange={setSliderMins} />
+            <div className="today-bake__track">
+              <TimeSlider value={sliderMins} onChange={setSliderMins} />
+            </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="today-bake__products" aria-live="polite">
               {isLoading
-                ? Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="flex gap-3 rounded-2xl border border-border bg-surface p-4">
-                      <Skeleton className="h-16 w-16 rounded-xl" />
-                      <div className="flex flex-1 flex-col gap-2">
+                ? Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="today-bake__product-skeleton">
+                      <Skeleton className="h-24 w-full rounded-lg" />
+                      <div className="flex flex-col gap-2">
                         <Skeleton className="h-4 w-3/4" />
                         <Skeleton className="h-3 w-1/2" />
                       </div>
@@ -239,46 +272,54 @@ export default function TodayBakeSection() {
                       <motion.div
                         key={item.id}
                         layout
-                        animate={{ opacity: status === 'sold-out' ? 0.45 : 1 }}
-                        className="flex gap-3 rounded-2xl border border-border bg-surface p-4"
+                        initial={{ opacity: 0, y: 12 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.35 }}
+                        className={`today-bake__product ${status === 'sold-out' ? 'today-bake__product--sold' : ''}`}
                       >
-                        {item.products?.image_url && (
-                          <Link to={`/menu/${item.products.slug}`} className="shrink-0">
+                        {item.products && (
+                          <Link to={`/menu/${item.products.slug}`} className="today-bake__product-image">
+                            {item.products.image_url ? (
                             <img
                               src={item.products.image_url}
                               alt={item.products.name}
-                              width={64}
-                              height={64}
+                              width={220}
+                              height={150}
                               loading="lazy"
-                              className="h-16 w-16 rounded-xl object-cover"
+                              className="h-full w-full object-cover"
+                              onError={(event) => {
+                                event.currentTarget.style.display = 'none';
+                              }}
                             />
+                            ) : <span aria-hidden />}
                           </Link>
                         )}
-                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="today-bake__product-copy">
                           {item.products && (
                             <Link
                               to={`/menu/${item.products.slug}`}
-                              className="truncate font-sans text-sm font-medium text-text-primary transition-colors hover:text-accent"
+                              className="today-bake__product-name"
                             >
                               {item.products.name}
                             </Link>
                           )}
-                          <p className="text-xs text-text-muted">
-                            {status === 'available' && `${item.qty_left} on the counter`}
-                            {status === 'sold-out' && soldOutTime && `Gone ${soldOutTime}`}
-                            {status === 'not-ready' && readyTime && `Ready at ${readyTime}`}
+                          <p className="today-bake__product-time">
+                            {readyTime && `Out ${readyTime}`}
+                            {status === 'sold-out' && soldOutTime && ` · gone ${soldOutTime}`}
                           </p>
-                          <span
-                            className={`text-2xs font-semibold uppercase tracking-wide ${
-                              status === 'available'
-                                ? 'text-emerald-600 dark:text-emerald-400'
+                          <div className="today-bake__product-foot">
+                            <span className="today-bake__product-price">
+                              £{item.products?.price.toFixed(2)}
+                            </span>
+                            <span className={`today-bake__product-status today-bake__product-status--${status}`}>
+                              {status === 'available'
+                                ? `${item.qty_left} left`
                                 : status === 'sold-out'
-                                  ? 'text-red-500'
-                                  : 'text-amber-500'
-                            }`}
-                          >
-                            {status === 'available' ? 'On the counter' : status === 'sold-out' ? 'Sold out' : 'Not yet ready'}
-                          </span>
+                                  ? 'Gone'
+                                  : `Out ${readyTime ?? 'soon'}`}
+                            </span>
+                          </div>
                         </div>
                       </motion.div>
                     );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCakes } from '@/hooks/useProducts';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
@@ -42,7 +43,7 @@ export default function CakesPreviewSection() {
 
         <p className="section-eyebrow mb-2">10:00 — Cakes to order</p>
 
-        <div className="grid md:grid-cols-[1fr_auto] gap-14 items-start">
+        <div className="cake-preview-grid">
           {/* Left: list + headline */}
           <div>
             <h2 className="section-title mb-10">
@@ -66,6 +67,7 @@ export default function CakesPreviewSection() {
                   <button
                     key={cake.id}
                     onClick={() => handleCakeSelect(cake)}
+                    aria-pressed={activeCake?.id === cake.id}
                     className={`group flex items-baseline gap-3 py-5 text-left w-full transition-colors ${
                       activeCake?.id === cake.id ? 'text-accent' : 'hover:text-accent'
                     }`}
@@ -90,6 +92,30 @@ export default function CakesPreviewSection() {
             )}
           </div>
 
+          <div className="cake-preview-photo">
+            <AnimatePresence mode="wait">
+              {activeCake?.image_url ? (
+                <motion.img
+                  key={activeCake.id}
+                  src={activeCake.image_url}
+                  alt={activeCake.name}
+                  width={720}
+                  height={900}
+                  loading="lazy"
+                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.35 }}
+                />
+              ) : (
+                <div key="no-cake-photo" className="cake-preview-photo__empty" role="status">
+                  {activeCake ? 'Cake photograph unavailable' : 'Choose a cake to preview'}
+                </div>
+              )}
+            </AnimatePresence>
+            {activeCake && <span className="cake-preview-photo__caption">Made to order · from £{activeCake.price.toFixed(2)}</span>}
+          </div>
+
           {/* Right: order builder — minimal Fika-style */}
           <div className="md:w-72 lg:w-80 shrink-0">
             <div className="cake-builder">
@@ -111,6 +137,7 @@ export default function CakesPreviewSection() {
                           <button
                             key={s.label}
                             onClick={() => setSelectedSize(s)}
+                            aria-pressed={activeSize?.label === s.label}
                             className={`cake-chip ${activeSize?.label === s.label ? 'cake-chip--active' : ''}`}
                           >
                             {s.label}
@@ -130,6 +157,7 @@ export default function CakesPreviewSection() {
                             key={f.label}
                             disabled={!f.available}
                             onClick={() => setSelectedFlavour(f)}
+                            aria-pressed={activeFlavour?.label === f.label}
                             className={`cake-chip ${activeFlavour?.label === f.label ? 'cake-chip--active' : ''} disabled:opacity-30`}
                           >
                             {f.label}
