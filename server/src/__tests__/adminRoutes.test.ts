@@ -513,6 +513,87 @@ describe('inventory edit rules', () => {
 
     expect(res.status).toBe(403);
   });
+
+  it('sold-out marks the item without zeroing stock, and reopening restores it', async () => {
+    const row = mockDb.tables.branch_inventory.find((r) => r.id === INV1)!;
+    const qty = Number(row.qty_left);
+    expect(qty).toBeGreaterThan(0);
+
+    const sold = await request(app)
+      .patch(`/api/admin/inventory/${INV1}/sold-out`)
+      .set('Authorization', `Bearer ${TOKEN.manager}`)
+      .send({ sold_out: true });
+
+    expect(sold.status).toBe(200);
+    expect(sold.body.data.qty_left).toBe(qty);
+    expect(sold.body.data.sold_out_at).toBeTruthy();
+
+    const reopened = await request(app)
+      .patch(`/api/admin/inventory/${INV1}/sold-out`)
+      .set('Authorization', `Bearer ${TOKEN.manager}`)
+      .send({ sold_out: false });
+
+    expect(reopened.status).toBe(200);
+    expect(reopened.body.data.qty_left).toBe(qty);
+    expect(reopened.body.data.sold_out_at).toBeNull();
+  });
+
+  it('concurrent decrements never oversell the last unit', async () => {
+    const row = mockDb.tables.branch_inventory.find((r) => r.id === INV1)!;
+    row.qty_left = 1;
+    row.sold_out_at = null;
+
+    const [first, second] = await Promise.all([
+      request(app)
+        .post(`/api/admin/inventory/${INV1}/decrement`)
+        .set('Authorization', `Bearer ${TOKEN.staff1}`)
+        .send({ qty: 1 }),
+      request(app)
+        .post(`/api/admin/inventory/${INV1}/decrement`)
+        .set('Authorization', `Bearer ${TOKEN.staff1}`)
+        .send({ qty: 1 }),
+    ]);
+
+    const statuses = [first.status, second.status].sort();
+    expect(statuses).toEqual([200, 409]);
+    expect(Number(row.qty_left)).toBe(0);
+    expect(row.sold_out_at).toBeTruthy();
+
+    row.qty_left = 8;
+    row.sold_out_at = null;
+  });
+
+  it('copies the plan preserving bakery-local ready time, not UTC', async () => {
+    const target = '2031-07-15';
+    const source = '2031-07-14';
+
+    mockDb.tables.branch_inventory.push({
+      id: '55555555-5555-4555-8555-555555555599',
+      branch_id: BR1,
+      product_id: P1,
+      date: source,
+      qty_baked: 12,
+      qty_left: 4,
+      // 00:30 on 14 Jul in London (BST) is 23:30Z on 13 Jul. Copying with
+      // UTC arithmetic would land on 23:30Z on the 15th instead.
+      ready_at: '2031-07-13T23:30:00.000Z',
+      sold_out_at: null,
+    });
+
+    const res = await request(app)
+      .post('/api/admin/inventory/copy-yesterday')
+      .set('Authorization', `Bearer ${TOKEN.manager}`)
+      .send({ branch_id: BR1, date: target });
+
+    expect(res.status).toBe(200);
+
+    const copied = mockDb.tables.branch_inventory.find(
+      (r) => r.branch_id === BR1 && r.product_id === P1 && r.date === target
+    );
+
+    // 00:30 London (BST) on 15 Jul is 23:30Z on 14 Jul.
+    expect(copied?.ready_at).toBe('2031-07-14T23:30:00.000Z');
+  });
 });
 
 // ── Role changes ──────────────────────────────────────────────

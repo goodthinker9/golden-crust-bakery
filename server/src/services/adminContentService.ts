@@ -1,21 +1,13 @@
 import { supabase } from '../lib/supabase';
+import { toCsv } from '../lib/csv';
 import { notFound } from './adminAccess';
 import { recordAudit } from './auditService';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 
-export function toCsv(headers: string[], rows: Array<Array<string | number | null>>): string {
-  const escape = (value: string | number | null): string => {
-    if (value === null || value === undefined) return '';
-    const str = String(value);
-    return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-  };
-
-  return [headers.map(escape).join(','), ...rows.map((row) => row.map(escape).join(','))].join(
-    '\n'
-  );
-}
+// Re-exported for existing callers (reports, newsletter export).
+export { toCsv };
 
 // ─────────────────────────────────────────────────────────────
 // Reviews

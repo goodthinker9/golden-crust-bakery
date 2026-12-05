@@ -81,7 +81,11 @@ BEGIN
     WHERE id = 'aaaaaaaa-0000-0000-0000-0000000000a1';
   EXCEPTION WHEN OTHERS THEN
     v_blocked := TRUE;
-    IF SQLERRM NOT LIKE '%Only admins can change roles%' THEN
+    -- 42501 (insufficient_privilege) is a valid denial under both the old
+    -- implicit grants and the new explicit-grant Supabase model.
+    IF SQLSTATE <> '42501'
+       AND SQLERRM NOT LIKE '%Only admins can change roles%'
+       AND SQLERRM NOT LIKE '%permission denied%' THEN
       RAISE EXCEPTION 'FAIL 1: unexpected error: %', SQLERRM;
     END IF;
   END;
@@ -238,7 +242,7 @@ BEGIN
     );
   EXCEPTION WHEN OTHERS THEN
     v_blocked := TRUE;
-    IF SQLERRM NOT LIKE '%permission denied%' THEN
+    IF SQLSTATE <> '42501' AND SQLERRM NOT LIKE '%permission denied%' THEN
       RAISE EXCEPTION 'FAIL 4: create_order failed for an unexpected reason: %', SQLERRM;
     END IF;
   END;
@@ -467,7 +471,9 @@ BEGIN
       AND date = CURRENT_DATE + 30;
   EXCEPTION WHEN OTHERS THEN
     v_blocked := TRUE;
-    IF SQLERRM NOT LIKE '%Only branch managers can edit the bake plan%' THEN
+    IF SQLSTATE <> '42501'
+       AND SQLERRM NOT LIKE '%Only branch managers can edit the bake plan%'
+       AND SQLERRM NOT LIKE '%permission denied%' THEN
       RAISE EXCEPTION 'FAIL 10: unexpected plan-edit error: %', SQLERRM;
     END IF;
   END;
@@ -598,11 +604,21 @@ DO $$
 DECLARE
   v_rows INT;
 BEGIN
-  UPDATE public.branches
-  SET closes_at = '23:00'
-  WHERE id = '11111111-0000-0000-0000-000000000002';
+  BEGIN
+    UPDATE public.branches
+    SET closes_at = '23:00'
+    WHERE id = '11111111-0000-0000-0000-000000000002';
 
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+  EXCEPTION WHEN OTHERS THEN
+    -- A missing table grant (42501) is just as valid a denial as a policy
+    -- that hides every row.
+    IF SQLSTATE <> '42501' THEN
+      RAISE EXCEPTION 'FAIL 12: unexpected staff branch-edit error: %', SQLERRM;
+    END IF;
+    v_rows := 0;
+  END;
+
   IF v_rows <> 0 THEN
     RAISE EXCEPTION 'FAIL 12: staff were able to edit branch hours';
   END IF;
@@ -623,11 +639,16 @@ DO $$
 DECLARE
   v_rows INT;
 BEGIN
-  UPDATE public.branches
-  SET closes_at = '19:30'
-  WHERE id = '11111111-0000-0000-0000-000000000002';
+  BEGIN
+    UPDATE public.branches
+    SET closes_at = '19:30'
+    WHERE id = '11111111-0000-0000-0000-000000000002';
 
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE EXCEPTION 'FAIL 12: manager branch edit raised % (%)', SQLSTATE, SQLERRM;
+  END;
+
   IF v_rows <> 1 THEN
     RAISE EXCEPTION 'FAIL 12: manager could not edit their branch hours';
   END IF;
@@ -830,7 +851,7 @@ BEGIN
     );
   EXCEPTION WHEN OTHERS THEN
     v_blocked := TRUE;
-    IF SQLERRM NOT LIKE '%Not authorised%' THEN
+    IF SQLSTATE <> '42501' AND SQLERRM NOT LIKE '%Not authorised%' THEN
       RAISE EXCEPTION 'FAIL 15: unexpected error: %', SQLERRM;
     END IF;
   END;

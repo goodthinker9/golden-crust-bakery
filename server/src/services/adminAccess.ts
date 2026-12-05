@@ -27,6 +27,12 @@ export function badRequest(message: string): AppError {
   return err;
 }
 
+export function conflict(message: string): AppError {
+  const err = new Error(message) as AppError;
+  err.statusCode = 409;
+  return err;
+}
+
 export async function getAssignedBranchIds(userId: string): Promise<string[]> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error } = await (supabase as any)

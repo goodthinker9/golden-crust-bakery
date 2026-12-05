@@ -3,9 +3,11 @@ import {
   assertBranchAccess,
   assertManagerRole,
   badRequest,
+  conflict,
   notFound,
 } from './adminAccess';
 import { recordAudit } from './auditService';
+import { timeOfDayInZone, zonedDateTimeToUtcIso } from '../lib/timezone';
 import type { Role } from '../types/database';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -185,42 +187,36 @@ export async function saveBakePlan(params: {
   return written;
 }
 
-/** Staff and up: sell `qty` units, never going below zero. */
+/**
+ * Staff and up: sell `qty` units.
+ *
+ * The check-and-decrement happens inside one atomic UPDATE in the
+ * decrement_stock RPC, so concurrent taps can never oversell.
+ */
 export async function decrementStock(params: {
   inventoryId: string;
   qty: number;
   actorId: string;
 }) {
-  const { data: row, error } = await db
-    .from('branch_inventory')
-    .select('id, branch_id, product_id, date, qty_baked, qty_left, sold_out_at')
-    .eq('id', params.inventoryId)
-    .maybeSingle();
+  const { data: updated, error } = await db.rpc('decrement_stock', {
+    p_inventory_id: params.inventoryId,
+    p_qty: params.qty,
+  });
 
-  if (error) throw error;
-  if (!row) throw notFound('Inventory row not found');
-
-  const nextQty = Math.max(0, Number(row.qty_left) - params.qty);
-
-  const { data: updated, error: updateErr } = await db
-    .from('branch_inventory')
-    .update({
-      qty_left: nextQty,
-      sold_out_at: nextQty === 0 ? new Date().toISOString() : null,
-    })
-    .eq('id', params.inventoryId)
-    .select()
-    .single();
-
-  if (updateErr) throw updateErr;
+  if (error) {
+    const code = (error as { code?: string }).code;
+    if (code === 'GC002') throw conflict('Not enough stock available');
+    if (code === 'P0002') throw notFound('Inventory row not found');
+    throw error;
+  }
 
   await recordAudit({
     actorId: params.actorId,
     action: 'inventory.decrement',
     entity: 'branch_inventory',
     entityId: params.inventoryId,
-    before: { qty_left: row.qty_left },
-    after: { qty_left: nextQty },
+    before: { qty_left: Number(updated.qty_left) + params.qty },
+    after: { qty_left: updated.qty_left },
   });
 
   return updated;
@@ -249,9 +245,9 @@ export async function setSoldOut(params: {
   const { data: updated, error: updateErr } = await db
     .from('branch_inventory')
     .update({
+      // Never zero qty_left: the sold-out marker alone takes the item off
+      // sale, and reopening restores the remaining count exactly as it was.
       sold_out_at: params.soldOut ? new Date().toISOString() : null,
-      // Reopening a sold-out item puts its remaining stock back on sale.
-      qty_left: params.soldOut ? 0 : row.qty_left,
     })
     .eq('id', params.inventoryId)
     .select()
@@ -304,11 +300,12 @@ export async function copyPreviousDay(params: {
   let copied = 0;
 
   for (const row of rows) {
-    // Preserve the time of day but move it onto the target date.
+    // Preserve the bakery-local time of day, not the UTC clock, when moving
+    // the plan onto the target date (DST-safe).
     let readyAt: string | null = null;
     if (row.ready_at) {
-      const time = new Date(row.ready_at).toISOString().slice(11, 19);
-      readyAt = `${params.date}T${time}Z`;
+      const time = timeOfDayInZone(row.ready_at);
+      readyAt = zonedDateTimeToUtcIso(params.date, time);
     }
 
     const { error: upsertErr } = await db.from('branch_inventory').upsert(

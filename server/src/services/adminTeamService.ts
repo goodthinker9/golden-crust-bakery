@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { badRequest, notFound } from './adminAccess';
+import { badRequest, conflict, notFound } from './adminAccess';
 import { recordAudit } from './auditService';
 import type { Role } from '../types/database';
 
@@ -63,6 +63,20 @@ export async function changeRole(params: {
 
   if (before.role === params.role) {
     return before;
+  }
+
+  // Never leave the system without an administrator: the last super_admin
+  // cannot be demoted (including by another super_admin).
+  if (before.role === 'super_admin' && params.role !== 'super_admin') {
+    const { count, error: countErr } = await db
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('role', 'super_admin');
+
+    if (countErr) throw countErr;
+    if ((count ?? 0) <= 1) {
+      throw conflict('Cannot demote the last remaining super_admin');
+    }
   }
 
   const { data, error } = await db

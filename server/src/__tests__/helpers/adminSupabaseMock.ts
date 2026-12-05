@@ -256,6 +256,24 @@ export function createSupabaseMock(db: MockDatabase) {
         if (order) order.status = 'cancelled';
       }
 
+      if (fn === 'decrement_stock') {
+        const rows = db.tables.branch_inventory ?? [];
+        const row = rows.find((r) => r.id === args.p_inventory_id);
+        if (!row) {
+          return { data: null, error: { code: 'P0002', message: 'Inventory row not found' } };
+        }
+        const qty = Number(args.p_qty);
+        if (Number(row.qty_left) < qty) {
+          return { data: null, error: { code: 'GC002', message: 'Not enough stock available' } };
+        }
+
+        // The real RPC does this in one UPDATE under a row lock. The mock is
+        // synchronous per call, so the same check-and-decrement is atomic.
+        row.qty_left = Number(row.qty_left) - qty;
+        if (row.qty_left === 0) row.sold_out_at = new Date().toISOString();
+        return { data: { ...row }, error: null };
+      }
+
       return { data: null, error: null };
     },
 
