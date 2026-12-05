@@ -33,11 +33,11 @@ availability, prices, and ordering behavior remain Golden Crust-owned.
 | Cakes | Selecting a cake updates the image; size, flavour and message controls update the order summary. | Existing selection transitions, builder and order handoff are preserved. |
 | Statistics | Counters animate when the section enters view. | Existing viewport-triggered count-up values are preserved. |
 | Locations | Map pins select a shop; location cards appear below. | Existing pin/card selection, opening status and directions are preserved. |
-| Customer notes | Paper-like review cards enter the page and can be dragged. | Existing staggered note reveal and constrained drag are preserved. |
+| Customer notes | Paper-like review cards enter the page and can be dragged; product details sit in a small paper strip. | Review cards retain their staggered reveal and constrained drag. When a review is linked to a product, its image and name appear in the note footer. |
 | Bakery box | Products can be added to the box and collection options selected. | Existing cart, quantity, branch and pickup controls are preserved. |
 | Journal | Editorial story images/cards reveal as they enter view; image hover zooms. | Existing article cards, image reveal and links are preserved. |
 | FAQ | Category filters and expandable questions respond to selection. | Existing category tabs and multi-open accordion are preserved. |
-| Footer | Oversized wordmark resolves into view as the footer appears. | Golden Crust wordmark rises and fades into view once; reduced-motion preferences disable the entrance. |
+| Footer | Oversized wordmark resolves into view as the footer appears. | The wordmark rises and fades in alongside a floating transparent croissant cutout; reduced-motion preferences disable both entrances. |
 
 Section transitions are driven by normal page scrolling, with the bakery process
 as the only scroll-pinned sequence. No additional sticky sections or hover

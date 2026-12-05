@@ -154,10 +154,20 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl overflow-hidden px-4 sm:px-6">
+      <div className="footer-wordmark mx-auto max-w-7xl overflow-hidden px-4 sm:px-6">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brown-400">
           Go on, take a bite
         </p>
+        <motion.img
+          src="/images/hero-croissant.png"
+          alt=""
+          aria-hidden="true"
+          initial={reducedMotion ? false : { opacity: 0, y: 32, rotate: -18, scale: 0.82 }}
+          whileInView={{ opacity: 1, y: 0, rotate: -8, scale: 1 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.8, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
+          className="footer-wordmark__croissant"
+        />
         <motion.p
           initial={reducedMotion ? false : { opacity: 0, y: 72, scale: 0.94 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}

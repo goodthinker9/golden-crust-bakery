@@ -1578,6 +1578,100 @@
   margin-top: 0.8rem;
 }
 
+.reviews-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.reviews-summary {
+  max-width: 20rem;
+  padding-bottom: 0.35rem;
+  color: var(--color-brown-700);
+  font: 400 0.9rem/1.55 'DM Sans', sans-serif;
+}
+
+.reviews-summary__rating {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  color: var(--color-brown-900);
+  font: 600 1rem/1 'DM Sans', sans-serif;
+}
+
+.reviews-summary__count {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--color-brown-600);
+  font: 500 0.65rem/1.4 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.review-note {
+  min-height: 16rem;
+}
+
+.review-note__product {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+  border-top: 1px dotted var(--color-gold-500);
+  padding: 0.45rem 0.55rem;
+  background: rgb(244 234 216 / 0.76);
+}
+
+.review-note__product img {
+  width: 3.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 0.2rem 0.2rem rgb(40 23 15 / 0.12));
+}
+
+.review-note__product p {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+}
+
+.review-note__product span {
+  color: var(--color-brown-600);
+  font: 500 0.55rem/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.review-note__product strong {
+  overflow: hidden;
+  color: var(--color-brown-900);
+  font: 500 0.65rem/1.25 'DM Sans', sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer-wordmark {
+  position: relative;
+}
+
+.footer-wordmark__croissant {
+  position: absolute;
+  z-index: 1;
+  top: 0.25rem;
+  right: clamp(0.5rem, 8vw, 6rem);
+  width: clamp(4.5rem, 10vw, 8rem);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0.8rem 0.6rem rgb(0 0 0 / 0.3));
+}
+
 /* Box ordering remains wired to the cart, with a light open-box presentation. */
 .preorder-section {
   overflow: hidden;
@@ -2214,6 +2308,22 @@
 
   .locations-section__cards {
     grid-template-columns: 1fr;
+  }
+
+  .reviews-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .reviews-summary {
+    max-width: 24rem;
+  }
+
+  .footer-wordmark__croissant {
+    top: 0.1rem;
+    right: 0.2rem;
+    width: clamp(3.75rem, 16vw, 6rem);
   }
 
   .review-notes-grid {
