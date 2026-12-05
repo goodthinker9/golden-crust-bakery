@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
 import { formatLondonTime, getLondonTimeParts } from '@/lib/londonTime';
 import type { InventoryItem, Branch } from '@/types/api';
@@ -122,6 +123,17 @@ function branchStatusPill(branch: Branch | undefined) {
 export default function HeroSection() {
   const { data: branches = [] } = useBranches();
   const featured = (branches as Branch[])[0];
+  const [headlineIndex, setHeadlineIndex] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const headline = headlineIndex === 0 ? ['Baked', 'at five.'] : ['Gone', 'by noon.'];
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const interval = window.setInterval(() => {
+      setHeadlineIndex((current) => (current === 0 ? 1 : 0));
+    }, 20_000);
+    return () => window.clearInterval(interval);
+  }, [reducedMotion]);
 
   return (
     <section className="hero">
@@ -140,29 +152,45 @@ export default function HeroSection() {
       <LiveChip slug={featured?.slug ?? 'marylebone'} />
 
       <div className="hero__content">
-        <h1 className="hero__title" aria-label="Baked at five.">
-          <motion.span
-            className="hero__word"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25, duration: 0.7, ease: [0.19, 1, 0.22, 1] }}
-          >
-            Baked
-          </motion.span>
+        <h1 className="hero__title" aria-label={headline.join(' ')}>
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={headline[0]}
+              className="hero__word"
+              initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -32 }}
+              transition={{
+                delay: headlineIndex === 0 ? 0.25 : 0,
+                duration: 0.7,
+                ease: [0.19, 1, 0.22, 1],
+              }}
+            >
+              {headline[0]}
+            </motion.span>
+          </AnimatePresence>
           <FloatingPhoto
             src={FLOAT_TOP}
             alt=""
             size="clamp(16rem, 28vw, 23rem)"
             delay={0.5}
           />
-          <motion.span
-            className="hero__word"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.55, duration: 0.7, ease: [0.19, 1, 0.22, 1] }}
-          >
-            at five.
-          </motion.span>
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={headline[1]}
+              className="hero__word"
+              initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -32 }}
+              transition={{
+                delay: headlineIndex === 0 ? 0.55 : 0.08,
+                duration: 0.7,
+                ease: [0.19, 1, 0.22, 1],
+              }}
+            >
+              {headline[1]}
+            </motion.span>
+          </AnimatePresence>
         </h1>
 
         <div className="hero__footer">

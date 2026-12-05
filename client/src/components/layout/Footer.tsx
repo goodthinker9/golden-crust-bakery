@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/hooks/useApi';
 import { useBranches } from '@/hooks/useBranches';
@@ -33,6 +34,7 @@ const LINKS = [
 ];
 
 export function Footer() {
+  const reducedMotion = useReducedMotion();
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -156,9 +158,15 @@ export function Footer() {
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brown-400">
           Go on, take a bite
         </p>
-        <p className="whitespace-nowrap font-display text-[clamp(4.5rem,13vw,12rem)] font-black leading-[0.78] tracking-[-0.08em] text-cream-50">
+        <motion.p
+          initial={reducedMotion ? false : { opacity: 0, y: 72, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+          className="whitespace-nowrap font-display text-[clamp(4.5rem,13vw,12rem)] font-black leading-[0.78] tracking-[-0.08em] text-cream-50"
+        >
           Golden Crust
-        </p>
+        </motion.p>
       </div>
 
       {/* Bottom bar */}

@@ -803,6 +803,10 @@
   background: var(--color-cream-50);
 }
 
+.process-scroll {
+  position: relative;
+}
+
 .process-sticky {
   position: sticky;
   top: 0;
