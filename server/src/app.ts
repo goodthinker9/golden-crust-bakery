@@ -13,6 +13,7 @@ import reviewRoutes   from './routes/reviews';
 import contactRoutes  from './routes/contact';
 import orderRoutes    from './routes/orders';
 import staffRoutes    from './routes/staff';
+import adminRoutes    from './routes/admin';
 import { errorHandler, notFound } from './middleware/errorHandler';
 
 const app = express();
@@ -45,7 +46,8 @@ app.use(
   '/api',
   rateLimit({
     windowMs: 60 * 1000,
-    max: 150,
+    // The test suite fires many requests from one IP in seconds.
+    max: process.env.NODE_ENV === 'test' ? 10000 : 150,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many requests, please slow down.' },
@@ -68,6 +70,7 @@ app.use('/api/reviews',    reviewRoutes);
 app.use('/api',            contactRoutes);  // POST /api/contact, POST /api/newsletter
 app.use('/api/orders',     orderRoutes);
 app.use('/api/staff',      staffRoutes);
+app.use('/api/admin',      adminRoutes);
 
 // 404 and global error handler (must come last)
 app.use(notFound);
