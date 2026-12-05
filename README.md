@@ -44,7 +44,7 @@ npm install
 ### 2 — Create a Supabase project
 
 1. Go to [supabase.com](https://supabase.com) → New project.
-2. Note your **Project URL**, **anon/public key**, and **service\_role key** (Settings → API).
+2. Note your **Project URL**, **publishable key** (formerly anon/public), and **secret key** (formerly service\_role) (Settings → API).
 
 ### 3 — Run migrations
 
@@ -56,6 +56,9 @@ supabase/migrations/20240002_rls.sql      — Row Level Security policies + help
 supabase/migrations/20240003_phase2.sql   — contact_messages, newsletter_subscribers
 supabase/migrations/20240004_security_fixes.sql — harden functions, block role changes, drop direct order inserts
 supabase/migrations/20240005_order_rpc.sql — create_order() Postgres function (Phase 3)
+supabase/migrations/20240006_lock_rpcs.sql — restrict order RPCs to service_role
+supabase/migrations/20240007_order_rpc_v2.sql — update order and cancellation RPCs
+supabase/migrations/20240008_service_role_grants.sql — grant server service_role access to public tables
 ```
 
 Or use the Supabase CLI:
