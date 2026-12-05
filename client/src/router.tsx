@@ -1,6 +1,7 @@
 import { lazy, Suspense, ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { AdminShell } from '@/components/admin/AdminShell';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { RoleRoute } from '@/components/auth/RoleRoute';
 
@@ -23,8 +24,19 @@ const ContactPage      = lazy(() => import('@/pages/ContactPage'));
 const LoginPage        = lazy(() => import('@/pages/LoginPage'));
 const RegisterPage     = lazy(() => import('@/pages/RegisterPage'));
 const AccountPage      = lazy(() => import('@/pages/AccountPage'));
+
+// Admin (Phase 4)
 const AdminDashboard   = lazy(() => import('@/pages/admin/AdminDashboard'));
 const AdminOrders      = lazy(() => import('@/pages/admin/AdminOrders'));
+const AdminInventory   = lazy(() => import('@/pages/admin/AdminInventory'));
+const AdminProducts    = lazy(() => import('@/pages/admin/AdminProducts'));
+const AdminCategories  = lazy(() => import('@/pages/admin/AdminCategories'));
+const AdminBranches    = lazy(() => import('@/pages/admin/AdminBranches'));
+const AdminTeam        = lazy(() => import('@/pages/admin/AdminTeam'));
+const AdminModeration  = lazy(() => import('@/pages/admin/AdminModeration'));
+const AdminReports     = lazy(() => import('@/pages/admin/AdminReports'));
+const AdminAudit       = lazy(() => import('@/pages/admin/AdminAudit'));
+
 const NotFoundPage     = lazy(() => import('@/pages/NotFoundPage'));
 
 function PageFallback() {
@@ -70,22 +82,41 @@ export const router = createBrowserRouter([
         ],
       },
 
-      // Admin: requires super_admin or branch_manager
+      { path: '*', element: withSuspense(<NotFoundPage />) },
+    ],
+  },
+
+  // Admin has its own chrome (sidebar + top bar), not the public Navbar/Footer.
+  {
+    path: '/admin',
+    element: <ProtectedRoute />,
+    children: [
       {
-        path: 'admin',
-        element: <ProtectedRoute />,
+        element: (
+          <RoleRoute
+            allowedRoles={['super_admin', 'branch_manager', 'staff']}
+            redirectTo="/account"
+          />
+        ),
         children: [
           {
-            element: <RoleRoute allowedRoles={['super_admin', 'branch_manager']} />,
+            element: <AdminShell />,
             children: [
-              { index: true, element: withSuspense(<AdminDashboard />) },
-              { path: 'orders', element: withSuspense(<AdminOrders />) },
+              { index: true,             element: withSuspense(<AdminDashboard />) },
+              { path: 'orders',          element: withSuspense(<AdminOrders />) },
+              { path: 'inventory',       element: withSuspense(<AdminInventory />) },
+              { path: 'products',        element: withSuspense(<AdminProducts />) },
+              { path: 'categories',      element: withSuspense(<AdminCategories />) },
+              { path: 'branches',        element: withSuspense(<AdminBranches />) },
+              { path: 'team',            element: withSuspense(<AdminTeam />) },
+              { path: 'moderation',      element: withSuspense(<AdminModeration />) },
+              { path: 'reports',         element: withSuspense(<AdminReports />) },
+              { path: 'audit',           element: withSuspense(<AdminAudit />) },
+              { path: '*',               element: withSuspense(<NotFoundPage />) },
             ],
           },
         ],
       },
-
-      { path: '*', element: withSuspense(<NotFoundPage />) },
     ],
   },
 ]);

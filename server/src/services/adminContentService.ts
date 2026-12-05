@@ -207,7 +207,7 @@ export async function listJournalPosts(params: {
   let query = db
     .from('journal_posts')
     .select(
-      'id, title, slug, excerpt, cover_url, tags, is_published, published_at, created_at, updated_at',
+      'id, title, slug, excerpt, body, cover_url, tags, is_published, published_at, created_at, updated_at',
       { count: 'exact' }
     )
     .order('created_at', { ascending: false })

@@ -11,7 +11,9 @@
     "build": "npm run build --workspace=client && npm run build --workspace=server",
     "test": "npm run test --workspace=server",
     "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\""
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
+    "check:images": "node scripts/check-unique-images.mjs",
+    "demo:users": "tsx scripts/create-demo-users.ts"
   },
   "workspaces": [
     "client",
