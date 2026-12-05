@@ -7,15 +7,8 @@ import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LazyImage } from '@/components/ui/LazyImage';
+import { isLondonTimeOpen } from '@/lib/londonTime';
 import type { InventoryItem } from '@/types/api';
-
-function isOpenNow(opensAt: string, closesAt: string) {
-  const now = new Date();
-  const [oh, om] = opensAt.split(':').map(Number);
-  const [ch, cm] = closesAt.split(':').map(Number);
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-  return nowMins >= oh * 60 + om && nowMins < ch * 60 + cm;
-}
 
 export default function LocationItemPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -35,7 +28,7 @@ export default function LocationItemPage() {
   }
   if (isError || !branch) return <PageTransition><ErrorState /></PageTransition>;
 
-  const open = isOpenNow(branch.opens_at, branch.closes_at);
+  const open = isLondonTimeOpen(branch.opens_at, branch.closes_at);
   const available = todayBake.filter((i: InventoryItem) => !i.sold_out_at);
   const soldOut = todayBake.filter((i: InventoryItem) => i.sold_out_at);
 

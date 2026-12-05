@@ -7,8 +7,8 @@ import { CartDrawer } from '@/components/cart/CartDrawer';
 import { MenuDropdown } from '@/components/layout/MenuDropdown';
 import { Button } from '@/components/ui/Button';
 import { useBranches } from '@/hooks/useBranches';
+import { isLondonTimeOpen } from '@/lib/londonTime';
 import { clsx } from 'clsx';
-import type { Branch } from '@/types/api';
 
 const NAV_LINKS = [
   { to: '/menu',      label: 'Menu' },
@@ -17,20 +17,6 @@ const NAV_LINKS = [
   { to: '/locations', label: 'Locations' },
   { to: '/journal',   label: 'Journal' },
 ];
-
-function isBranchOpen(branch: Branch, now: Date) {
-  const londonTime = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/London',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(now);
-  const [hours, minutes] = londonTime.split(':').map(Number);
-  const [openHour, openMinute] = branch.opens_at.split(':').map(Number);
-  const [closeHour, closeMinute] = branch.closes_at.split(':').map(Number);
-  const currentMinutes = hours * 60 + minutes;
-  return currentMinutes >= openHour * 60 + openMinute && currentMinutes < closeHour * 60 + closeMinute;
-}
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -135,9 +121,9 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-3">
             {/* Today's opening hours */}
             {featuredBranch ? (
-              <span className="hidden lg:inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted tabular-nums">
-                <span className={`h-2 w-2 rounded-full ${isBranchOpen(featuredBranch, now) ? 'bg-emerald-500' : 'bg-brown-400'}`} aria-hidden />
-                {isBranchOpen(featuredBranch, now)
+              <span className="hidden lg:inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted tabular-nums">
+                <span className={`h-2 w-2 rounded-full ${isLondonTimeOpen(featuredBranch.opens_at, featuredBranch.closes_at, now) ? 'bg-emerald-500' : 'bg-brown-400'}`} aria-hidden />
+                {isLondonTimeOpen(featuredBranch.opens_at, featuredBranch.closes_at, now)
                   ? `Open · until ${featuredBranch.closes_at.slice(0, 5)}`
                   : `Closed · ${featuredBranch.opens_at.slice(0, 5)}–${featuredBranch.closes_at.slice(0, 5)}`}
               </span>
@@ -163,19 +149,19 @@ export function Navbar() {
                 </button>
               </>
             ) : (
-              <Link to="/login">
-                <Button size="sm" variant="ghost">Sign in</Button>
+              <Link to="/login" className="shrink-0 whitespace-nowrap">
+                <Button size="sm" variant="ghost" className="whitespace-nowrap">Sign in</Button>
               </Link>
             )}
 
-            <Link to="/order">
-              <Button size="sm" magnetic>Order now</Button>
+            <Link to="/order" className="shrink-0 whitespace-nowrap">
+              <Button size="sm" magnetic className="whitespace-nowrap">Order now</Button>
             </Link>
 
             {/* Cart button */}
             <button
               onClick={toggleCart}
-              className="relative p-2 rounded-full text-text-secondary hover:text-text-primary transition-colors"
+              className="relative shrink-0 rounded-full p-2 whitespace-nowrap text-text-secondary transition-colors hover:text-text-primary"
               aria-label={`Shopping cart, ${count} items`}
             >
               🧺
@@ -247,7 +233,7 @@ export function Navbar() {
               <div className="mt-auto flex flex-col gap-4 border-t border-border pt-5">
                 {featuredBranch && (
                   <p className="text-sm text-text-muted">
-                    {featuredBranch.name.replace('Golden Crust – ', '')} · {isBranchOpen(featuredBranch, now) ? 'Open now' : 'Closed'} · {featuredBranch.opens_at.slice(0, 5)}–{featuredBranch.closes_at.slice(0, 5)}
+                    {featuredBranch.name.replace('Golden Crust – ', '')} · {isLondonTimeOpen(featuredBranch.opens_at, featuredBranch.closes_at, now) ? 'Open now' : 'Closed'} · {featuredBranch.opens_at.slice(0, 5)}–{featuredBranch.closes_at.slice(0, 5)}
                   </p>
                 )}
                 <Link to="/order" onClick={() => setMenuOpen(false)}>

@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/hooks/useApi';
 import { useBranches } from '@/hooks/useBranches';
+import { isLondonTimeOpen } from '@/lib/londonTime';
 import type { NewsletterData, Branch } from '@/types/api';
 
 const STATIC_BRANCHES = [
@@ -13,14 +14,7 @@ const STATIC_BRANCHES = [
 ];
 
 function isBranchOpen(opensAt: string, closesAt: string): boolean {
-  const tz = 'Europe/London';
-  const now = new Date();
-  const timeStr = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
-  const [h, m] = timeStr.split(':').map(Number);
-  const [oh, om] = opensAt.split(':').map(Number);
-  const [ch, cm] = closesAt.split(':').map(Number);
-  const mins = h * 60 + m;
-  return mins >= oh * 60 + om && mins < ch * 60 + cm;
+  return isLondonTimeOpen(opensAt, closesAt);
 }
 
 const LINKS = [

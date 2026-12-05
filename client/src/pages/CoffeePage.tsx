@@ -8,6 +8,7 @@ import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { staggerContainer, staggerItem, fadeUp } from '@/lib/animations';
@@ -128,6 +129,8 @@ export default function CoffeePage() {
           </div>
         ) : isError ? (
           <ErrorState onRetry={refetch} />
+        ) : coffees.length === 0 ? (
+          <EmptyState title="No coffee available" description="Check back soon for today's coffee selection." icon="☕" />
         ) : (
           <motion.div
             className="grid grid-cols-1 md:grid-cols-2 gap-6"

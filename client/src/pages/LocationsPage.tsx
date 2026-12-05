@@ -7,17 +7,11 @@ import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { Chip } from '@/components/ui/Chip';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { LazyImage } from '@/components/ui/LazyImage';
+import { isLondonTimeOpen } from '@/lib/londonTime';
 import { staggerContainer, staggerItem } from '@/lib/animations';
 import type { Branch } from '@/types/api';
-
-function isOpenNow(opensAt: string, closesAt: string): boolean {
-  const now = new Date();
-  const [oh, om] = opensAt.split(':').map(Number);
-  const [ch, cm] = closesAt.split(':').map(Number);
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-  return nowMins >= oh * 60 + om && nowMins < ch * 60 + cm;
-}
 
 export default function LocationsPage() {
   const { data: branches = [], isLoading, isError, refetch } = useBranches();
@@ -51,6 +45,8 @@ export default function LocationsPage() {
           </div>
         ) : isError ? (
           <ErrorState onRetry={refetch} />
+        ) : branches.length === 0 ? (
+          <EmptyState title="No locations available" description="Please check back soon." icon="📍" />
         ) : (
           <motion.div
             className="grid grid-cols-1 md:grid-cols-3 gap-8"
@@ -60,7 +56,7 @@ export default function LocationsPage() {
             viewport={{ once: true }}
           >
             {branches.map((branch: Branch) => {
-              const open = isOpenNow(branch.opens_at, branch.closes_at);
+              const open = isLondonTimeOpen(branch.opens_at, branch.closes_at);
               return (
                 <motion.article
                   key={branch.id}

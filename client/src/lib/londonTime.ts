@@ -64,3 +64,16 @@ export function formatLondonTime(date: Date): string {
     minute: '2-digit',
   }).format(date);
 }
+
+export function isLondonTimeOpen(opensAt: string, closesAt: string, date = new Date()): boolean {
+  const { hour, minute } = getLondonTimeParts(date);
+  const nowMinutes = hour * 60 + minute;
+  const [openHour, openMinute] = opensAt.split(':').map(Number);
+  const [closeHour, closeMinute] = closesAt.split(':').map(Number);
+  const openMinutes = openHour * 60 + openMinute;
+  const closeMinutes = closeHour * 60 + closeMinute;
+
+  return closeMinutes <= openMinutes
+    ? nowMinutes >= openMinutes || nowMinutes < closeMinutes
+    : nowMinutes >= openMinutes && nowMinutes < closeMinutes;
+}

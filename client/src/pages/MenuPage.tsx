@@ -29,6 +29,7 @@ export default function MenuPage() {
   const categoryBarRef = useRef<HTMLDivElement>(null);
 
   const { data: categories = [] } = useCategories();
+  const { data: catalogProducts = [] } = useProducts();
   const { data: branches = [] } = useBranches();
   const { data: products = [], isLoading, isError, refetch } = useProducts({
     category: activeCategory === 'all' ? undefined : activeCategory,
@@ -85,6 +86,17 @@ export default function MenuPage() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
+
+        <div className="menu-page__heading">
+          <div>
+            <p className="section-eyebrow">From the counter</p>
+            <h2 className="menu-page__title">Made this<br /><em>morning.</em></h2>
+          </div>
+          <p>
+            A short list of what is ready today. Choose a category, then pick
+            something for your box.
+          </p>
+        </div>
 
         {/* Filters row */}
         <div className="flex flex-col md:flex-row gap-3 mb-6">
@@ -146,30 +158,32 @@ export default function MenuPage() {
         {/* Sticky category nav */}
         <div
           ref={categoryBarRef}
-          className="sticky top-20 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-background/90 backdrop-blur-md border-b border-border mb-8"
+          className="menu-page__category-bar sticky top-20 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-background/90 backdrop-blur-md mb-8"
         >
-          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter menu by category">
             <button
               onClick={() => setActiveCategory('all')}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-sans font-medium transition-colors ${
+              className={`menu-page__category shrink-0 ${
                 activeCategory === 'all'
-                  ? 'bg-brown-900 text-cream-50 dark:bg-cream-50 dark:text-brown-900'
-                  : 'text-text-secondary hover:text-text-primary'
+                  ? 'menu-page__category--active'
+                  : ''
               }`}
+              aria-pressed={activeCategory === 'all'}
             >
-              All
+              All <span>{String(catalogProducts.length).padStart(2, '0')}</span>
             </button>
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.slug)}
-                className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-sans font-medium transition-colors ${
+                className={`menu-page__category shrink-0 ${
                   activeCategory === cat.slug
-                    ? 'bg-brown-900 text-cream-50 dark:bg-cream-50 dark:text-brown-900'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'menu-page__category--active'
+                    : ''
                 }`}
+                aria-pressed={activeCategory === cat.slug}
               >
-                {cat.name}
+                {cat.name} <span>{String(catalogProducts.filter((product) => product.category_id === cat.id).length).padStart(2, '0')}</span>
               </button>
             ))}
           </div>
@@ -189,9 +203,9 @@ export default function MenuPage() {
             icon="🧁"
           />
         ) : (
-          <div className="grid grid-cols-1 gap-10 pb-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:gap-16">
+          <div className="menu-page__catalog grid grid-cols-1 gap-10 pb-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:gap-16">
             <motion.div
-              className="flex flex-col"
+              className="menu-page__items flex flex-col"
               variants={staggerContainer}
               initial="hidden"
               animate="visible"
@@ -202,7 +216,9 @@ export default function MenuPage() {
                   variants={staggerItem}
                   onMouseEnter={() => setFeaturedProduct(product)}
                   onFocus={() => setFeaturedProduct(product)}
-                  className="group border-b border-border px-3 py-5 transition-colors hover:rounded-xl hover:bg-gold-300/20"
+                  className={`menu-page__item group ${
+                    activeFeature?.id === product.id ? 'menu-page__item--active' : ''
+                  }`}
                 >
                   <div className="flex items-start gap-4">
                     <div className="min-w-0 flex-1">
@@ -213,7 +229,7 @@ export default function MenuPage() {
                           </h2>
                         </Link>
                         <span className="hidden min-w-5 flex-1 border-b border-dotted border-text-muted md:block" aria-hidden />
-                        <span className="shrink-0 font-display text-lg font-bold tabular-nums text-text-primary">
+                        <span className="menu-page__price shrink-0 font-display text-lg font-bold tabular-nums text-text-primary">
                           £{product.price.toFixed(2)}
                         </span>
                       </div>
@@ -248,25 +264,29 @@ export default function MenuPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.3 }}
-                  className="hidden self-start lg:sticky lg:top-28 lg:block"
+                  className="menu-page__feature order-first self-start lg:sticky lg:top-28 lg:order-last"
                 >
                   <Link to={`/menu/${activeFeature.slug}`} className="group block">
-                    <LazyImage
-                      src={activeFeature.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=900&q=80'}
-                      alt={activeFeature.name}
-                      width={900}
-                      height={900}
-                      className="aspect-square w-full rounded-[2rem]"
-                    />
-                    <div className="mt-5 flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-text-muted">Today's bake</p>
-                        <h2 className="mt-1 font-display text-3xl font-bold text-text-primary">{activeFeature.name}</h2>
-                      </div>
-                      <span className="mt-5 text-sm font-semibold text-text-primary transition-transform group-hover:translate-x-1">
-                        See this one →
-                      </span>
+                    <div className="menu-page__plate">
+                      <span className="menu-page__plate-ring" aria-hidden />
+                      <LazyImage
+                        src={activeFeature.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=900&q=80'}
+                        alt={activeFeature.name}
+                        width={900}
+                        height={900}
+                        objectFit="contain"
+                        className="menu-page__photo"
+                      />
                     </div>
+                    <div className="menu-page__receipt">
+                      <div>
+                        <p className="menu-page__receipt-eyebrow">On the counter today</p>
+                        <h2>{activeFeature.name}</h2>
+                        {activeFeature.description && <p>{activeFeature.description}</p>}
+                      </div>
+                      <span className="menu-page__receipt-price">£{activeFeature.price.toFixed(2)}</span>
+                    </div>
+                    <p className="menu-page__feature-link">See this one <span aria-hidden>→</span></p>
                   </Link>
                 </motion.aside>
               )}
