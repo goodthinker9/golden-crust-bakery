@@ -14,9 +14,6 @@ router.get('/openapi.json', (_req, res) => {
   res.json(openApiDocument);
 });
 
-const swaggerDist = path.dirname(require.resolve('swagger-ui-dist/package.json'));
-router.use(express.static(swaggerDist));
-
 // Served as a file so helmet's script-src 'self' CSP needs no inline exception.
 router.get('/swagger-init.js', (_req, res) => {
   res.type('application/javascript').send(`
@@ -44,5 +41,9 @@ router.get('/', (_req, res) => {
   </body>
 </html>`);
 });
+
+// Static assets last so `/` renders directly instead of redirecting to `/`.
+const swaggerDist = path.dirname(require.resolve('swagger-ui-dist/package.json'));
+router.use(express.static(swaggerDist));
 
 export default router;

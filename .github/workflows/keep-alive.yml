@@ -1,0 +1,22 @@
+name: Keep alive
+
+on:
+  schedule:
+    # Every three days at 06:00 UTC — inside Supabase's free-tier pause window.
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Ping readiness
+    runs-on: ubuntu-latest
+    if: ${{ vars.API_BASE_URL != '' }}
+
+    steps:
+      - name: Call /health/ready
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          curl --fail --silent --show-error --max-time 30 "$API_BASE_URL/health/ready"
+          echo
+          echo "API and Supabase are awake."

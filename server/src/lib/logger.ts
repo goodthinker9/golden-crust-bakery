@@ -47,5 +47,4 @@ export const requestLogger = pinoHttp({
     // Uptime checks would otherwise dominate the log.
     ignore: (req) => req.url === '/health' || req.url === '/health/ready',
   },
-  customProps: (req, res) => ({ requestId: req.id, statusCode: res.statusCode }),
 });

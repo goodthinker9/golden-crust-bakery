@@ -1,44 +1,255 @@
 # Golden Crust Bakery 🥐
 
-A full-stack, multi-branch bakery platform: public storefront, four-step preorder
-flow, and a role-aware operations dashboard for orders, daily bake, catalogue,
-team, moderation and reporting.
+A production-shaped, multi-branch bakery platform: a public storefront with a
+four-step pre-order flow, and a role-aware operations dashboard for orders,
+daily bake, catalogue, team, moderation and reporting.
 
-**Stack:** React + Vite + TypeScript · React Router · Tailwind CSS · Framer Motion · Lenis · TanStack Query · Recharts · Node.js + Express + TypeScript · Supabase (Postgres + Auth + RLS + Storage) · Vitest + Supertest
+**Live demo:** coming online after the first production deployment — the exact steps
+and required secrets are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+[![CI](https://github.com/OWNER/golden-crust-bakery/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/golden-crust-bakery/actions/workflows/ci.yml)
 
 ---
 
-## Monorepo structure
+## Demo credentials
 
+Demo-only accounts, created by `npm run demo:users`. The password is whatever
+`DEMO_PASSWORD` was set to when the script ran (minimum 12 characters); the
+example below is only a suggestion — **never reuse it anywhere real**.
+
+| Role | Email | Password | Scope |
+|------|-------|----------|-------|
+| Customer | `customer@goldencrust.test` | `GoldenCrustDemo!2026` (demo only) | own orders |
+| Staff | `staff@goldencrust.test` | same | first branch, read + sell |
+| Manager | `manager-marylebone@goldencrust.test` | same | Marylebone planning + hours |
+| Admin | `admin@goldencrust.test` | same | every branch, every setting |
+
+> These are seeded demo accounts. They are not created in production unless you
+> run the demo script there, and the password is never committed.
+
+---
+
+## Screenshots
+
+Captured from a seeded environment with `npm run screenshots` (Playwright):
+
+| Home | Menu | Order flow | Dashboard |
+|------|------|-----------|-----------|
+| ![Home](docs/screenshots/home.png) | ![Menu](docs/screenshots/menu.png) | ![Order](docs/screenshots/order-flow.png) | ![Dashboard](docs/screenshots/admin-dashboard.png) |
+
+See [`docs/screenshots/README.md`](docs/screenshots/README.md). The images in
+this repository are generated on demand; the honest status is tracked in the
+checklist at the bottom.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        SPA["React SPA<br/>Vite · TypeScript · Tailwind"]
+    end
+
+    subgraph Hosting
+        Vercel["Vercel<br/>static build + SPA rewrites"]
+        Render["Render<br/>Express API"]
+    end
+
+    subgraph Supabase
+        Auth["Auth<br/>JWT sessions"]
+        PG[("Postgres<br/>RLS policies")]
+        Storage["Storage<br/>product images"]
+    end
+
+    SPA -->|"HTTPS"| Vercel
+    SPA -->|"REST + Bearer JWT"| Render
+    SPA -->|"sign-in / session"| Auth
+    Render -->|"service role (bypasses RLS after API checks)"| PG
+    Render -->|"upload"| Storage
+    PG -->|"RLS for direct browser reads"| SPA
 ```
-golden-crust-bakery/
-├── client/            React SPA (Vite)
-│   └── src/pages/admin/   Phase 4 dashboard pages
-├── server/            Express API + Vitest tests
-├── supabase/
-│   ├── migrations/    SQL migrations (run in order)
-│   ├── tests/rls.sql  RLS / role simulation tests
-│   └── seed.sql       Sample data (idempotent)
-├── scripts/
-│   ├── create-demo-users.ts     Demo accounts via the admin API
-│   └── check-unique-images.mjs  CI guard against duplicate seed images
-├── docs/screenshots/  Dashboard screenshots
-└── .github/workflows/ci.yml
+
+**Request path.** Public catalogue reads go straight to Supabase with the
+publishable key and are filtered by RLS. Everything that mutates data — orders,
+stock, catalogue, roles — goes through the Express API, which verifies the JWT,
+resolves the caller's role and branch assignments, validates input with zod, and
+talks to Postgres with the service role. Prices, discounts, stock and totals are
+never trusted from the browser.
+
+```mermaid
+sequenceDiagram
+    participant C as Customer
+    participant A as API
+    participant D as Postgres
+    C->>A: POST /api/orders {branch, pickup, items}
+    A->>A: verify JWT, load profile role
+    A->>D: read product prices (server-authoritative)
+    A->>D: validate pickup window + cake lead time
+    A->>D: create_order RPC (service role)
+    D->>D: lock inventory row, check qty_left >= n
+    D->>D: insert order + items, decrement stock
+    D-->>A: order id
+    A-->>C: 201 Created
+```
+
+### Database
+
+```mermaid
+erDiagram
+    profiles ||--o{ orders : places
+    profiles ||--o{ staff_assignments : holds
+    branches ||--o{ staff_assignments : assigns
+    branches ||--o{ orders : fulfils
+    branches ||--o{ branch_inventory : stocks
+    products ||--o{ branch_inventory : counted_in
+    products ||--o{ order_items : appears_in
+    orders ||--|{ order_items : contains
+    categories ||--o{ products : groups
+    products ||--o{ reviews : receives
+    products ||--o{ product_branch_availability : per_branch
+    profiles ||--o{ audit_log : acts_in
+    profiles ||--o{ journal_posts : writes
+
+    profiles {
+        uuid id PK
+        text full_name
+        public_role role
+        text phone
+    }
+    branches {
+        uuid id PK
+        text name
+        time opens_at
+        time closes_at
+        bool is_active
+    }
+    orders {
+        uuid id PK
+        uuid user_id FK
+        uuid branch_id FK
+        order_type type
+        order_status status
+        timestamptz pickup_time
+        numeric total
+    }
+    order_items {
+        uuid id PK
+        uuid order_id FK
+        uuid product_id FK
+        int quantity
+        numeric unit_price
+    }
+    branch_inventory {
+        uuid id PK
+        uuid branch_id FK
+        uuid product_id FK
+        date date
+        int qty_baked
+        int qty_left
+        timestamptz sold_out_at
+    }
+    audit_log {
+        uuid id PK
+        uuid actor_id FK
+        text action
+        text entity
+        jsonb before
+        jsonb after
+    }
 ```
 
 ---
 
-## Prerequisites
+## Roles and permissions
 
-- **Node.js 22** (`.nvmrc` pins 22; the root `package.json` requires ≥ 22.12)
-- A free [Supabase](https://supabase.com) project
-- `psql` if you want to run the SQL test suite locally
+| Capability | Customer | Staff | Manager | Super admin |
+|------------|:--------:|:-----:|:-------:|:-----------:|
+| Browse, place and cancel own orders | ✓ | ✓ | ✓ | ✓ |
+| View dashboard overview / scoped orders | — | ✓ | ✓ | ✓ all |
+| Advance order status, sell stock | — | ✓ | ✓ | ✓ |
+| Cancel an order (restores stock) | — | ✓ | ✓ | ✓ |
+| Daily bake plan, ready times, sold-out toggle | — | — | ✓ own | ✓ |
+| Per-branch product availability | — | — | ✓ own | ✓ |
+| Edit branch hours | — | — | ✓ own | ✓ |
+| Products, categories, image upload | — | — | — | ✓ |
+| Branches, team and role changes | — | — | — | ✓ |
+| Moderation, newsletter, journal | — | — | — | ✓ |
+| Reports (scoped) and CSV export | — | ✓ | ✓ | ✓ |
+| Audit log | — | — | — | ✓ |
+
+Every `/api/admin/*` route is behind `authenticate` + `requireRole`. Branch
+scoping is enforced server-side by `assertBranchAccess(userId, role, branchId)`
+and `resolveBranchScope`, not just by hiding menu items. Anonymous requests get
+`401`; authenticated users without the right role or branch get `403`.
 
 ---
 
-## Setup
+## Engineering decisions
 
-### 1 — Clone and install
+**Server-side pricing and availability.** Order creation reloads every product
+price from Postgres, validates cake size additions, checks branch opening hours
+and cake lead time, and computes the total itself. The browser cannot change a
+price.
+
+**Atomic stock reservation.** Pre-order stock is decremented inside the
+`create_order` RPC (`qty_left >= n` under a row lock, custom SQLSTATE `GC001` on
+oversell). Dashboard stock sales use `decrement_stock` (migration 11), a single
+atomic `UPDATE … WHERE qty_left >= n` locked to `service_role`; the API maps
+insufficient stock to `409`. The sold-out toggle records `sold_out_at` without
+zeroing the count, so reopening restores the remaining stock exactly.
+
+**RLS plus API authorization.** Postgres policies protect direct browser access;
+the API independently authorizes every mutation and then uses the service role.
+Neither layer is trusted alone. Role changes, branch assignments and manager
+edits are additionally guarded by triggers, so a stolen token cannot rewrite
+roles or another branch's plan.
+
+**Least-privilege grants.** Supabase's newer projects do not grant table
+privileges to `anon`/`authenticated` automatically. Migration 10 revokes
+everything from those roles, then grants only:
+
+- `SELECT` on `profiles`, and column-level `UPDATE (full_name, phone)`
+- `SELECT` on `orders`
+- `EXECUTE` on the read-only helper functions `is_admin`, `my_branch_ids`,
+  `is_branch_staff`, `is_branch_manager`
+
+Catalogue, inventory, staff and moderation tables are reachable only through
+the API's service role. Write RPCs are revoked from `PUBLIC`, `anon` and
+`authenticated` and granted to `service_role` only.
+
+**Audit log.** Every privileged mutation writes an `audit_log` row from the API:
+actor, action, entity, before/after JSON. The table has RLS enabled, a
+super-admin-only read policy and deliberately no insert policy.
+
+**Test strategy.**
+
+- 197 Vitest + Supertest cases exercise real middleware → controller → service
+  paths against an in-memory PostgREST stand-in, including a permission matrix
+  for every admin endpoint (anonymous 401, customer 403, other-branch staff 403,
+  own-branch manager 200, super admin 200).
+- Unit tests cover pricing, cutoffs, CSV injection, timezone arithmetic, atomic
+  stock concurrency and the last-super-admin invariant.
+- `supabase/tests/rls.sql` simulates real roles with `SET LOCAL ROLE` and JWT
+  claims, accepts `42501` as a denial on both grant models, and raises on any
+  unexpected outcome.
+- Playwright smoke tests cover the storefront, pre-order flow and dashboard.
+- Lighthouse CI enforces Performance 85, Accessibility 95 and SEO 90 on `/` and
+  `/menu`.
+
+---
+
+## Stack
+
+React 18 · Vite · TypeScript · React Router · Tailwind · Framer Motion · Lenis ·
+TanStack Query · Recharts · Node 22 · Express · zod · pino · Supabase
+(Postgres, Auth, RLS, Storage) · Vitest · Supertest · Playwright · Lighthouse CI
+
+---
+
+## Setup in under 10 minutes
+
+**Prerequisites:** Node 22, a free Supabase project, `psql` for the SQL checks.
 
 ```bash
 git clone <repo-url> golden-crust-bakery
@@ -46,109 +257,76 @@ cd golden-crust-bakery
 npm install
 ```
 
-### 2 — Create a Supabase project
+1. **Migrations** — paste each file into the Supabase SQL editor in filename
+   order, or run:
 
-Note the **Project URL**, **publishable/anon key**, and **secret/service-role key**
-(Settings → API).
+   ```powershell
+   Get-ChildItem supabase/migrations/*.sql | Sort-Object Name | ForEach-Object {
+     psql $env:DATABASE_URL -v ON_ERROR_STOP=1 -f $_.FullName
+   }
+   ```
 
-### 3 — Run migrations, in order
+   | # | File | Purpose |
+   |---|------|---------|
+   | 1 | `20240001_schema.sql` | Tables, enums, signup trigger |
+   | 2 | `20240002_rls.sql` | RLS policies and role helpers |
+   | 3 | `20240003_phase2.sql` | Contact messages, newsletter |
+   | 4 | `20240004_security_fixes.sql` | Harden functions, block role escalation |
+   | 5 | `20240005_order_rpc.sql` | `create_order` / `cancel_order` |
+   | 6 | `20240006_lock_rpcs.sql` | Lock order RPCs to service role |
+   | 7 | `20240007_order_rpc_v2.sql` | Pickup-date stock, oversell guard |
+   | 8 | `20240008_service_role_grants.sql` | Service-role grants |
+   | 9 | `20240009_phase4_admin.sql` | Audit log, manager split, availability |
+   | 10 | `20240010_browser_grants.sql` | Least-privilege browser grants |
+   | 11 | `20240011_atomic_stock.sql` | Atomic `decrement_stock` RPC |
 
-In the Supabase SQL Editor (or `npx supabase db push`), run every file in
-`supabase/migrations/` in this exact order:
+2. **Seed** — `supabase/seed.sql` (3 branches, catalogue, cakes, coffee, journal,
+   unique images, and stock for today + two days).
+3. **Client env** (`client/.env`):
 
-| # | File | Purpose |
-|---|------|---------|
-| 1 | `20240001_schema.sql` | Base tables, enums, triggers, signup profile |
-| 2 | `20240002_rls.sql` | RLS policies + `is_admin()` / `is_branch_staff()` helpers |
-| 3 | `20240003_phase2.sql` | `contact_messages`, `newsletter_subscribers` |
-| 4 | `20240004_security_fixes.sql` | Harden functions, block role escalation, block direct order inserts |
-| 5 | `20240005_order_rpc.sql` | `create_order()` / `cancel_order()` (Phase 3) |
-| 6 | `20240006_lock_rpcs.sql` | Restrict order RPCs to `service_role` |
-| 7 | `20240007_order_rpc_v2.sql` | Pickup-date stock, oversell guard, `staff_cancel_order()` |
-| 8 | `20240008_service_role_grants.sql` | Grants for the server client |
-| 9 | `20240009_phase4_admin.sql` | Audit log, manager/staff split, fixed staff cancel, per-branch availability, plan guards |
+   ```env
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-publishable-key
+   VITE_API_URL=http://localhost:4000
+   VITE_SITE_URL=http://localhost:5173
+   ```
 
-### 4 — Seed sample data
+4. **Server env** (`server/.env`):
 
-Run `supabase/seed.sql`. It creates:
+   ```env
+   PORT=4000
+   NODE_ENV=development
+   SUPABASE_URL=https://your-project.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=your-secret-key
+   SUPABASE_ANON_KEY=your-publishable-key
+   CORS_ORIGINS=http://localhost:5173
+   BAKERY_TZ=Europe/London
+   BAKERY_ORDER_CUTOFF=20:00
+   LOG_LEVEL=info
+   ```
 
-- 3 branches, 6 categories, 20 products, 4 cakes, 4 coffees, 6 journal posts
-- inventory for **today plus the next two days** (`generate_series`), so
-  "Today's bake" is never empty
-- unique image URLs for every row (enforced in CI by `npm run check:images`)
+   Never commit `.env` files. In production these live in the host's secret store.
 
-### 5 — Environment variables
+5. **Demo users** — `DEMO_PASSWORD='…' npm run demo:users`.
+6. **Run** — `npm run dev`.
+   Client <http://localhost:5173> · API <http://localhost:4000> ·
+   Docs <http://localhost:4000/api/docs> (development only) ·
+   Dashboard <http://localhost:5173/admin>.
 
-**Client** (`client/.env`):
-
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-public-key
-VITE_API_URL=http://localhost:4000
-```
-
-**Server** (`server/.env`):
-
-```env
-PORT=4000
-NODE_ENV=development
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-SUPABASE_ANON_KEY=your-anon-public-key
-CORS_ORIGINS=http://localhost:5173
-BAKERY_TZ=Europe/London
-# Hour after which same-day ordering closes (default 20:00)
-BAKERY_ORDER_CUTOFF=20:00
-# Only needed for the demo-user script
-# DEMO_PASSWORD=…            (never commit)
-# DEMO_EMAIL_DOMAIN=goldencrust.test
-```
-
-> ⚠ Never commit `.env` files or demo passwords. `.gitignore` excludes them.
-
-### 6 — Demo accounts
-
-Accounts are created through the Supabase **admin API**, so the script needs the
-service-role key and must never run in a browser.
+### Checks
 
 ```bash
-DEMO_PASSWORD='choose-a-long-password' npm run demo:users
-```
-
-| Account | Role | Branch |
-|---------|------|--------|
-| `admin@goldencrust.test` | `super_admin` | all |
-| `manager-<branch-slug>@goldencrust.test` | `branch_manager` | that branch |
-| `staff@goldencrust.test` | `staff` | first branch |
-| `customer@goldencrust.test` | `customer` | — |
-
-The script is idempotent: it creates missing users, re-syncs roles, and replaces
-demo branch assignments. Only email addresses are printed — the password comes
-from `DEMO_PASSWORD` and is never stored in the repo.
-
-### 7 — Start the app
-
-```bash
-npm run dev
-```
-
-| Service | URL |
-|---------|-----|
-| Client | http://localhost:5173 |
-| API | http://localhost:4000 |
-| Health | http://localhost:4000/health |
-| Dashboard | http://localhost:5173/admin |
-
-### 8 — Tests and checks
-
-```bash
-npm test            # Vitest + Supertest (188 tests)
+npm test                 # Vitest + Supertest
+npm run test:e2e         # Playwright (needs seeded project + E2E_DEMO_PASSWORD)
+npm run lighthouse       # Lighthouse CI (needs a client build)
 npm run lint
 npm run check:images
 npm run build
+npm run reset:demo       # reset demo orders + inventory (idempotent)
+npm run screenshots      # write docs/screenshots from a seeded app
 ```
 
-SQL policies are tested separately against a real database (seed first):
+SQL policies (against a seeded database):
 
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls.sql
@@ -156,175 +334,89 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls.sql
 
 ---
 
-## Roles and permissions
+## Production environment
 
-| Capability | `customer` | `staff` | `branch_manager` | `super_admin` |
-|------------|:---------:|:-------:|:----------------:|:-------------:|
-| Browse the site, place and cancel own orders | ✓ | ✓ | ✓ | ✓ |
-| View dashboard overview / orders (own branches) | — | ✓ | ✓ | ✓ (all) |
-| Advance order status | — | ✓ | ✓ | ✓ |
-| Cancel an order (stock restored) | — | ✓ | ✓ | ✓ |
-| Sell stock (−1) | — | ✓ | ✓ | ✓ |
-| Edit daily bake plan, ready times, sold-out toggle | — | — | ✓ | ✓ |
-| Toggle per-branch product availability | — | — | ✓ | ✓ |
-| Edit branch hours | — | — | ✓ (own) | ✓ |
-| Products: create / edit / delete, image upload | — | — | — | ✓ |
-| Categories CRUD | — | — | — | ✓ |
-| Branches: create, activate / deactivate | — | — | — | ✓ |
-| Team: list users, change roles, assign branches | — | — | — | ✓ |
-| Moderation: reviews, inbox, newsletter, journal | — | — | — | ✓ |
-| Reports (scoped) / CSV export | — | ✓ | ✓ | ✓ |
-| Audit log | — | — | — | ✓ |
+- Use a **separate** production Supabase project from development.
+- Apply all 11 migrations in order; seed only if demo content is wanted.
+- Keep `SUPABASE_SERVICE_ROLE_KEY` only in the API host's secret store; the
+  client receives the publishable key alone.
+- Set `CORS_ORIGINS` to the exact deployed SPA origin.
+- `GET /health` is a liveness check; `GET /health/ready` pings Supabase and
+  returns `503` when it cannot be reached.
+- Requests are logged as structured JSON by pino with an `x-request-id`
+  (generated when absent) and redacted `authorization`/`cookie` headers.
+- Keep-alive: `.github/workflows/keep-alive.yml` calls `/health/ready` every
+  three days so a free-tier project does not pause.
 
-Guests get `401` from every `/api/admin/*` route; authenticated users without the
-required role get `403`. Branch scoping is enforced server-side by
-`assertBranchAccess(userId, role, branchId)` — a staff member from another branch
-receives `403`, never another branch's data.
+Full instructions: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ---
 
-## API endpoints
+## API
 
-### Public
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/health` | Health check |
-| GET | `/api/branches` · `/api/branches/:slug` | Branches |
-| GET | `/api/branches/:slug/today` | Today's inventory |
-| GET | `/api/categories` | Categories |
-| GET | `/api/products` · `/api/products/:slug` | Products |
-| GET | `/api/cakes` · `/api/coffee` (and `/:slug`) | Cakes and drinks |
-| GET | `/api/journal` · `/api/journal/:slug` | Journal |
-| GET | `/api/reviews` | Approved reviews |
-| POST | `/api/contact` · `/api/newsletter` | Rate-limited forms |
-
-### Customer (Bearer token)
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/api/orders` | Create a preorder or cake order |
-| GET | `/api/orders` · `/api/orders/:id` | Own orders |
-| POST | `/api/orders/:id/cancel` | Cancel (≥ 2 h before pickup) |
-
-### Staff (legacy)
-
-| Method | Path | Roles |
-|--------|------|-------|
-| GET | `/api/staff/orders` | staff, manager, super admin |
-| PATCH | `/api/staff/orders/:id/status` | staff, manager, super admin |
-| POST | `/api/staff/orders/:id/cancel` | staff, manager, super admin |
-
-### Admin (Phase 4)
-
-All routes require a Bearer token and are validated with zod; list endpoints
-return `{ data, total, page, pageSize }`.
-
-| Method | Path | Roles |
-|--------|------|-------|
-| GET | `/api/admin/overview` | staff+ (scoped) |
-| GET | `/api/admin/orders` | staff+ (scoped) |
-| GET | `/api/admin/orders/:id` | staff+ (scoped) |
-| PATCH | `/api/admin/orders/:id/status` | staff+ (scoped) |
-| POST | `/api/admin/orders/:id/cancel` | staff+ (scoped) |
-| GET | `/api/admin/inventory` | staff+ (scoped) |
+| Method | Path | Access |
+|--------|------|--------|
+| GET | `/health` · `/health/ready` | public |
+| GET | `/api/branches`, `/api/categories`, `/api/products`, `/api/cakes`, `/api/coffee`, `/api/journal` | public |
+| POST | `/api/orders` | customer |
+| GET | `/api/orders`, `/api/orders/:id` | customer (own) |
+| POST | `/api/orders/:id/cancel` | customer (own, pending) |
+| POST | `/api/reviews`, `/api/contact`, `/api/newsletter` | public / customer |
+| GET | `/api/admin/overview`, `/orders`, `/inventory`, `/products`, `/branches`, `/reports` | staff+ (scoped) |
+| PATCH | `/api/admin/orders/:id/status`, `/inventory/:id/sold-out`, `/products/:id/availability` | staff / manager |
+| POST | `/api/admin/orders/:id/cancel`, `/inventory/:id/decrement` | staff+ (scoped) |
 | PUT | `/api/admin/inventory/plan` | manager+ |
-| POST | `/api/admin/inventory/:id/decrement` | staff+ (scoped) |
-| PATCH | `/api/admin/inventory/:id/sold-out` | manager+ |
-| POST | `/api/admin/inventory/copy-yesterday` | manager+ |
-| POST | `/api/admin/inventory/plan-day` | manager+ |
-| GET | `/api/admin/products` | staff+ (scoped availability) |
-| POST/PATCH/DELETE | `/api/admin/products…` | super admin |
-| PUT | `/api/admin/products/:id/image` | super admin |
-| PATCH | `/api/admin/products/:id/availability` | manager+ |
-| GET/POST/PATCH/DELETE | `/api/admin/categories…` | super admin |
-| GET | `/api/admin/branches` | staff+ (scoped) |
-| POST | `/api/admin/branches` | super admin |
-| PATCH | `/api/admin/branches/:id` | manager+ (own branch) |
-| GET/PATCH | `/api/admin/team…` | super admin |
-| POST/DELETE | `/api/admin/team/assignments…` | super admin |
-| GET/PATCH | `/api/admin/reviews…`, `/messages…` | super admin |
-| GET | `/api/admin/newsletter`, `/newsletter.csv` | super admin |
-| GET/POST/PATCH/DELETE | `/api/admin/journal…` | super admin |
-| GET | `/api/admin/reports`, `/reports.csv` | staff+ (scoped) |
-| GET | `/api/admin/audit` | super admin |
+| POST | `/api/admin/inventory/copy-yesterday`, `/plan-day` | manager+ |
+| `*` | `/api/admin/products`, `/categories`, `/team`, `/reviews`, `/messages`, `/newsletter`, `/journal`, `/audit` | super admin |
+| GET | `/api/docs` | development only |
 
-**Images:** `PUT /products/:id/image` accepts `image/jpeg`, `image/png` or
-`image/webp`, max 3 MB. The server sniffs magic bytes, rejects mismatched
-content types, and stores the file in the public `product-images` bucket under a
-random UUID name. Client filenames are never used.
+Interactive OpenAPI/Swagger UI is mounted at `/api/docs` in development and
+disabled when `NODE_ENV=production`. The document lives in
+`server/src/docs/openapi.ts`.
 
 ---
 
-## Order flow
+## Known limitations and next steps
 
-`/order` is a four-step wizard: branch + pickup → items (with cake builder) →
-details (login required, cart preserved) → review and pay at pickup. Confirmation
-is at `/order/confirmation/:id` with an `.ics` download. Status changes stream in
-via Supabase Realtime.
-
----
-
-## Dashboard
-
-`/admin` is a standalone shell (sidebar, breadcrumb top bar, branch switcher,
-light/dark) rather than a public page.
-
-- **Overview** — orders, revenue, pending, low stock, next pickups, orders-by-hour
-  (Recharts), live updates.
-- **Orders** — filters (status, type, date, customer/id search), pagination,
-  detail drawer, allowed transitions, cancel with stock restore, printable ticket.
-- **Daily bake** — per branch/date grid for `qty_baked` and `ready_at`, sold-out
-  toggle, "Copy yesterday" and "Plan tomorrow"; staff can only decrement.
-- **Products** — super admin CRUD with image upload, allergens, tags, vegan flag
-  and cake options (sizes + `price_addition`, flavours, lead time); managers only
-  toggle per-branch availability.
-- **Branches** — create/edit; managers maintain their own branch (not `is_active`).
-- **Team** — roles and branch assignments; a user cannot change their own role.
-- **Moderation** — approve/reject reviews, inbox with archive, subscriber CSV,
-  journal editor with Markdown preview and draft/publish.
-- **Reports** — date range, sales by day/branch/product, top products, average
-  sell-out time, CSV export.
-- **Audit log** — actor, action, entity, before/after, filters.
-
-Every mutating dashboard action writes to `public.audit_log`, which is readable
-only by `super_admin` and has no client INSERT policy. All writes go through the
-API after authorisation; the browser never writes these tables directly.
+- **No live deployment yet.** Hosting credentials were not available in this
+  environment; `vercel.json`, `render.yaml` and the deploy workflow are ready.
+  Until the deploy hooks and Supabase secrets are configured, treat the demo
+  links/credentials as local-only.
+- **E2E and Lighthouse results are unverified here.** Both suites are wired into
+  CI, but they require a seeded Supabase project (and GitHub secrets/variables).
+  They were not executed in this environment.
+- **Screenshots are generated on demand** with `npm run screenshots`; the
+  repository does not contain fabricated UI captures.
+- **Payments are outside scope**: orders are pay-at-pickup. A `PaymentMethod`
+  placeholder marks the integration point.
+- **Email is not sent**: contact messages and newsletter signups are stored, but
+  no transactional provider is connected.
+- **No account deletion / GDPR export flow** yet.
+- **Search is client-side** over the loaded catalogue; a dedicated index is the
+  next scaling step.
+- **Rate limiting is per-instance** in memory; a shared store (Redis) is needed
+  for multi-instance deployments.
 
 ---
 
-## Design system
+## Final checklist
 
-Tailwind tokens (defined in `tailwind.config.ts` and `styles/globals.css`):
-
-| Token | Value |
-|-------|-------|
-| `cream-50` | `#fbf7ef` — page background |
-| `brown-900` | `#28170f` — primary text / dark surface |
-| `gold-500` | `#e9b923` — accent |
-| Display font | Fraunces |
-| Sans font | DM Sans |
-
-Light and dark mode are supported through CSS variables and the `dark` class.
-The dashboard reuses these tokens; it does not introduce a second palette.
-
----
-
-## Screenshots
-
-See [`docs/screenshots/`](docs/screenshots/) and its README for the capture
-checklist. Screenshots could not be produced in this environment because the
-configured Supabase keys are rejected by the API, so authentication — and with it
-every dashboard route — cannot render.
+- [x] Migrations 1–11, seed, RLS test suite, demo-user and reset scripts
+- [x] Least-privilege browser grants, atomic decrement, timezone-safe plan copy
+- [x] Structured logging, readiness probe, helmet, strict CORS, trust proxy
+- [x] Dev-only OpenAPI/Swagger docs at `/api/docs`
+- [x] Playwright smoke suite + CI workflow (gated on `E2E_ENABLED`)
+- [x] Lighthouse CI budgets for home and menu
+- [x] Favicon, OG image, canonical and per-page meta tags
+- [x] Vercel + Render configuration, deploy-after-CI, keep-alive cron
+- [x] Portfolio README, architecture and ER diagrams, LICENSE
+- [x] `npm test` (197), typecheck and builds green locally
+- [ ] Live URLs (pending hosting credentials)
+- [ ] E2E and Lighthouse run against a real project
+- [ ] Screenshots committed to `docs/screenshots/`
 
 ---
 
-## Conventions
+## License
 
-- TypeScript strict mode throughout
-- Prettier + ESLint; `npm run lint` must report no errors
-- Server layering: routes → controllers → services
-- RLS on every table; the service-role key never reaches the browser
-- Order creation goes through `create_order()` (service role only)
-- Admin RPCs are locked to `service_role`
-- Secrets stay in `.env`; CI runs typecheck, lint, tests, build and the unique-image check
+[MIT](LICENSE)

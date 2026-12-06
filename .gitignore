@@ -41,3 +41,9 @@ Thumbs.db
 # Supabase
 supabase/.branches
 supabase/.temp
+
+# Test and audit output
+playwright-report/
+test-results/
+.lighthouseci/
+coverage/
