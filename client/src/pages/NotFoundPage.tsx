@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { SEO } from '@/components/ui/SEO';
 import { useProducts } from '@/hooks/useProducts';
 import { LazyImage } from '@/components/ui/LazyImage';
 import type { Product } from '@/types/api';
@@ -11,6 +12,7 @@ export default function NotFoundPage() {
 
   return (
     <PageTransition>
+      <SEO title="Sold out — page not found" noIndex />
       <div className="min-h-[90dvh] flex flex-col px-4 sm:px-6">
         {/* Main message */}
         <div className="flex-1 flex flex-col items-center justify-center text-center gap-6 py-20">

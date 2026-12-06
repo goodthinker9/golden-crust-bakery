@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { SEO } from '@/components/ui/SEO';
 import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { PageTransition } from '@/components/layout/PageTransition';
 import { Button } from '@/components/ui/Button';
@@ -7,6 +8,11 @@ import { Button } from '@/components/ui/Button';
 export default function AboutPage() {
   return (
     <PageTransition>
+      <SEO
+        title="Our story"
+        path="/about"
+        description="How Golden Crust grew from one Marylebone counter to three London bakeries — and why every loaf still starts the day before."
+      />
       <EditorialPageHero
         eyebrow="Our story · Since 2015"
         title={<>Good things <em>take time.</em></>}

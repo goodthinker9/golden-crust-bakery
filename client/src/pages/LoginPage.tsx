@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { SEO } from '@/components/ui/SEO';
 import { Button } from '@/components/ui/Button';
 import { AuthPageShell } from '@/components/auth/AuthPageShell';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -32,6 +33,7 @@ export default function LoginPage() {
 
   return (
     <PageTransition>
+      <SEO title="Sign in" description="Sign in to your Golden Crust account." noIndex />
       <AuthPageShell
         eyebrow="Your Golden Crust account"
         title="Welcome back."

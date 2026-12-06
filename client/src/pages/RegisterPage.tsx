@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { SEO } from '@/components/ui/SEO';
 import { Button } from '@/components/ui/Button';
 import { AuthPageShell } from '@/components/auth/AuthPageShell';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -33,6 +34,7 @@ export default function RegisterPage() {
   if (done) {
     return (
       <PageTransition>
+        <SEO title="Create account" description="Create a Golden Crust account." noIndex />
         <AuthPageShell
           eyebrow="One last step"
           title="Check your inbox."
@@ -46,6 +48,7 @@ export default function RegisterPage() {
 
   return (
     <PageTransition>
+      <SEO title="Create account" description="Create a Golden Crust account." noIndex />
       <AuthPageShell
         eyebrow="Make yourself at home"
         title="A fresh start."
