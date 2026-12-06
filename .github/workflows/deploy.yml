@@ -18,17 +18,23 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
 
     steps:
-      - name: Trigger Render deploy
-        if: ${{ secrets.RENDER_DEPLOY_HOOK != '' }}
+      - name: Trigger provider deploys
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-        run: curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK"
-
-      - name: Trigger Vercel deploy
-        if: ${{ secrets.VERCEL_DEPLOY_HOOK != '' }}
-        env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        run: curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK"
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ] && [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "::warning::No deploy hooks configured; skipping deployment."
+            exit 0
+          fi
+
+          if [ -n "$RENDER_DEPLOY_HOOK" ]; then
+            curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK"
+          fi
+
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+            curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK"
+          fi
 
       - name: Verify readiness
         if: ${{ vars.API_BASE_URL != '' }}

@@ -7,8 +7,6 @@ daily bake, catalogue, team, moderation and reporting.
 **Live demo:** coming online after the first production deployment — the exact steps
 and required secrets are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-[![CI](https://github.com/OWNER/golden-crust-bakery/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/golden-crust-bakery/actions/workflows/ci.yml)
-
 ---
 
 ## Demo credentials
@@ -31,15 +29,17 @@ example below is only a suggestion — **never reuse it anywhere real**.
 
 ## Screenshots
 
-Captured from a seeded environment with `npm run screenshots` (Playwright):
+Screenshots are captured from a **seeded, running** app so they show real data:
 
-| Home | Menu | Order flow | Dashboard |
-|------|------|-----------|-----------|
-| ![Home](docs/screenshots/home.png) | ![Menu](docs/screenshots/menu.png) | ![Order](docs/screenshots/order-flow.png) | ![Dashboard](docs/screenshots/admin-dashboard.png) |
+```bash
+npm run dev
+E2E_DEMO_PASSWORD='the-demo-password' npm run screenshots
+```
 
-See [`docs/screenshots/README.md`](docs/screenshots/README.md). The images in
-this repository are generated on demand; the honest status is tracked in the
-checklist at the bottom.
+This writes `home.png`, `menu.png`, `order-flow.png`, `admin-dashboard.png` and
+`admin-orders.png` to [`docs/screenshots/`](docs/screenshots/). They are not
+committed in this workspace because capturing them needs a configured Supabase
+project — the checklist at the bottom tracks that gap honestly.
 
 ---
 
