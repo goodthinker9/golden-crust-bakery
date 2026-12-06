@@ -1,10 +1,13 @@
 import 'dotenv/config';
 import app from './app';
+import { logger } from './lib/logger';
 
 const PORT = Number(process.env.PORT ?? 4000);
 
 app.listen(PORT, () => {
-  console.log(`\n🥐  Golden Crust API  — http://localhost:${PORT}`);
-  console.log(`    Health: http://localhost:${PORT}/health`);
-  console.log(`    ENV: ${process.env.NODE_ENV ?? 'development'}\n`);
+  logger.info(
+    { port: PORT, env: process.env.NODE_ENV ?? 'development' },
+    `Golden Crust API listening on http://localhost:${PORT}`
+  );
+  logger.info({ port: PORT }, `Health: http://localhost:${PORT}/health  ·  Ready: /health/ready`);
 });
