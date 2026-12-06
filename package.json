@@ -13,7 +13,11 @@
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
     "check:images": "node scripts/check-unique-images.mjs",
-    "demo:users": "tsx scripts/create-demo-users.ts"
+    "demo:users": "tsx scripts/create-demo-users.ts",
+    "reset:demo": "tsx scripts/reset-demo.ts",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun",
+    "screenshots": "tsx scripts/capture-screenshots.ts"
   },
   "workspaces": [
     "client",
@@ -21,6 +25,8 @@
   ],
   "devDependencies": {
     "@eslint/js": "^9.9.0",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.2",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "concurrently": "^9.1.0",
