@@ -11,19 +11,15 @@ and required secrets are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Demo credentials
 
-Demo-only accounts, created by `npm run demo:users`. The password is whatever
-`DEMO_PASSWORD` was set to when the script ran (minimum 12 characters); the
-example below is only a suggestion — **never reuse it anywhere real**.
+Demo accounts exist only on a separate demo project that holds fake data, and
+they are created there by `npm run demo:users`.
 
-| Role | Email | Password | Scope |
-|------|-------|----------|-------|
-| Customer | `customer@goldencrust.test` | `GoldenCrustDemo!2026` (demo only) | own orders |
-| Staff | `staff@goldencrust.test` | same | first branch, read + sell |
-| Manager | `manager-marylebone@goldencrust.test` | same | Marylebone planning + hours |
-| Admin | `admin@goldencrust.test` | same | every branch, every setting |
-
-> These are seeded demo accounts. They are not created in production unless you
-> run the demo script there, and the password is never committed.
+| Role | Email | Scope |
+|------|-------|-------|
+| Customer | `customer@goldencrust.test` | own orders |
+| Staff | `staff@goldencrust.test` | first branch, read + sell |
+| Manager | `manager-marylebone@goldencrust.test` | Marylebone planning + hours |
+| Admin | `admin@goldencrust.test` | every branch, every setting |
 
 ---
 
