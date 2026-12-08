@@ -5,7 +5,10 @@
  *   DEMO_PASSWORD='…' npx tsx scripts/create-demo-users.ts
  *
  * Uses the Supabase service-role admin API, so it must run somewhere trusted
- * (your machine or CI) — never in the browser.
+ * (your machine or CI) — never in the browser. Refuses to run when
+ * NODE_ENV=production unless --force is passed.
+ *
+ *   DEMO_PASSWORD='…' npx tsx scripts/create-demo-users.ts --force
  *
  * Accounts created
  *   admin@<domain>                  super_admin, no branch assignment
@@ -22,10 +25,18 @@ const url = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const password = process.env.DEMO_PASSWORD;
 const domain = process.env.DEMO_EMAIL_DOMAIN ?? 'goldencrust.test';
+const force = process.argv.includes('--force');
 
 function fail(message: string): never {
   console.error(`✗ ${message}`);
   process.exit(1);
+}
+
+if (process.env.NODE_ENV === 'production' && !force) {
+  fail(
+    'NODE_ENV=production — demo accounts are for a demo project only. ' +
+      'Re-run with --force if you really mean it.'
+  );
 }
 
 if (!url) fail('SUPABASE_URL is not set');
