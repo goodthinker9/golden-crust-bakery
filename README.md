@@ -29,7 +29,7 @@ Screenshots are captured from a **seeded, running** app so they show real data:
 
 ```bash
 npm run dev
-E2E_DEMO_PASSWORD='the-demo-password' npm run screenshots
+npm run screenshots
 ```
 
 This writes `home.png`, `menu.png`, `order-flow.png`, `admin-dashboard.png` and

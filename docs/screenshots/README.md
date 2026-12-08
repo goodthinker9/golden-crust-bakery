@@ -4,7 +4,7 @@ Portfolio captures are generated from a **seeded, running** app — never mocked
 
 ```bash
 npm run dev
-E2E_DEMO_PASSWORD='the-demo-password' npm run screenshots
+npm run screenshots
 ```
 
 The script signs in as the demo customer and admin and writes:
