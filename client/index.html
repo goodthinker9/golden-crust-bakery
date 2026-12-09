@@ -13,12 +13,20 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/dm-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero-croissant.webp"
+      imagesrcset="/images/hero-croissant-480.webp 480w, /images/hero-croissant.webp 817w"
+      imagesizes="(max-width: 480px) 70vw, (max-width: 900px) 40vw, 817px"
+      fetchpriority="high"
     />
 
     <title>Golden Crust Bakery</title>

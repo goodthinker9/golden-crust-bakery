@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
 import { formatLondonTime, getLondonTimeParts } from '@/lib/londonTime';
 import type { InventoryItem, Branch } from '@/types/api';
 
 // Bakery photography — soft backdrop and the cut-out pastry on cream
-const BACKDROP = 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=2400&q=85';
-const FLOAT_TOP = '/images/hero-croissant.png';
-const CHIP_FALLBACK = '/images/hero-croissant.png';
+const BACKDROP =
+  'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600&q=75';
+const FLOAT_TOP = '/images/hero-croissant.webp';
+const CHIP_FALLBACK = '/images/hero-croissant.webp';
+const FLOAT_TOP_SRCSET =
+  '/images/hero-croissant-480.webp 480w, /images/hero-croissant.webp 817w';
 
 /** Floating product photo — soft organic blob shape with shadow */
 function FloatingPhoto({
@@ -24,14 +27,19 @@ function FloatingPhoto({
 }) {
   const reduced = useReducedMotion();
   return (
-    <motion.img
+    <m.img
       src={src}
+      srcSet={FLOAT_TOP_SRCSET}
+      sizes="(max-width: 480px) 70vw, (max-width: 900px) 40vw, 817px"
       alt={alt}
+      width={817}
+      height={866}
       className="hero-float"
       style={{ width: size }}
       loading="eager"
+      fetchPriority="high"
       decoding="async"
-      initial={{ opacity: 0, scale: 0.75, rotate: -12, y: 0 }}
+      initial={{ opacity: 1, scale: 0.75, rotate: -12, y: 0 }}
       animate={
         reduced
           ? { opacity: 1, scale: 1, rotate: -6 }
@@ -61,7 +69,15 @@ function LiveChip({ slug }: { slug: string }) {
     return (
       <div className="hero-chip" aria-label="Featured bakery item">
         <Link to="/menu" className="hero-chip__link">
-          <img src={FLOAT_TOP} alt="" className="hero-chip__image" />
+          <img
+            src={FLOAT_TOP}
+            alt=""
+            width={64}
+            height={64}
+            loading="lazy"
+            decoding="async"
+            className="hero-chip__image"
+          />
           <span className="hero-chip__copy">
             <span className="hero-chip__badge">Bakery favourite</span>
             <strong>Butter croissant</strong>
@@ -76,7 +92,7 @@ function LiveChip({ slug }: { slug: string }) {
   const isLow = item.qty_left <= 5;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 16, rotate: 6 }}
       animate={{ opacity: 1, y: 0, rotate: 2 }}
       transition={{ delay: 1.05, duration: 0.55, ease: [0.19, 1, 0.22, 1] }}
@@ -86,6 +102,10 @@ function LiveChip({ slug }: { slug: string }) {
         <img
           src={item.products.image_url ?? CHIP_FALLBACK}
           alt=""
+          width={64}
+          height={64}
+          loading="lazy"
+          decoding="async"
           className="hero-chip__image"
           onError={(e) => { e.currentTarget.src = CHIP_FALLBACK; }}
         />
@@ -97,7 +117,7 @@ function LiveChip({ slug }: { slug: string }) {
           </small>
         </span>
       </Link>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -138,9 +158,13 @@ export default function HeroSection() {
   return (
     <section className="hero">
       {/* Backdrop photo */}
-      <motion.img
+      <m.img
         src={BACKDROP}
         alt="Inside the bakery, early morning"
+        width={1600}
+        height={1067}
+        loading="lazy"
+        decoding="async"
         className="hero__backdrop"
         initial={{ opacity: 0, scale: 1.05 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -153,8 +177,8 @@ export default function HeroSection() {
 
       <div className="hero__content">
         <h1 className="hero__title" aria-label={headline.join(' ')}>
-          <AnimatePresence mode="wait">
-            <motion.span
+          <AnimatePresence mode="wait" initial={false}>
+            <m.span
               key={headline[0]}
               className="hero__word"
               initial={reducedMotion ? false : { opacity: 0, y: 40 }}
@@ -167,7 +191,7 @@ export default function HeroSection() {
               }}
             >
               {headline[0]}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
           <FloatingPhoto
             src={FLOAT_TOP}
@@ -175,8 +199,8 @@ export default function HeroSection() {
             size="clamp(16rem, 28vw, 23rem)"
             delay={0.5}
           />
-          <AnimatePresence mode="wait">
-            <motion.span
+          <AnimatePresence mode="wait" initial={false}>
+            <m.span
               key={headline[1]}
               className="hero__word"
               initial={reducedMotion ? false : { opacity: 0, y: 40 }}
@@ -189,12 +213,12 @@ export default function HeroSection() {
               }}
             >
               {headline[1]}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
         </h1>
 
         <div className="hero__footer">
-          <motion.div
+          <m.div
             className="hero__message"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -207,9 +231,9 @@ export default function HeroSection() {
               Sourdough, flaky pastries, and coffee made before the city wakes.
               Come early; when today's bake is gone, it is gone.
             </p>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             className="hero__actions"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -221,7 +245,7 @@ export default function HeroSection() {
             <Link to="/menu" className="hero__cta hero__cta--outline">
               Explore the menu
             </Link>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

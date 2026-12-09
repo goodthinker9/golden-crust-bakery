@@ -1,5 +1,5 @@
 import { useState, ReactNode } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 
 interface AccordionItem {
@@ -39,17 +39,17 @@ export function Accordion({ items, allowMultiple = false, className }: Accordion
               aria-expanded={isOpen}
             >
               <span>{item.question}</span>
-              <motion.span
+              <m.span
                 animate={{ rotate: isOpen ? 45 : 0 }}
                 transition={{ duration: 0.2 }}
                 className="shrink-0 text-xl leading-none"
               >
                 +
-              </motion.span>
+              </m.span>
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
-                <motion.div
+                <m.div
                   key="content"
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
@@ -60,7 +60,7 @@ export function Accordion({ items, allowMultiple = false, className }: Accordion
                   <div className="pb-5 text-text-secondary text-sm leading-relaxed">
                     {item.answer}
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

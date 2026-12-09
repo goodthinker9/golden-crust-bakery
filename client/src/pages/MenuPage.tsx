@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { useProducts, useCategories } from '@/hooks/useProducts';
 import { useBranches } from '@/hooks/useBranches';
 import { useCart } from '@/store/cartStore';
@@ -204,14 +204,14 @@ export default function MenuPage() {
           />
         ) : (
           <div className="menu-page__catalog grid grid-cols-1 gap-10 pb-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:gap-16">
-            <motion.div
+            <m.div
               className="menu-page__items flex flex-col"
               variants={staggerContainer}
               initial="hidden"
               animate="visible"
             >
               {filtered.map((product: Product) => (
-                <motion.article
+                <m.article
                   key={product.id}
                   variants={staggerItem}
                   onMouseEnter={() => setFeaturedProduct(product)}
@@ -252,13 +252,13 @@ export default function MenuPage() {
                       </Button>
                     </div>
                   </div>
-                </motion.article>
+                </m.article>
               ))}
-            </motion.div>
+            </m.div>
 
             <AnimatePresence mode="wait">
               {activeFeature && (
-                <motion.aside
+                <m.aside
                   key={activeFeature.id}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -288,7 +288,7 @@ export default function MenuPage() {
                     </div>
                     <p className="menu-page__feature-link">See this one <span aria-hidden>→</span></p>
                   </Link>
-                </motion.aside>
+                </m.aside>
               )}
             </AnimatePresence>
           </div>

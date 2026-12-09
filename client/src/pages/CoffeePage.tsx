@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useCoffee } from '@/hooks/useProducts';
 import { SEO } from '@/components/ui/SEO';
@@ -20,7 +20,7 @@ function BrewCalculator() {
   const waterMl = coffeeG * 16;          // 1:16 ratio
 
   return (
-    <motion.div
+    <m.div
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
@@ -53,25 +53,25 @@ function BrewCalculator() {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-brown-800 rounded-2xl p-4 text-center">
-          <motion.p
+          <m.p
             key={coffeeG}
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             className="font-display text-4xl text-gold-400 tabular-nums"
           >
             {coffeeG}g
-          </motion.p>
+          </m.p>
           <p className="text-xs text-brown-400 mt-1">Coffee</p>
         </div>
         <div className="bg-brown-800 rounded-2xl p-4 text-center">
-          <motion.p
+          <m.p
             key={waterMl}
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             className="font-display text-4xl text-gold-400 tabular-nums"
           >
             {waterMl}ml
-          </motion.p>
+          </m.p>
           <p className="text-xs text-brown-400 mt-1">Water (93°C)</p>
         </div>
       </div>
@@ -79,7 +79,7 @@ function BrewCalculator() {
       <p className="text-xs text-brown-400 mt-4 text-center">
         Grind medium-fine · Bloom 30s with 2× coffee weight water · Total brew 3–4 min
       </p>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -132,7 +132,7 @@ export default function CoffeePage() {
         ) : coffees.length === 0 ? (
           <EmptyState title="No coffee available" description="Check back soon for today's coffee selection." icon="☕" />
         ) : (
-          <motion.div
+          <m.div
             className="grid grid-cols-1 md:grid-cols-2 gap-6"
             variants={staggerContainer}
             initial="hidden"
@@ -142,7 +142,7 @@ export default function CoffeePage() {
             {coffees.map((coffee: Product) => {
               const roast = coffee.tags.find((t) => ['light', 'medium', 'dark'].includes(t));
               return (
-                <motion.article
+                <m.article
                   key={coffee.id}
                   variants={staggerItem}
                   className="flex gap-5 p-5 bg-surface rounded-2xl border border-border hover:shadow-card-hover transition-shadow"
@@ -175,10 +175,10 @@ export default function CoffeePage() {
                       £{coffee.price.toFixed(2)}
                     </span>
                   </div>
-                </motion.article>
+                </m.article>
               );
             })}
-          </motion.div>
+          </m.div>
         )}
       </div>
 

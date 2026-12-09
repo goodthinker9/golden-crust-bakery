@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useBranches } from '@/hooks/useBranches';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -48,7 +48,7 @@ export default function LocationsPage() {
         ) : branches.length === 0 ? (
           <EmptyState title="No locations available" description="Please check back soon." icon="📍" />
         ) : (
-          <motion.div
+          <m.div
             className="grid grid-cols-1 md:grid-cols-3 gap-8"
             variants={staggerContainer}
             initial="hidden"
@@ -58,7 +58,7 @@ export default function LocationsPage() {
             {branches.map((branch: Branch) => {
               const open = isLondonTimeOpen(branch.opens_at, branch.closes_at);
               return (
-                <motion.article
+                <m.article
                   key={branch.id}
                   variants={staggerItem}
                   className="bg-surface rounded-3xl border border-border overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-300 flex flex-col"
@@ -121,10 +121,10 @@ export default function LocationsPage() {
                       </a>
                     </div>
                   </div>
-                </motion.article>
+                </m.article>
               );
             })}
-          </motion.div>
+          </m.div>
         )}
       </div>
     </PageTransition>

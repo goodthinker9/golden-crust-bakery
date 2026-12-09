@@ -1,5 +1,5 @@
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useProduct, useProducts } from '@/hooks/useProducts';
 import { useBranches } from '@/hooks/useBranches';
 import { useCart } from '@/store/cartStore';
@@ -93,7 +93,7 @@ export default function MenuItemPage() {
 
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           {/* Image */}
-          <motion.div variants={fadeUp} initial="hidden" animate="visible">
+          <m.div variants={fadeUp} initial="hidden" animate="visible">
             <LazyImage
               src={product.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=80'}
               alt={product.name}
@@ -101,10 +101,10 @@ export default function MenuItemPage() {
               height={800}
               className="w-full aspect-square rounded-[2rem] shadow-card-hover"
             />
-          </motion.div>
+          </m.div>
 
           {/* Info */}
-          <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex flex-col gap-6">
+          <m.div variants={fadeUp} initial="hidden" animate="visible" className="flex flex-col gap-6">
             <div className="flex flex-wrap gap-2">
               {product.is_vegan && <Chip label="Vegan" variant="green" />}
               {product.tags.map((t) => <Chip key={t} label={t} variant="muted" />)}
@@ -146,7 +146,7 @@ export default function MenuItemPage() {
               <span className="font-display text-4xl text-text-primary">£{product.price.toFixed(2)}</span>
               <Button size="lg" onClick={handleAdd} magnetic>Add to box</Button>
             </div>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Related */}

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { SEO } from '@/components/ui/SEO';
 import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -62,7 +62,7 @@ export default function AboutPage() {
               { number: '02', title: 'Give it time', body: 'Slow fermentation and patient hands let simple ingredients become something worth coming back for.' },
               { number: '03', title: 'Share it fresh', body: 'Every morning, our counters fill with bread, pastries, coffee and cakes made for the people around us.' },
             ].map((item, index) => (
-              <motion.article
+              <m.article
                 key={item.number}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -75,7 +75,7 @@ export default function AboutPage() {
                 </span>
                 <h3 className="mb-3 font-display text-2xl text-text-primary">{item.title}</h3>
                 <p className="leading-relaxed text-text-secondary">{item.body}</p>
-              </motion.article>
+              </m.article>
             ))}
           </div>
         </div>

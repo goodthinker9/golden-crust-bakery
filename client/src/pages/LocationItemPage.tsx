@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useBranch, useBranchToday } from '@/hooks/useBranches';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -48,7 +48,7 @@ export default function LocationItemPage() {
         </nav>
 
         {/* Hero image */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65 }}
@@ -74,7 +74,7 @@ export default function LocationItemPage() {
               {open ? 'Open now' : 'Closed'}
             </span>
           </div>
-        </motion.div>
+        </m.div>
 
         <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
           {/* Info column */}
@@ -141,6 +141,7 @@ export default function LocationItemPage() {
                                 width={48}
                                 height={48}
                                 loading="lazy"
+                                decoding="async"
                                 className="w-12 h-12 rounded-xl object-cover"
                               />
                             </Link>

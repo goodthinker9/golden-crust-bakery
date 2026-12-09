@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useReviews } from '@/hooks/useReviews';
 import { useProducts } from '@/hooks/useProducts';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -73,7 +73,7 @@ export default function ReviewsSection() {
                     const product = products.find((item) => item.id === review.product_id);
 
                     return (
-                      <motion.div
+                      <m.div
                         key={review.id}
                         drag
                         dragConstraints={constraintsRef}
@@ -103,7 +103,10 @@ export default function ReviewsSection() {
                               <img
                                 src={product.image_url}
                                 alt=""
+                                width={56}
+                                height={40}
                                 loading="lazy"
+                                decoding="async"
                                 onError={(event) => {
                                   event.currentTarget.style.display = 'none';
                                 }}
@@ -115,7 +118,7 @@ export default function ReviewsSection() {
                             </p>
                           </div>
                         )}
-                      </motion.div>
+                      </m.div>
                     );
                   })}
             </div>

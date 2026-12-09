@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/store/cartStore';
 import { CartDrawer } from '@/components/cart/CartDrawer';
@@ -183,15 +183,15 @@ export function Navbar() {
             aria-controls="mobile-navigation"
           >
             <span className="flex flex-col gap-1.5 w-5">
-              <motion.span
+              <m.span
                 animate={menuOpen ? { rotate: 45, y: 8 } : { rotate: 0, y: 0 }}
                 className="block h-0.5 w-full bg-current rounded-full"
               />
-              <motion.span
+              <m.span
                 animate={menuOpen ? { opacity: 0 } : { opacity: 1 }}
                 className="block h-0.5 w-full bg-current rounded-full"
               />
-              <motion.span
+              <m.span
                 animate={menuOpen ? { rotate: -45, y: -8 } : { rotate: 0, y: 0 }}
                 className="block h-0.5 w-full bg-current rounded-full"
               />
@@ -203,7 +203,7 @@ export function Navbar() {
       {/* Mobile full-screen navigation */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
+          <m.div
             id="mobile-navigation"
             className="fixed inset-0 z-30 flex min-h-dvh flex-col bg-background px-6 pb-8 pt-28 md:hidden"
             initial={{ opacity: 0, y: -12 }}
@@ -257,7 +257,7 @@ export function Navbar() {
                   </Link>
                 )}
               </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
       <CartDrawer />

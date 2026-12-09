@@ -15,6 +15,10 @@ export function AuthPageShell({ eyebrow, title, description, children }: AuthPag
           <img
             src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&q=85"
             alt="Fresh sourdough loaves at Golden Crust"
+            width={1200}
+            height={900}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-75"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-brown-900/90 via-brown-900/20 to-transparent" />

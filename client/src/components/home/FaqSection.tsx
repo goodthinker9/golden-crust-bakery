@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Accordion } from '@/components/ui/Accordion';
 import { Tag } from '@/components/ui/Tag';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 const FAQS = [
   {
@@ -81,16 +81,28 @@ export default function FaqSection() {
             The short answers. For anything else, write to us.
           </p>
           <div className="faq-section__art">
-            <motion.img
+            <m.img
               src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80"
               alt="Coffee prepared for the morning"
+              width={800}
+              height={600}
               loading="lazy"
+              decoding="async"
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.5 }}
             />
-            <img src="/images/hero-croissant.png" alt="" loading="lazy" />
+            <img
+              src="/images/hero-croissant.webp"
+              srcSet="/images/hero-croissant-480.webp 480w, /images/hero-croissant.webp 817w"
+              sizes="(max-width: 480px) 70vw, 480px"
+              alt=""
+              width={817}
+              height={866}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="faq-section__note">
             <span>Still hungry?</span>

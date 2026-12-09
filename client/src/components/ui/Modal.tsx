@@ -1,6 +1,6 @@
 import { ReactNode, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { backdropVariants, modalVariants } from '@/lib/animations';
 
 interface ModalProps {
@@ -34,7 +34,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           variants={backdropVariants}
           initial="hidden"
@@ -48,7 +48,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
           />
 
           {/* Panel */}
-          <motion.div
+          <m.div
             className={`relative z-10 w-full ${sizeClasses[size]} bg-surface rounded-3xl shadow-xl border border-border p-6`}
             variants={modalVariants}
             initial="hidden"
@@ -73,8 +73,8 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
               </div>
             )}
             {children}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>,
     document.body

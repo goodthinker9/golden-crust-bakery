@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useMyOrder } from '@/hooks/useOrders';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -80,34 +80,34 @@ export default function OrderConfirmationPage() {
       <SEO title="Order confirmed!" description="Your Golden Crust order is confirmed." noIndex />
 
       <div className="max-w-lg mx-auto px-4 sm:px-6 py-16">
-        <motion.div
+        <m.div
           className="flex flex-col items-center text-center gap-6"
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
         >
           {/* Success animation */}
-          <motion.div
+          <m.div
             variants={staggerItem}
             className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center"
           >
-            <motion.span
+            <m.span
               className="text-4xl"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.3 }}
             >
               🥐
-            </motion.span>
-          </motion.div>
+            </m.span>
+          </m.div>
 
-          <motion.div variants={staggerItem}>
+          <m.div variants={staggerItem}>
             <h1 className="font-display text-4xl text-text-primary mb-2">Order confirmed!</h1>
             <p className="text-text-muted">Order #{order.id.slice(0, 8).toUpperCase()}</p>
-          </motion.div>
+          </m.div>
 
           {/* Summary card */}
-          <motion.div variants={staggerItem} className="w-full bg-surface border border-border rounded-2xl p-6 text-left">
+          <m.div variants={staggerItem} className="w-full bg-surface border border-border rounded-2xl p-6 text-left">
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
               <span className="text-text-muted">Branch</span>
               <span className="font-medium text-text-primary">
@@ -132,22 +132,22 @@ export default function OrderConfirmationPage() {
               <span className="text-text-muted">Payment</span>
               <span className="text-text-secondary">Pay at pickup</span>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Items */}
           {order.order_items && order.order_items.length > 0 && (
-            <motion.ul variants={staggerItem} className="w-full flex flex-col gap-2">
+            <m.ul variants={staggerItem} className="w-full flex flex-col gap-2">
               {order.order_items.map((item) => (
                 <li key={item.id} className="flex justify-between text-sm">
                   <span className="text-text-secondary">{item.products?.name ?? '—'} × {item.quantity}</span>
                   <span className="tabular-nums text-text-primary">£{(item.unit_price * item.quantity).toFixed(2)}</span>
                 </li>
               ))}
-            </motion.ul>
+            </m.ul>
           )}
 
           {/* Actions */}
-          <motion.div variants={staggerItem} className="flex flex-col sm:flex-row gap-3 w-full">
+          <m.div variants={staggerItem} className="flex flex-col sm:flex-row gap-3 w-full">
             <Button
               variant="outline"
               className="flex-1"
@@ -158,12 +158,12 @@ export default function OrderConfirmationPage() {
             <Link to="/account" className="flex-1">
               <Button variant="ghost" className="w-full">My orders →</Button>
             </Link>
-          </motion.div>
+          </m.div>
 
-          <motion.p variants={staggerItem} className="text-xs text-text-muted">
+          <m.p variants={staggerItem} className="text-xs text-text-muted">
             We'll send a confirmation to your email. If your status changes you'll see a notification here.
-          </motion.p>
-        </motion.div>
+          </m.p>
+        </m.div>
       </div>
     </PageTransition>
   );

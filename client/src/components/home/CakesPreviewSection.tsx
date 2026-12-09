@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { useCakes } from '@/hooks/useProducts';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
@@ -95,13 +95,14 @@ export default function CakesPreviewSection() {
           <div className="cake-preview-photo">
             <AnimatePresence mode="wait">
               {activeCake?.image_url ? (
-                <motion.img
+                <m.img
                   key={activeCake.id}
                   src={activeCake.image_url}
                   alt={activeCake.name}
                   width={720}
                   height={900}
                   loading="lazy"
+                  decoding="async"
                   initial={{ opacity: 0, scale: 0.96, y: 8 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}

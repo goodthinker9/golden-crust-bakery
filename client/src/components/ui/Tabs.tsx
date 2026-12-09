@@ -1,5 +1,5 @@
 import { useState, ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { clsx } from 'clsx';
 
 interface TabItem {
@@ -34,7 +34,7 @@ export function Tabs({ items, defaultTab, className }: TabsProps) {
             )}
           >
             {active === tab.id && (
-              <motion.span
+              <m.span
                 layoutId="tab-bg"
                 className="absolute inset-0 bg-surface shadow-sm rounded-lg"
                 transition={{ type: 'spring', stiffness: 400, damping: 35 }}

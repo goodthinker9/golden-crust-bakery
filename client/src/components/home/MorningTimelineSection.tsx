@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { m, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 
 const STEPS = [
   {
@@ -84,10 +84,13 @@ function TimelineImage({
   );
 
   return (
-    <motion.img
+    <m.img
       src={STEPS[index].image}
       alt={STEPS[index].title}
+      width={1200}
+      height={900}
       loading="lazy"
+      decoding="async"
       className="process-image"
       style={{ opacity }}
     />
@@ -157,7 +160,7 @@ function DesktopTimeline() {
           ))}
         </div>
 
-        <motion.div
+        <m.div
           key={reading.step}
           className="process-copy"
           initial={{ opacity: 0, y: 16 }}
@@ -171,7 +174,7 @@ function DesktopTimeline() {
             <span>Baker’s note</span>
             {activeStep.note}
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );
@@ -189,7 +192,7 @@ function MobileTimeline() {
         <p className="process-schedule-note">Approximate timings; the daily bake can vary.</p>
       </div>
       {STEPS.map((step, index) => (
-        <motion.article
+        <m.article
           key={step.time}
           className="process-mobile__step"
           initial={{ opacity: 0, y: 24 }}
@@ -198,7 +201,14 @@ function MobileTimeline() {
           transition={{ duration: 0.45 }}
         >
           <div className="process-mobile__image">
-            <img src={step.image} alt={step.title} loading="lazy" />
+            <img
+              src={step.image}
+              alt={step.title}
+              width={1200}
+              height={900}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="process-mobile__copy">
             <p className="process-copy__time">{step.time} · Step {String(index + 1).padStart(2, '0')}</p>
@@ -209,7 +219,7 @@ function MobileTimeline() {
               {step.note}
             </span>
           </div>
-        </motion.article>
+        </m.article>
       ))}
     </div>
   );

@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useCart } from '@/store/cartStore';
 import { Button } from '@/components/ui/Button';
@@ -14,7 +14,7 @@ export function CartDrawer() {
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div
+          <m.div
             className="fixed inset-0 z-40 bg-brown-900/50 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -23,7 +23,7 @@ export function CartDrawer() {
           />
 
           {/* Drawer */}
-          <motion.aside
+          <m.aside
             className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm bg-background border-l border-border flex flex-col"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -69,6 +69,7 @@ export function CartDrawer() {
                           width={64}
                           height={64}
                           loading="lazy"
+                          decoding="async"
                           className="w-16 h-16 rounded-xl object-cover shrink-0 bg-cream-100"
                         />
                       )}
@@ -130,7 +131,7 @@ export function CartDrawer() {
                 </p>
               </div>
             )}
-          </motion.aside>
+          </m.aside>
         </>
       )}
     </AnimatePresence>,

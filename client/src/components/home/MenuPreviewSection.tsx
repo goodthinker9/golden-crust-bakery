@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useProducts, useCategories } from '@/hooks/useProducts';
 import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
@@ -186,7 +186,7 @@ export default function MenuPreviewSection() {
           {/* Plate image with hover detail */}
           <div className="hidden md:block sticky top-24">
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={plateImage}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -218,7 +218,7 @@ export default function MenuPreviewSection() {
                     </Link>
                   </div>
                 )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
         </div>

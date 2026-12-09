@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useBranches } from '@/hooks/useBranches';
 import { useProducts, useCakes } from '@/hooks/useProducts';
 import { useCreateOrder } from '@/hooks/useOrders';
@@ -73,7 +73,7 @@ function ProgressBar({ step, total }: { step: number; total: number }) {
         ))}
       </div>
       <div className="relative h-1 bg-cream-200 dark:bg-brown-700 rounded-full overflow-hidden">
-        <motion.div
+        <m.div
           className="absolute left-0 top-0 h-1 bg-accent rounded-full"
           animate={{ width: `${((step + 1) / total) * 100}%` }}
           transition={{ duration: 0.4 }}
@@ -641,7 +641,7 @@ export default function OrderPage() {
         <ProgressBar step={step} total={STEPS.length} />
 
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={step}
             variants={pageVariants}
             initial="initial"
@@ -697,7 +697,7 @@ export default function OrderPage() {
                 isSubmitting={createOrder.isPending}
               />
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import type { Product, CakeSize, CakeFlavour } from '@/types/api';
 import { Button } from '@/components/ui/Button';
@@ -37,7 +37,7 @@ export function CakeMiniBuilder({ cake, onClose }: CakeMiniBuilderProps) {
 
   return createPortal(
     <AnimatePresence>
-      <motion.div
+      <m.div
         className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
         variants={backdropVariants}
         initial="hidden"
@@ -45,7 +45,7 @@ export function CakeMiniBuilder({ cake, onClose }: CakeMiniBuilderProps) {
         exit="exit"
       >
         <div className="absolute inset-0 bg-brown-900/60 backdrop-blur-sm" onClick={onClose} />
-        <motion.div
+        <m.div
           className="relative z-10 w-full max-w-lg bg-surface rounded-3xl shadow-xl border border-border p-6"
           variants={modalVariants}
           initial="hidden"
@@ -145,8 +145,8 @@ export function CakeMiniBuilder({ cake, onClose }: CakeMiniBuilderProps) {
               ⏱ {options.lead_time_hours} hours' notice required
             </p>
           )}
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </AnimatePresence>,
     document.body
   );

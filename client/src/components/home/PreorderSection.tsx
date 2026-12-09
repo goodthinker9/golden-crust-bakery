@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useProducts } from '@/hooks/useProducts';
 import { useBranches } from '@/hooks/useBranches';
 import { useCart } from '@/store/cartStore';
@@ -73,7 +73,7 @@ export default function PreorderSection() {
                 {display.map((product) => {
                   const inCart = items.find((item) => item.product.id === product.id);
                   return (
-                    <motion.button
+                    <m.button
                       key={product.id}
                       type="button"
                       onClick={() => handleAdd(product)}
@@ -84,7 +84,14 @@ export default function PreorderSection() {
                     >
                       <span className="preorder-item__image">
                         {product.image_url ? (
-                          <img src={product.image_url} alt="" loading="lazy" />
+                          <img
+                            src={product.image_url}
+                            alt=""
+                            width={250}
+                            height={200}
+                            loading="lazy"
+                            decoding="async"
+                          />
                         ) : <span aria-hidden />}
                       </span>
                       <span className="preorder-item__name">{product.name}</span>
@@ -92,7 +99,7 @@ export default function PreorderSection() {
                         £{product.price.toFixed(2)}
                         {inCart && <b aria-label={`${inCart.quantity} in box`}> · {inCart.quantity}</b>}
                       </span>
-                    </motion.button>
+                    </m.button>
                   );
                 })}
               </div>
@@ -157,7 +164,16 @@ export default function PreorderSection() {
                   <ul className="preorder-box__list">
                     {items.map((item) => (
                       <li key={item.product.id}>
-                        {item.product.image_url && <img src={item.product.image_url} alt="" loading="lazy" />}
+                        {item.product.image_url && (
+                          <img
+                            src={item.product.image_url}
+                            alt=""
+                            width={48}
+                            height={48}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )}
                         <span className="preorder-box__item-name">{item.product.name}</span>
                         <span className="preorder-box__quantity">
                           <button

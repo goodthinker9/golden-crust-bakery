@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useJournalPosts } from '@/hooks/useJournal';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
@@ -18,7 +18,7 @@ function publishedDate(post: JournalPost) {
 
 function StoryCard({ post, featured = false }: { post: JournalPost; featured?: boolean }) {
   return (
-    <motion.article
+    <m.article
       className={featured ? 'journal-story journal-story--featured' : 'journal-story'}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -49,7 +49,7 @@ function StoryCard({ post, featured = false }: { post: JournalPost; featured?: b
           Read the story <span aria-hidden>→</span>
         </Link>
       </div>
-    </motion.article>
+    </m.article>
   );
 }
 

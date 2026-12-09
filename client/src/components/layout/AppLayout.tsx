@@ -11,8 +11,11 @@ export function AppLayout() {
   const location = useLocation();
 
   useEffect(() => {
-    initLenis();
-    return () => destroyLenis();
+    const frameId = requestAnimationFrame(() => initLenis());
+    return () => {
+      cancelAnimationFrame(frameId);
+      destroyLenis();
+    };
   }, []);
 
   return (

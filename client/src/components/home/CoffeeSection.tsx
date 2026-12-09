@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useCoffee } from '@/hooks/useProducts';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
@@ -35,14 +35,14 @@ function BrewCalc() {
           { value: '1:16', unit: 'ratio' },
         ].map(({ value, unit }) => (
           <div key={unit} className="brew-calc__num">
-            <motion.span
+            <m.span
               key={value}
               initial={{ opacity: 0.4, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               className="brew-calc__num-value"
             >
               {value}
-            </motion.span>
+            </m.span>
             <span className="brew-calc__num-unit">{unit}</span>
           </div>
         ))}
@@ -58,7 +58,7 @@ export default function CoffeeSection() {
   return (
     <section className="coffee-section">
       <div className="coffee-section__inner">
-        <motion.div
+        <m.div
           className="coffee-section__art"
           initial={{ opacity: 0, scale: 0.97 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -69,17 +69,23 @@ export default function CoffeeSection() {
           <img
             src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000&q=85"
             alt="Freshly brewed coffee on the counter"
+            width={1000}
+            height={1200}
             loading="lazy"
+            decoding="async"
             className="coffee-section__image"
           />
           <img
             src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600&q=85"
             alt=""
+            width={600}
+            height={600}
             loading="lazy"
+            decoding="async"
             className="coffee-section__image-inset"
           />
           <span className="coffee-section__stamp">A good cup<br />for the morning</span>
-        </motion.div>
+        </m.div>
 
         <div className="coffee-section__content">
           <p className="coffee-section__eyebrow">08:30 — Coffee</p>

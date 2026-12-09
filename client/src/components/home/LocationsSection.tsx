@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useBranches } from '@/hooks/useBranches';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
@@ -87,7 +87,7 @@ export default function LocationsSection() {
               {(branches as Branch[]).map((branch, index) => {
                 const open = isOpen(branch.opens_at, branch.closes_at);
                 return (
-                  <motion.article
+                  <m.article
                     key={branch.id}
                     className={`location-card ${active === index ? 'location-card--active' : ''}`}
                     initial={{ opacity: 0, y: 18 }}
@@ -102,6 +102,7 @@ export default function LocationsSection() {
                         width={900}
                         height={600}
                         loading="lazy"
+                        decoding="async"
                       />
                       <span className="location-card__number">{index + 1}</span>
                     </div>
@@ -132,7 +133,7 @@ export default function LocationsSection() {
                         <Link to={`/locations/${branch.slug}`}>Shop page</Link>
                       </div>
                     </div>
-                  </motion.article>
+                  </m.article>
                 );
               })}
             </div>

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { getLenis } from '@/lib/lenis';
@@ -49,7 +49,7 @@ export function EditorialPageHero({
 
   return (
     <section className="editorial-hero">
-      <motion.div
+      <m.div
         className="editorial-hero__copy"
         initial={reduceMotion ? false : { opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
@@ -91,20 +91,28 @@ export function EditorialPageHero({
             )}
           </div>
         )}
-      </motion.div>
+      </m.div>
 
-      <motion.figure
+      <m.figure
         className="editorial-hero__art"
         initial={reduceMotion ? false : { opacity: 0, scale: 0.96, rotate: 1.5 }}
         animate={{ opacity: 1, scale: 1, rotate: 0 }}
         transition={{ duration: 0.9, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
       >
-        <img className="editorial-hero__image" src={image} alt={imageAlt} />
+        <img
+          className="editorial-hero__image"
+          src={image}
+          alt={imageAlt}
+          width={1400}
+          height={900}
+          loading="lazy"
+          decoding="async"
+        />
         <figcaption className="editorial-hero__stamp">
           {stamp}
           <span>{stampDetail}</span>
         </figcaption>
-      </motion.figure>
+      </m.figure>
     </section>
   );
 }

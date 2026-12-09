@@ -1,6 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/hooks/useApi';
 import { useBranches } from '@/hooks/useBranches';
@@ -152,17 +152,23 @@ export function Footer() {
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brown-400">
           Go on, take a bite
         </p>
-        <motion.img
-          src="/images/hero-croissant.png"
+        <m.img
+          src="/images/hero-croissant.webp"
+          srcSet="/images/hero-croissant-480.webp 480w, /images/hero-croissant.webp 817w"
+          sizes="(max-width: 480px) 25vw, 128px"
           alt=""
           aria-hidden="true"
+          width={817}
+          height={866}
+          loading="lazy"
+          decoding="async"
           initial={reducedMotion ? false : { opacity: 0, y: 32, rotate: -18, scale: 0.82 }}
           whileInView={{ opacity: 1, y: 0, rotate: -8, scale: 1 }}
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: 0.8, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
           className="footer-wordmark__croissant"
         />
-        <motion.p
+        <m.p
           initial={reducedMotion ? false : { opacity: 0, y: 72, scale: 0.94 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.35 }}
@@ -170,7 +176,7 @@ export function Footer() {
           className="whitespace-nowrap font-display text-[clamp(4.5rem,13vw,12rem)] font-black leading-[0.78] tracking-[-0.08em] text-cream-50"
         >
           Golden Crust
-        </motion.p>
+        </m.p>
       </div>
 
       {/* Bottom bar */}

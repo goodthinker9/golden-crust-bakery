@@ -348,8 +348,11 @@ export default function AdminProducts() {
                             <img
                               src={product.image_url}
                               alt=""
+                              width={36}
+                              height={36}
                               className="h-full w-full object-cover"
                               loading="lazy"
+                              decoding="async"
                             />
                           ) : (
                             <span className="m-auto text-2xs text-text-muted">—</span>
@@ -548,6 +551,10 @@ export default function AdminProducts() {
                   <img
                     src={editing.image_url}
                     alt=""
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     className="h-16 w-16 rounded-xl object-cover"
                   />
                 )}

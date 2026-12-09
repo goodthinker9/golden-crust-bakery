@@ -8,7 +8,7 @@ module.exports = {
     collect: {
       startServerCommand:
         'npm run preview --workspace=client -- --host 127.0.0.1 --port 4173 --strictPort',
-      startServerReadyPattern: 'Local:',
+      startServerReadyPattern: 'Local',
       url: ['http://127.0.0.1:4173/', 'http://127.0.0.1:4173/menu'],
       numberOfRuns: 1,
       settings: {

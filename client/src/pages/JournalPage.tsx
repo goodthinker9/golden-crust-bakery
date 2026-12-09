@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useJournalPosts } from '@/hooks/useJournal';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -84,7 +84,7 @@ export default function JournalPage() {
           <EmptyState title="No posts" description="Try a different tag." icon="📖" />
         ) : (
           <div>
-            <motion.article
+            <m.article
               key={filtered[0].id}
               variants={staggerItem}
               initial="hidden"
@@ -129,17 +129,17 @@ export default function JournalPage() {
                   <span>Read story →</span>
                 </div>
               </div>
-            </motion.article>
+            </m.article>
 
             {filtered.length > 1 && (
-              <motion.div
+              <m.div
                 className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
                 variants={staggerContainer}
                 initial="hidden"
                 animate="visible"
               >
                 {filtered.slice(1).map((post: JournalPost) => (
-                  <motion.article
+                  <m.article
                     key={post.id}
                     variants={staggerItem}
                     className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card transition-shadow hover:shadow-card-hover"
@@ -179,9 +179,9 @@ export default function JournalPage() {
                         <span>{readingTime(post.body)} min read</span>
                       </div>
                     </div>
-                  </motion.article>
+                  </m.article>
                 ))}
-              </motion.div>
+              </m.div>
             )}
           </div>
         )}

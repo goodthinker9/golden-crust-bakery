@@ -1,5 +1,5 @@
 import { forwardRef, ButtonHTMLAttributes } from 'react';
-import { motion, HTMLMotionProps } from 'framer-motion';
+import { m, HTMLMotionProps } from 'framer-motion';
 import { clsx } from 'clsx';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'outline';
@@ -59,7 +59,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       : { whileTap: { scale: 0.98 } };
 
     return (
-      <motion.button
+      <m.button
         ref={ref}
         className={base}
         disabled={disabled || loading}
@@ -86,7 +86,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           </svg>
         )}
         {children}
-      </motion.button>
+      </m.button>
     );
   }
 );

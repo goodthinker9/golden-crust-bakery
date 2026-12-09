@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { clsx } from 'clsx';
 import { fadeUp } from '@/lib/animations';
 
@@ -21,7 +21,7 @@ export function Card({ children, className, hover = true, animate = false, onCli
 
   if (animate) {
     return (
-      <motion.div
+      <m.div
         className={base}
         variants={fadeUp}
         initial="hidden"
@@ -30,7 +30,7 @@ export function Card({ children, className, hover = true, animate = false, onCli
         onClick={onClick}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { useCategories, useProducts } from '@/hooks/useProducts';
 import { useBranchToday } from '@/hooks/useBranches';
 import type { Category, Product, InventoryItem } from '@/types/api';
@@ -24,7 +24,7 @@ export function MenuDropdown({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="menu-dropdown"
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -83,6 +83,7 @@ export function MenuDropdown({ open, onClose }: { open: boolean; onClose: () => 
                       width={96}
                       height={96}
                       loading="lazy"
+                      decoding="async"
                     />
                     <span className="menu-dropdown__thumb-name">{item.products!.name}</span>
                     <span className="menu-dropdown__thumb-price">£{item.products!.price.toFixed(2)}</span>
@@ -93,7 +94,7 @@ export function MenuDropdown({ open, onClose }: { open: boolean; onClose: () => 
               </div>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { PageTransition } from '@/components/layout/PageTransition';
 import { SEO } from '@/components/ui/SEO';
 import { useProducts } from '@/hooks/useProducts';
@@ -16,16 +16,16 @@ export default function NotFoundPage() {
       <div className="min-h-[90dvh] flex flex-col px-4 sm:px-6">
         {/* Main message */}
         <div className="flex-1 flex flex-col items-center justify-center text-center gap-6 py-20">
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
             className="font-sans text-xs font-semibold uppercase tracking-widest text-text-muted"
           >
             12:00 — Nothing left
-          </motion.p>
+          </m.p>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
@@ -36,18 +36,18 @@ export default function NotFoundPage() {
             <p className="font-sans text-base text-text-muted mt-3">
               404 · gone by noon
             </p>
-          </motion.div>
+          </m.div>
 
-          <motion.p
+          <m.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.4 }}
             className="font-sans text-text-secondary max-w-sm text-balance"
           >
             This page was eaten. Try the menu — most of it is still warm.
-          </motion.p>
+          </m.p>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45, duration: 0.4 }}
@@ -65,7 +65,7 @@ export default function NotFoundPage() {
             >
               See the menu
             </Link>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Still on the counter */}

@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -48,7 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <div className="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 items-end">
           <AnimatePresence>
             {toasts.map((t) => (
-              <motion.div
+              <m.div
                 key={t.id}
                 initial={{ opacity: 0, y: 16, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               >
                 <span className="font-bold">{icons[t.type]}</span>
                 <span>{t.message}</span>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
         </div>,

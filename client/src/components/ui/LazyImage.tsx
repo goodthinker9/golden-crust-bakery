@@ -4,8 +4,8 @@ import { clsx } from 'clsx';
 interface LazyImageProps {
   src: string;
   alt: string;
-  width?: number;
-  height?: number;
+  width: number;
+  height: number;
   className?: string;
   objectFit?: 'cover' | 'contain' | 'fill';
 }

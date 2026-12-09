@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -94,7 +94,7 @@ function TimeSlider({ value, onChange }: { value: number; onChange: (v: number) 
           />
         ))}
         {/* Thumb */}
-        <motion.div
+        <m.div
           className="absolute top-1/2 -translate-y-1/2 w-6 h-6 bg-accent rounded-full border-2 border-background shadow-md cursor-grab active:cursor-grabbing"
           style={{ left: `calc(${pct}% - 12px)` }}
           whileHover={{ scale: 1.15 }}
@@ -180,16 +180,16 @@ export default function TodayBakeSection() {
               ) : (
                 <>
                   Come at{' '}
-                  <motion.span
+                  <m.span
                     key={selectedLabel}
                     initial={{ opacity: 0.45, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="tabular-nums"
                   >
                     {selectedLabel}.
-                  </motion.span>
+                  </m.span>
                   <br />
-                  <motion.span
+                  <m.span
                     key={availableNow.length}
                     initial={{ opacity: 0.45, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -197,7 +197,7 @@ export default function TodayBakeSection() {
                     {isLoading
                       ? '…'
                       : `${availableNow.length} ${availableNow.length === 1 ? 'is' : 'are'} left.`}
-                  </motion.span>
+                  </m.span>
                 </>
               )}
             </h2>
@@ -269,7 +269,7 @@ export default function TodayBakeSection() {
                       : null;
 
                     return (
-                      <motion.div
+                      <m.div
                         key={item.id}
                         layout
                         initial={{ opacity: 0, y: 12 }}
@@ -287,6 +287,7 @@ export default function TodayBakeSection() {
                               width={220}
                               height={150}
                               loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover"
                               onError={(event) => {
                                 event.currentTarget.style.display = 'none';
@@ -321,7 +322,7 @@ export default function TodayBakeSection() {
                             </span>
                           </div>
                         </div>
-                      </motion.div>
+                      </m.div>
                     );
                   })}
             </div>

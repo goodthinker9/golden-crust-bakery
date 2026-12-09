@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { CounterUp } from '@/components/ui/CounterUp';
 import { staggerContainer, staggerItem } from '@/lib/animations';
@@ -48,7 +48,7 @@ export default function StatsSection() {
   return (
     <section className="stats-section">
       <div className="stats-section__inner">
-        <motion.div
+        <m.div
           className="stats-section__header"
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -66,9 +66,9 @@ export default function StatsSection() {
           <p className="stats-section__intro">
             A snapshot of what you can find across Golden Crust.
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           className="stats-section__grid"
           variants={staggerContainer}
           initial="hidden"
@@ -76,9 +76,16 @@ export default function StatsSection() {
           viewport={{ once: true, margin: '-80px' }}
         >
           {stats.map((s) => (
-            <motion.div key={s.label} variants={staggerItem} className="stats-section__item">
+            <m.div key={s.label} variants={staggerItem} className="stats-section__item">
               <Link to={s.link} className="stats-section__image-link" aria-label={`Explore ${s.label}`}>
-                <img src={s.image} alt="" width={100} height={100} loading="lazy" />
+                <img
+                  src={s.image}
+                  alt=""
+                  width={100}
+                  height={100}
+                  loading="lazy"
+                  decoding="async"
+                />
               </Link>
               <p className="stats-section__value">
                 {s.loading ? (
@@ -90,9 +97,9 @@ export default function StatsSection() {
                 )}
               </p>
               <p className="stats-section__label">{s.label}</p>
-            </motion.div>
+            </m.div>
           ))}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
