@@ -21,6 +21,12 @@ export function errorHandler(
     return;
   }
 
+  // Postgres "invalid input syntax" (for example a malformed uuid in the URL) is a client error
+  if (err.code === '22P02') {
+    res.status(400).json({ error: 'Invalid identifier' });
+    return;
+  }
+
   const status = err.statusCode ?? 500;
   const message = status < 500 ? err.message : 'Internal server error';
 

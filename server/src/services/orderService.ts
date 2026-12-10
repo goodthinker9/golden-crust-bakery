@@ -324,7 +324,7 @@ export async function createOrder(input: CreateOrderInput) {
     p_pickup_time:    pickupTime,
     p_notes:          notes ?? null,
     p_total:          total,
-    p_items:          JSON.stringify(rpcItems),
+    p_items:          rpcItems,
     p_inventory_date: inventoryDate,
   });
 
@@ -488,17 +488,17 @@ export async function advanceOrderStatus(
 
   // Conditional update — only succeeds if status hasn't changed since we read it
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { error: updateErr, count } = await (supabase as any)
+  const { error: updateErr, data: updated } = await (supabase as any)
     .from('orders')
     .update({ status: newStatus })
     .eq('id', orderId)
     .eq('status', o.status)   // optimistic concurrency
-    .select('id', { count: 'exact', head: true });
+    .select('id');            // return the updated rows so we can count them
 
   if (updateErr) throw updateErr;
 
   // If 0 rows updated, the status changed between our read and write
-  if ((count ?? 0) === 0) {
+  if (!updated || updated.length === 0) {
     throw makeError('Order status changed concurrently — please refresh and try again', 409);
   }
 }

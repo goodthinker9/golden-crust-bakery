@@ -18,7 +18,7 @@ export async function getBranchBySlug(slug: string) {
     .from('branches')
     .select('*')
     .eq('slug', slug)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
   return data;
