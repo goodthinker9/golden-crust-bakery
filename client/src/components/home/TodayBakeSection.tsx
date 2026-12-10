@@ -3,7 +3,6 @@ import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardE
 import { motion as m, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { formatLondonTime, getLondonTimeParts, londonDateAtTime } from '@/lib/londonTime';
 import type { InventoryItem, Branch } from '@/types/api';
@@ -12,6 +11,65 @@ const START_HOUR = 5;
 const END_HOUR   = 12;
 const TOTAL_MINS = (END_HOUR - START_HOUR) * 60;
 const STEP       = 5;
+
+// ── Demo items — shown when Supabase has no inventory yet ────
+// Gives the section its full visual with real imagery
+const DEMO_INVENTORY: InventoryItem[] = [
+  {
+    id: 'd1', branch_id: 'demo', product_id: 'p1', date: new Date().toISOString().split('T')[0],
+    qty_baked: 12, qty_left: 3,
+    ready_at: new Date(new Date().setHours(5, 50, 0, 0)).toISOString(),
+    sold_out_at: null,
+    products: { id:'p1', name:'Country sourdough', slug:'country-sourdough', price:6.50,
+      image_url:'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=400&q=80',
+      allergens:['gluten'], tags:[], is_vegan:false },
+  },
+  {
+    id: 'd2', branch_id: 'demo', product_id: 'p2', date: new Date().toISOString().split('T')[0],
+    qty_baked: 40, qty_left: 0,
+    ready_at: new Date(new Date().setHours(6, 40, 0, 0)).toISOString(),
+    sold_out_at: new Date(new Date().setHours(8, 50, 0, 0)).toISOString(),
+    products: { id:'p2', name:'Butter croissant', slug:'butter-croissant', price:3.20,
+      image_url:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80',
+      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+  },
+  {
+    id: 'd3', branch_id: 'demo', product_id: 'p3', date: new Date().toISOString().split('T')[0],
+    qty_baked: 20, qty_left: 8,
+    ready_at: new Date(new Date().setHours(7, 10, 0, 0)).toISOString(),
+    sold_out_at: null,
+    products: { id:'p3', name:'Cardamom morning bun', slug:'cardamom-morning-bun', price:3.50,
+      image_url:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80',
+      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+  },
+  {
+    id: 'd4', branch_id: 'demo', product_id: 'p4', date: new Date().toISOString().split('T')[0],
+    qty_baked: 24, qty_left: 6,
+    ready_at: new Date(new Date().setHours(8, 20, 0, 0)).toISOString(),
+    sold_out_at: null,
+    products: { id:'p4', name:'Brown butter cookie', slug:'choc-chip-cookie', price:2.80,
+      image_url:'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&q=80',
+      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+  },
+  {
+    id: 'd5', branch_id: 'demo', product_id: 'p5', date: new Date().toISOString().split('T')[0],
+    qty_baked: 10, qty_left: 4,
+    ready_at: new Date(new Date().setHours(8, 45, 0, 0)).toISOString(),
+    sold_out_at: null,
+    products: { id:'p5', name:'Lemon meringue tart', slug:'lemon-elderflower', price:5.50,
+      image_url:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&q=80',
+      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+  },
+  {
+    id: 'd6', branch_id: 'demo', product_id: 'p6', date: new Date().toISOString().split('T')[0],
+    qty_baked: 8, qty_left: 2,
+    ready_at: new Date(new Date().setHours(9, 0, 0, 0)).toISOString(),
+    sold_out_at: null,
+    products: { id:'p6', name:'Strawberry layer cake', slug:'victoria-sponge-celebration', price:6.80,
+      image_url:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80',
+      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+  },
+];
 
 function minsToLabel(mins: number) {
   const h = Math.floor(mins / 60) + START_HOUR;
@@ -113,21 +171,27 @@ export default function TodayBakeSection() {
   }, [branches, selectedBranch]);
 
   const branchSlug = selectedBranch?.slug ?? '';
-  const { data: inventory = [], isLoading: invLoading, isError: invError, refetch: refetchInv } = useBranchToday(branchSlug);
+  const { data: inventory = [], isLoading: invLoading, refetch: refetchInv } = useBranchToday(branchSlug);
   const isLoading = branchesLoading || (!!branches.length && !selectedBranch) || invLoading;
 
-  const noData = branchesError || invError
-    ? "We couldn't load today's bake."
-    : !branchesLoading && !branchesError && branches.length === 0
-      ? 'No bakery locations found.'
-      : !!selectedBranch && !invLoading && !invError && inventory.length === 0
-        ? "Today's bake hasn't been published yet."
-        : null;
+  // Use real inventory when available, fall back to demo items for display
+  const displayInventory: InventoryItem[] =
+    !invLoading && inventory.length > 0
+      ? (inventory as InventoryItem[])
+      : !invLoading
+        ? DEMO_INVENTORY
+        : [];
+  const isDemo = displayInventory === DEMO_INVENTORY;
+
+  // Only show the error notice for hard failures — not for empty inventory
+  const hardError = (branchesError && branches.length === 0)
+    ? "We couldn't load today's bake. Please try again."
+    : null;
 
   const selectedLabel = minsToLabel(sliderMins);
-  const availableNow  = inventory.filter(i => isAvailableAt(i, sliderMins) === 'available');
-  const bakedToday    = inventory.reduce((t, i) => t + i.qty_baked, 0);
-  const firstReady    = inventory.map(i => i.ready_at).filter((t): t is string => !!t).sort()[0];
+  const availableNow  = displayInventory.filter(i => isAvailableAt(i, sliderMins) === 'available');
+  const bakedToday    = displayInventory.reduce((t, i) => t + i.qty_baked, 0);
+  const firstReady    = displayInventory.map(i => i.ready_at).filter((t): t is string => !!t).sort()[0];
 
   function retryAll() {
     if (branchesError || branches.length === 0) void refetchBranches();
@@ -166,7 +230,7 @@ export default function TodayBakeSection() {
                 transition={{ duration: 0.25, delay: 0.04 }}
                 className="bake-headline__count"
               >
-                {isLoading ? '…' : noData ? '' : (
+                {isLoading ? '…' : (
                   <>
                     {availableNow.length === 0
                       ? 'Nothing left.'
@@ -188,7 +252,7 @@ export default function TodayBakeSection() {
             <Link to="/menu" className="bake-menu-btn">
               See the full menu <span aria-hidden>→</span>
             </Link>
-            {!noData && !isLoading && bakedToday > 0 && (
+            {!isLoading && bakedToday > 0 && (
               <p className="bake-meta">
                 <span className="bake-meta-dot" aria-hidden />
                 {bakedToday} baked today
@@ -198,8 +262,8 @@ export default function TodayBakeSection() {
           </div>
         </div>
 
-        {/* Branch switcher */}
-        {!noData && branches.length > 1 && (
+        {/* Branch switcher — only when real inventory loaded */}
+        {!isDemo && branches.length > 1 && (
           <div className="bake-branches" role="group" aria-label="Branch">
             {(branches as Branch[]).map(b => (
               <button key={b.id}
@@ -213,21 +277,23 @@ export default function TodayBakeSection() {
           </div>
         )}
 
-        {noData ? (
-          <HomeDataNotice message={noData} onRetry={retryAll} />
+        {hardError ? (
+          <HomeDataNotice message={hardError} onRetry={retryAll} />
         ) : (
           <div className="bake-stage">
 
             {/* Horizontal product shelf — BELOW the headline, ABOVE the slider */}
             <div className="bake-shelf" aria-live="polite">
-              {isLoading
+              {isLoading && displayInventory.length === 0
                 ? Array.from({ length: 5 }).map((_, i) => (
                     <div key={i} className="bake-item bake-item--skeleton">
-                      <Skeleton className="bake-item__photo" />
-                      <Skeleton className="h-3 w-20 mt-2" />
+                      <div className="bake-card" style={{height:'3.2rem', background:'var(--color-cream-200)'}} />
+                      <div className="bake-item__photo-wrap">
+                        <div className="bake-item__photo bake-item__photo--placeholder" />
+                      </div>
                     </div>
                   ))
-                : (inventory as InventoryItem[]).map((item, idx) => {
+                : displayInventory.map((item, idx) => {
                     const status   = isAvailableAt(item, sliderMins);
                     const readyFmt = item.ready_at    ? formatLondonTime(new Date(item.ready_at))    : null;
                     const goneFmt  = item.sold_out_at ? formatLondonTime(new Date(item.sold_out_at)) : null;
