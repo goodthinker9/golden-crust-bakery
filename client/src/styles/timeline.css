@@ -14,9 +14,12 @@
   top: 0;
   height: 100svh;
   display: grid;
-  grid-template-columns: 20rem 1fr 18rem;
+  /* Fixed left + constrained image centre + fixed right */
+  grid-template-columns: 18rem minmax(0, 36rem) 18rem;
+  justify-content: center;
   gap: 0;
   overflow: hidden;
+  background: var(--color-cream-50);
 }
 
 /* ── Left column ───────────────────────────────────── */
@@ -24,14 +27,14 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 4rem 2.5rem 4rem 3rem;
+  padding: 3rem 2rem 3rem 2.5rem;
   background: var(--color-cream-50);
   z-index: 2;
 }
 
 .timeline-title {
-  margin: 0 0 2rem;
-  font: 900 clamp(2.25rem, 3.5vw, 3.25rem)/0.98 'Fraunces', Georgia, serif;
+  margin: 0 0 1.5rem;
+  font: 900 clamp(1.75rem, 2.8vw, 2.5rem)/0.98 'Fraunces', Georgia, serif;
   letter-spacing: -0.045em;
   color: var(--color-brown-900);
 }
@@ -106,6 +109,10 @@
 /* ── Centre: image stack ───────────────────────────── */
 .timeline-images {
   position: relative;
+  overflow: visible;   /* allow floating PNG to escape */
+  /* Image takes a large but not full-screen portion */
+  margin: 2.5rem 0;
+  border-radius: 1.25rem;
   overflow: hidden;
 }
 
@@ -113,14 +120,16 @@
 .timeline-img-layer {
   position: absolute;
   inset: 0;
+  overflow: visible;
 }
 
-/* Bakery photo fills the layer */
+/* Bakery photo fills the layer but respects rounded corners */
 .timeline-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: 1.25rem;
 }
 
 /* ── Baker's note card ─────────────────────────────
@@ -178,7 +187,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 4rem 3rem 4rem 2.5rem;
+  padding: 3rem 2.5rem 3rem 2rem;
   background: var(--color-cream-50);
   z-index: 2;
 }
