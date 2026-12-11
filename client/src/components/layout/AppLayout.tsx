@@ -21,7 +21,13 @@ export function AppLayout() {
   return (
     <div className="flex flex-col min-h-dvh">
       <Navbar />
-      <main className={clsx('flex-1', location.pathname === '/' ? 'pt-0' : 'pt-20')}>
+      <main
+        className={clsx(
+          'flex-1',
+          // The home and coffee heroes paint behind the fixed navigation.
+          location.pathname === '/' || location.pathname === '/coffee' ? 'pt-0' : 'pt-20'
+        )}
+      >
         <AnimatePresence mode="wait" initial={false}>
           <PageTransition key={location.pathname}>
             <Outlet />
