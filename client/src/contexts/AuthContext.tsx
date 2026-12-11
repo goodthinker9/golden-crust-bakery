@@ -10,6 +10,8 @@ import { supabase } from '@/lib/supabase';
 
 export type Role = 'super_admin' | 'branch_manager' | 'staff' | 'customer';
 
+export const STAFF_ROLES: Role[] = ['super_admin', 'branch_manager', 'staff'];
+
 export interface Profile {
   id: string;
   full_name: string | null;
@@ -23,7 +25,8 @@ interface AuthContextValue {
   profile: Profile | null;
   role: Role | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
+  isStaff: boolean;
+  signIn: (email: string, password: string) => Promise<Role | null>;
   signUp: (email: string, password: string, fullName: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateProfile: (data: { full_name?: string; phone?: string }) => Promise<void>;
@@ -38,13 +41,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  async function fetchProfile(userId: string): Promise<void> {
-    const { data } = await supabase
+  async function fetchProfile(userId: string): Promise<Profile | null> {
+    const { data, error } = await supabase
       .from('profiles')
       .select('id, full_name, phone, role')
       .eq('id', userId)
-      .single();
-    setProfile(data as Profile | null);
+      .maybeSingle();
+    if (error) console.error('Could not load profile:', error.message);
+    const next = (data as Profile | null) ?? null;
+    setProfile(next);
+    return next;
   }
 
   useEffect(() => {
@@ -72,9 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+  async function signIn(email: string, password: string): Promise<Role | null> {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    // Wait for the profile so the caller knows the role before redirecting.
+    const loaded = data.user ? await fetchProfile(data.user.id) : null;
+    return loaded?.role ?? null;
   }
 
   async function signUp(email: string, password: string, fullName: string) {
@@ -112,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         profile,
         role: profile?.role ?? null,
+        isStaff: profile ? STAFF_ROLES.includes(profile.role) : false,
         loading,
         signIn,
         signUp,

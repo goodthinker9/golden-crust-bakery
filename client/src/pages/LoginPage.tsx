@@ -1,6 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, STAFF_ROLES } from '@/contexts/AuthContext';
 import { SEO } from '@/components/ui/SEO';
 import { Button } from '@/components/ui/Button';
 import { AuthPageShell } from '@/components/auth/AuthPageShell';
@@ -10,7 +10,7 @@ export default function LoginPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string })?.from ?? '/account';
+  const from = (location.state as { from?: string } | null)?.from;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,8 +22,10 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      await signIn(email, password);
-      navigate(from, { replace: true });
+      const role = await signIn(email, password);
+      // Staff go to the dashboard unless they were sent here from another page.
+      const home = role && STAFF_ROLES.includes(role) ? '/admin' : '/account';
+      navigate(from ?? home, { replace: true });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
     } finally {

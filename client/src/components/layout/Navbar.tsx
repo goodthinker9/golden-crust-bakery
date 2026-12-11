@@ -23,7 +23,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const { user, signOut } = useAuth();
+  const { user, signOut, isStaff } = useAuth();
   const { itemCount, toggleCart } = useCart();
   const { data: branches = [], isError: branchesError } = useBranches();
   const count = itemCount();
@@ -135,6 +135,14 @@ export function Navbar() {
 
             {user ? (
               <>
+                {isStaff && (
+                  <Link
+                    to="/admin"
+                    className="text-sm font-sans font-medium text-accent hover:underline"
+                  >
+                    Dashboard
+                  </Link>
+                )}
                 <Link
                   to="/account"
                   className="text-sm font-sans font-medium text-text-secondary hover:text-text-primary transition-colors"
@@ -248,6 +256,9 @@ export function Navbar() {
                 </button>
                 {user ? (
                   <div className="flex items-center justify-center gap-4 text-sm">
+                    {isStaff && (
+                      <Link to="/admin" onClick={() => setMenuOpen(false)} className="font-medium text-accent">Dashboard</Link>
+                    )}
                     <Link to="/account" onClick={() => setMenuOpen(false)} className="text-text-secondary">Account</Link>
                     <button onClick={handleSignOut} className="text-text-muted">Sign out</button>
                   </div>

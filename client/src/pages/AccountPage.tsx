@@ -177,7 +177,7 @@ function ProfileForm({ onSaved }: { onSaved: () => void }) {
 
 // ── Main page ─────────────────────────────────────────────────
 export default function AccountPage() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, isStaff } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { data: orders = [], isLoading, refetch } = useMyOrders();
@@ -238,6 +238,9 @@ export default function AccountPage() {
             <Button variant="outline" size="sm" onClick={() => setEditingProfile(!editingProfile)}>
               {editingProfile ? 'Cancel' : 'Edit profile'}
             </Button>
+            {isStaff && (
+              <Button variant="outline" size="sm" onClick={() => navigate("/admin")}>Open dashboard</Button>
+            )}
             <Button variant="ghost" size="sm" onClick={handleSignOut}>Sign out</Button>
           </div>
         </div>
