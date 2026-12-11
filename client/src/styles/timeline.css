@@ -1,0 +1,237 @@
+/* ═══════════════════════════════════════════════════════
+   Morning timeline section
+   Fika reference: pinned scroll, photo crossfade,
+   baker's note card, transparent food PNG floating outside image
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Scroll container ──────────────────────────────── */
+.timeline-scroll {
+  position: relative;
+}
+
+.timeline-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: 20rem 1fr 18rem;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* ── Left column ───────────────────────────────────── */
+.timeline-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 2.5rem 4rem 3rem;
+  background: var(--color-cream-50);
+  z-index: 2;
+}
+
+.timeline-title {
+  margin: 0 0 2rem;
+  font: 900 clamp(2.25rem, 3.5vw, 3.25rem)/0.98 'Fraunces', Georgia, serif;
+  letter-spacing: -0.045em;
+  color: var(--color-brown-900);
+}
+
+.timeline-title em {
+  display: block;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-gold-500);
+}
+
+/* Active step badge */
+.timeline-active-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.timeline-active-step__time {
+  font: 700 1.5rem/1 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+  letter-spacing: -0.02em;
+}
+
+.timeline-active-step__label {
+  font: 400 0.72rem/1 'DM Sans', sans-serif;
+  color: var(--color-brown-400);
+}
+
+/* Step list */
+.timeline-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid rgb(40 23 15 / 0.1);
+}
+
+.timeline-step {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgb(40 23 15 / 0.08);
+  color: var(--color-brown-400);
+  font: 400 0.82rem/1.3 'DM Sans', sans-serif;
+  transition: color 200ms ease;
+}
+
+.timeline-step--active {
+  color: var(--color-brown-900);
+}
+
+.timeline-step__time {
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  width: 3rem;
+}
+
+.timeline-step__title {
+  font-weight: 500;
+}
+
+.timeline-step--active .timeline-step__time,
+.timeline-step--active .timeline-step__title {
+  font-weight: 700;
+}
+
+/* ── Centre: image stack ───────────────────────────── */
+.timeline-images {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Each image layer — absolute, stacked */
+.timeline-img-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Bakery photo fills the layer */
+.timeline-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Baker's note card ─────────────────────────────
+   Positioned inside the image, top-left
+   Yellow dotted TOP border is the Fika signature
+   ─────────────────────────────────────────────────── */
+.baker-note {
+  position: absolute;
+  top: 1.4rem;
+  left: 1.4rem;
+  z-index: 3;
+  background: #fff;
+  border-top: 3px dashed var(--color-gold-500);
+  border-radius: 0 0 0.4rem 0.4rem;
+  padding: 0.5rem 0.75rem 0.55rem;
+  box-shadow: 0 2px 10px rgb(40 23 15 / 0.14);
+  max-width: 14rem;
+}
+
+.baker-note__label {
+  font: 700 0.6rem/1.2 'DM Mono', 'Courier New', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brown-900);
+  margin-bottom: 0.18rem;
+}
+
+.baker-note__text {
+  font: 400 0.75rem/1.4 'DM Mono', 'Courier New', monospace;
+  color: var(--color-brown-700);
+}
+
+/* ── Floating food PNG ────────────────────────────
+   Positioned OUTSIDE the bottom-right of the image,
+   overflowing the frame — the reference's signature move
+   ─────────────────────────────────────────────────── */
+.timeline-float-food {
+  position: absolute;
+  /* Bottom-right, extending past the frame edge */
+  bottom: -2.5rem;
+  right: -2.5rem;
+  z-index: 4;
+  width: clamp(8rem, 16vw, 14rem);
+  height: auto;
+  object-fit: contain;
+  background: none;
+  pointer-events: none;
+  /* drop-shadow traces the food shape */
+  filter: drop-shadow(0 1.2rem 1rem rgb(40 23 15 / 0.22))
+          drop-shadow(0 0.3rem 0.4rem rgb(40 23 15 / 0.1));
+}
+
+/* ── Right column: copy ────────────────────────────── */
+.timeline-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 3rem 4rem 2.5rem;
+  background: var(--color-cream-50);
+  z-index: 2;
+}
+
+.timeline-copy__time {
+  font: 700 2.5rem/1 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.6rem;
+}
+
+.timeline-copy__title {
+  font: 700 1.25rem/1.3 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+  margin: 0 0 0.75rem;
+}
+
+.timeline-copy__body {
+  font: 400 0.9rem/1.68 'DM Sans', sans-serif;
+  color: var(--color-brown-700);
+  max-width: 20rem;
+}
+
+/* ── Mobile layout ─────────────────────────────────── */
+.timeline-mobile__step {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-bottom: 3.5rem;
+}
+
+/* Image wrapper — relative, overflow visible so PNG can escape */
+.timeline-mobile__image-wrap {
+  position: relative;
+  overflow: visible;
+  border-radius: 1rem;
+}
+
+.timeline-mobile__photo {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 1rem;
+  display: block;
+}
+
+/* Mobile floating food — smaller, still outside the frame */
+.timeline-float-food--mobile {
+  width: clamp(5rem, 25vw, 8rem);
+  bottom: -1.5rem;
+  right: -1rem;
+}
+
+.timeline-mobile__copy {
+  padding: 0 0.5rem;
+}

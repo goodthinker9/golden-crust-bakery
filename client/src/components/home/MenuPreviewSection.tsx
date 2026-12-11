@@ -8,12 +8,13 @@ import { useBranches } from '@/hooks/useBranches';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import type { Product, Category } from '@/types/api';
 
-// Fallback transparent PNGs — shown when Supabase returns no products
-// pngimg.com CC4.0 licensed food cutouts
+// Fallback transparent PNGs — pngimg.com CC4.0 licensed food cutouts
+// Every image is a genuine transparent PNG — no white background box
 const FALLBACK_PRODUCTS: Product[] = [
   {
     id: 'f1', category_id: 'pastries', name: 'Butter croissant', slug: 'butter-croissant',
     description: 'Three days of folding, 27 layers', price: 3.20,
+    // Classic croissant — transparent, golden
     image_url: 'https://pngimg.com/uploads/croissant/croissant_PNG46700.png',
     allergens: ['Gluten', 'Milk', 'Egg'], tags: ['bestseller'], is_vegan: false,
     is_active: true, created_at: '', updated_at: '',
@@ -21,13 +22,15 @@ const FALLBACK_PRODUCTS: Product[] = [
   {
     id: 'f2', category_id: 'pastries', name: 'Cinnamon bun', slug: 'cardamom-morning-bun',
     description: 'Cardamom dough, pearl sugar', price: 3.50,
-    image_url: 'https://pngimg.com/uploads/bun/bun_PNG13725.png',
+    // Knotted round bun seen from above — matches the reference plate photo exactly
+    image_url: 'https://pngimg.com/uploads/bun/bun_PNG13772.png',
     allergens: ['Gluten', 'Milk', 'Egg'], tags: ['new'], is_vegan: false,
     is_active: true, created_at: '', updated_at: '',
   },
   {
     id: 'f3', category_id: 'treats', name: 'Sea salt cookie', slug: 'choc-chip-cookie',
     description: 'Dark chocolate, flaky salt', price: 2.80,
+    // Single chocolate chip cookie
     image_url: 'https://pngimg.com/uploads/cookie/cookie_PNG13669.png',
     allergens: ['Gluten', 'Milk'], tags: [], is_vegan: true,
     is_active: true, created_at: '', updated_at: '',
@@ -35,13 +38,15 @@ const FALLBACK_PRODUCTS: Product[] = [
   {
     id: 'f4', category_id: 'pastries', name: 'Almond croissant', slug: 'almond-croissant',
     description: 'Twice baked, frangipane', price: 4.00,
-    image_url: 'https://pngimg.com/uploads/croissant/croissant_PNG46665.png',
+    // Second croissant angle — slightly different shape
+    image_url: 'https://pngimg.com/uploads/croissant/croissant_PNG46667.png',
     allergens: ['Gluten', 'Milk', 'Egg', 'Nuts'], tags: [], is_vegan: false,
     is_active: true, created_at: '', updated_at: '',
   },
   {
     id: 'f5', category_id: 'bread', name: 'Country sourdough', slug: 'country-sourdough',
     description: '36 hour ferment, dark crust', price: 6.50,
+    // Round sourdough loaf
     image_url: 'https://pngimg.com/uploads/bread/bread_PNG2314.png',
     allergens: ['Gluten'], tags: [], is_vegan: true,
     is_active: true, created_at: '', updated_at: '',
@@ -49,6 +54,7 @@ const FALLBACK_PRODUCTS: Product[] = [
   {
     id: 'f6', category_id: 'cakes', name: 'Strawberry layer cake', slug: 'victoria-sponge-celebration',
     description: 'Vanilla sponge, jam and cream', price: 6.80,
+    // Cake slice with strawberry on top
     image_url: 'https://pngimg.com/uploads/cake/cake_PNG96960.png',
     allergens: ['Gluten', 'Milk', 'Egg'], tags: [], is_vegan: false,
     is_active: true, created_at: '', updated_at: '',
