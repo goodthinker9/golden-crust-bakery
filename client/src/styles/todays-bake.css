@@ -1,98 +1,122 @@
 /* ═══════════════════════════════════════════════════════════
-   Today's Bake — horizontal timeline section
-   Matches Fika reference screenshot exactly
+   Today's Bake — Fika reference layout
+   Screenshot analysis: products float on cream BG with
+   transparent PNGs, vertical gold marker line from thumb,
+   dark "You come at HH:MM · drag" pill below slider
    ═══════════════════════════════════════════════════════════ */
 
+/* ── Section wrapper ──────────────────────────────────────── */
 .bake-section {
-  background: var(--color-cream-100);
-  padding: clamp(3.5rem, 7vw, 5.5rem) 0 4rem;
+  background: var(--color-cream-50);
+  padding: clamp(3.5rem, 7vw, 5.5rem) 0 5rem;
   overflow: hidden;
 }
 
 .bake-wrap {
-  max-width: 86rem;
+  max-width: 90rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 5vw, 3.5rem);
+  padding-inline: clamp(1.5rem, 5vw, 4rem);
 }
 
-/* ── Top row ──────────────────────────────────────────────── */
+/* ── Top row: headline left / description right ───────────── */
 .bake-top {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem 5rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 2rem 6rem;
   align-items: start;
-  margin-bottom: 3rem;
+  margin-bottom: 3.5rem;
 }
 
 /* Eyebrow pill */
 .bake-eyebrow-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.1rem;
-  padding: 0.4rem 0.9rem;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+  padding: 0.38rem 0.85rem;
   border: 1px solid rgb(40 23 15 / 0.14);
   border-radius: 9999px;
-  font: 600 0.68rem/1.2 'DM Sans', sans-serif;
-  letter-spacing: 0.14em;
+  font: 600 0.65rem/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--color-brown-600);
-  background: rgb(255 253 248 / 0.65);
+  background: rgb(255 253 248 / 0.8);
+  width: fit-content;
 }
 
 .bake-eyebrow-dot {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.45rem;
+  height: 0.45rem;
   border-radius: 50%;
   background: var(--color-gold-500);
   flex-shrink: 0;
 }
 
-/* Headline */
+/* ── Headline ─────────────────────────────────────────────── */
 .bake-headline {
   margin: 0;
-  font: 900 clamp(2.75rem, 6.5vw, 5.25rem)/0.97 'Fraunces', Georgia, serif;
+  font: 900 clamp(3rem, 7vw, 5.5rem)/0.96 'Fraunces', Georgia, serif;
   letter-spacing: -0.045em;
   color: var(--color-brown-900);
-  text-wrap: balance;
 }
 
-/* Time portion — same colour/weight as headline */
-.bake-headline__time {
-  /* inherits from .bake-headline */
-}
-
-/* Count (second line) — gold highlight, same huge weight */
-.bake-headline__count {
+/* First line — dark brown */
+.bake-headline__line1 {
   display: block;
+}
+
+/* Second line — gold with yellow marker bar underneath */
+.bake-headline__line2 {
+  display: block;
+  position: relative;
+  width: fit-content;
   color: var(--color-gold-500);
 }
 
-/* Right column */
+/* The yellow marker/highlight bar — just like the reference */
+.bake-headline__line2::after {
+  content: '';
+  position: absolute;
+  left: -0.1em;
+  right: -0.1em;
+  bottom: -0.08em;
+  height: 0.18em;
+  background: var(--color-gold-400);
+  opacity: 0.45;
+  border-radius: 2px;
+  z-index: -1;
+}
+
+/* Animated time span inside first line */
+.bake-headline__time {
+  /* inherits headline styles */
+}
+
+/* ── Right column ─────────────────────────────────────────── */
 .bake-right {
-  padding-top: 0.5rem;
+  padding-top: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
   align-items: flex-start;
 }
 
 .bake-desc {
-  font: 400 clamp(0.9rem, 1.2vw, 1rem)/1.65 'DM Sans', sans-serif;
+  font: 400 clamp(0.9rem, 1.1vw, 1rem)/1.68 'DM Sans', sans-serif;
   color: var(--color-brown-700);
-  max-width: 28rem;
+  max-width: 26rem;
 }
 
-/* "See the full menu →" pill button */
+/* Dark pill "See the full menu →" */
 .bake-menu-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.72rem 1.5rem;
+  gap: 0.65rem;
+  padding: 0.72rem 1.45rem;
   border-radius: 9999px;
   background: var(--color-brown-900);
   color: var(--color-cream-50);
-  font: 500 0.9rem/1.2 'DM Sans', sans-serif;
+  font: 500 0.88rem/1.2 'DM Sans', sans-serif;
   text-decoration: none;
   transition: background 180ms ease;
 }
@@ -101,11 +125,12 @@
   background: var(--color-brown-700);
 }
 
+/* Meta line "6 baked today · baked 05:00" */
 .bake-meta {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font: 400 0.75rem/1.3 'DM Sans', sans-serif;
+  font: 400 0.72rem/1.3 'DM Sans', sans-serif;
   color: var(--color-brown-400);
 }
 
@@ -122,14 +147,14 @@
   display: flex;
   gap: 0.4rem;
   flex-wrap: wrap;
-  margin-bottom: 1.75rem;
+  margin-bottom: 2rem;
 }
 
 .bake-branch-btn {
   padding: 0.4rem 1rem;
   border: 1px solid rgb(40 23 15 / 0.18);
   border-radius: 9999px;
-  font: 500 0.8rem/1.2 'DM Sans', sans-serif;
+  font: 500 0.78rem/1.2 'DM Sans', sans-serif;
   color: var(--color-brown-600);
   background: transparent;
   transition: all 150ms ease;
@@ -142,142 +167,173 @@
   color: var(--color-cream-50);
 }
 
-/* ── Stage: shelf + timeline ──────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   Stage: the shelf + slider live here
+   ═══════════════════════════════════════════════════════════ */
 .bake-stage {
   position: relative;
 }
 
-/* ── Product shelf — horizontal scrolling row ─────────────── */
+/* ── Shelf: products laid horizontally ────────────────────── */
 .bake-shelf {
   display: flex;
-  gap: clamp(1.75rem, 3.5vw, 3.25rem);
+  align-items: flex-end;          /* products sit on a shared baseline */
+  gap: 0;
+  min-height: 22rem;
   overflow-x: auto;
-  padding-bottom: 1.5rem;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
+  overflow-y: visible;
   scrollbar-width: none;
+  padding-bottom: 0;
+  position: relative;
 }
 
 .bake-shelf::-webkit-scrollbar {
   display: none;
 }
 
-/* Individual bake item */
+/* Each item occupies equal width */
 .bake-item {
-  flex: 0 0 clamp(10rem, 18vw, 15rem);
-  scroll-snap-align: start;
+  flex: 0 0 calc(100% / 6);
+  min-width: clamp(9rem, 15vw, 14rem);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
   position: relative;
-  transition: opacity 350ms ease;
+  padding-top: 4rem;      /* space above for the notecard */
+}
+
+/* Even items pushed up slightly — alternating rhythm from reference */
+.bake-item:nth-child(even) {
+  margin-bottom: 2.5rem;
 }
 
 .bake-item--sold {
   opacity: 0.42;
+  filter: grayscale(0.3);
 }
 
-.bake-item--skeleton {
-  flex: 0 0 clamp(10rem, 18vw, 15rem);
-}
-
-/* Price notecard — floats above the photo with dotted bottom border (Fika style) */
+/* ── Price notecard ─────────────────────────────────────────
+   White card with dashed bottom, floats above the product photo
+   ─────────────────────────────────────────────────────────── */
 .bake-card {
-  width: 100%;
-  padding: 0.65rem 0.75rem 0.5rem;
-  border: 1px solid rgb(40 23 15 / 0.16);
-  border-bottom: 2px dashed rgb(40 23 15 / 0.22);
-  border-radius: 0.55rem 0.55rem 0 0;
-  background: rgb(255 253 248 / 0.96);
-  margin-bottom: -1px; /* flush with photo top */
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 0.5rem);
+  max-width: 11rem;
+  padding: 0.55rem 0.7rem 0.45rem;
+  border: 1px solid rgb(40 23 15 / 0.18);
+  border-bottom: 1.5px dashed rgb(40 23 15 / 0.3);
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(40 23 15 / 0.06);
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 .bake-card__name {
-  font: 600 0.78rem/1.3 'DM Sans', sans-serif;
-  color: var(--color-brown-900);
-  white-space: nowrap;
+  display: block;
+  font: 400 0.72rem/1.35 'DM Sans', sans-serif;
+  color: var(--color-brown-700);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .bake-card__price {
-  font: 400 0.69rem/1.3 'DM Sans', sans-serif;
-  color: var(--color-brown-500, #8b6a4f);
-  margin-top: 0.1rem;
+  display: block;
+  font: 700 0.82rem/1.25 'DM Sans', sans-serif;
+  color: var(--color-brown-900);
+  margin-top: 0.05rem;
 }
 
-/* Photo — round cropped, PNG-style transparent feel via mix-blend */
+/* ── Product photo — KEY: transparent PNG floating on BG ─────
+   object-fit: contain keeps the natural shape
+   drop-shadow gives depth without a container box
+   ─────────────────────────────────────────────────────────── */
 .bake-item__photo-wrap {
   display: block;
   position: relative;
   width: 100%;
+  text-align: center;
+  background: none;   /* ensure no background bleeds through */
 }
 
 .bake-item__photo {
-  width: 100%;
-  aspect-ratio: 1.4;
+  width: 90%;
+  max-width: 11rem;
+  height: clamp(8rem, 13vw, 11.5rem);
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 1.2rem 1.4rem rgb(40 23 15 / 0.18));
-  transition: filter 350ms ease, transform 350ms ease;
+  background: none;           /* CRITICAL — no white box behind transparent PNGs */
+  display: block;
+  margin: 0 auto;
+  /* drop-shadow traces the FOOD shape, not a rectangular box */
+  filter: drop-shadow(0 1.8rem 1.5rem rgb(40 23 15 / 0.18))
+          drop-shadow(0 0.3rem 0.5rem rgb(40 23 15 / 0.08));
+  transition: transform 320ms cubic-bezier(0.19, 1, 0.22, 1),
+              filter 320ms ease;
 }
 
 .bake-item:not(.bake-item--sold):hover .bake-item__photo {
-  transform: scale(1.04) translateY(-3px);
+  transform: translateY(-8px) scale(1.05);
+  filter: drop-shadow(0 2.4rem 2rem rgb(40 23 15 / 0.24))
+          drop-shadow(0 0.5rem 0.6rem rgb(40 23 15 / 0.1));
 }
 
+/* Placeholder when no image */
 .bake-item__photo--placeholder {
-  height: 7rem;
+  width: 90%;
+  height: 8rem;
   background: var(--color-cream-200);
-  border-radius: 0.75rem;
+  border-radius: 50%;
+  margin: 0 auto;
 }
 
-/* GONE stamp */
+/* ── GONE stamp ──────────────────────────────────────────────
+   Rubber-stamp style: dashed rectangle, red, rotated
+   ─────────────────────────────────────────────────────────── */
 .bake-item__gone {
   position: absolute;
-  top: 50%;
+  top: 42%;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(-8deg);
-  padding: 0.3rem 0.7rem;
-  border: 2px solid #c0392b;
-  border-radius: 0.3rem;
-  background: rgb(255 253 248 / 0.9);
+  transform: translate(-50%, -50%) rotate(-10deg);
+  padding: 0.28rem 0.65rem;
+  border: 2px dashed #c0392b;
+  border-radius: 0.2rem;
+  background: rgb(255 253 248 / 0.88);
   color: #c0392b;
-  font: 700 0.65rem/1.2 'DM Mono', 'DM Sans', monospace;
-  letter-spacing: 0.1em;
+  font: 800 0.62rem/1.2 'DM Sans', monospace;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
+  z-index: 2;
 }
 
-/* ── Timeline slider ──────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   Timeline slider — the full-width draggable line
+   ═══════════════════════════════════════════════════════════ */
 .bake-track {
   position: relative;
-  height: 2.5rem;
-  margin-top: 0.5rem;
+  height: 3.5rem;
+  margin-top: 0;
   cursor: col-resize;
   user-select: none;
+  touch-action: none;
 }
 
-/* Thin dotted/dashed horizontal line */
+/* Thin solid line across full width */
 .bake-track__line {
   position: absolute;
-  top: 50%;
+  top: 0.6rem;
   left: 0;
   right: 0;
-  height: 2px;
-  transform: translateY(-50%);
-  background: repeating-linear-gradient(
-    90deg,
-    rgb(40 23 15 / 0.25) 0,
-    rgb(40 23 15 / 0.25) 4px,
-    transparent 4px,
-    transparent 10px
-  );
+  height: 1px;
+  background: rgb(40 23 15 / 0.18);
 }
 
-/* Tick + label */
+/* Hour tick marks */
 .bake-track__tick {
   position: absolute;
   top: 0;
@@ -285,70 +341,99 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0;
 }
 
 .bake-track__tick::before {
   content: '';
   display: block;
   width: 1px;
-  height: 0.6rem;
-  background: rgb(40 23 15 / 0.22);
-  margin-top: 0.9rem;
+  height: 0.5rem;
+  background: rgb(40 23 15 / 0.2);
+  margin-top: 0.35rem;
 }
 
 .bake-track__tick-label {
-  font: 400 0.65rem/1 'DM Sans', sans-serif;
+  display: block;
+  margin-top: 0.3rem;
+  font: 400 0.62rem/1 'DM Sans', sans-serif;
   color: var(--color-brown-400);
   white-space: nowrap;
 }
 
-/* Gold circle thumb */
+/* "open" label on a specific tick (07:00) */
+.bake-track__tick--open .bake-track__tick-label::after {
+  content: ' open';
+  font-weight: 600;
+}
+
+/* Gold circle thumb — large, sits on the line */
 .bake-track__thumb {
   position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 1.65rem;
-  height: 1.65rem;
+  top: 0;
+  transform: translate(-50%, -0.15rem);
+  width: 1.4rem;
+  height: 1.4rem;
   border-radius: 50%;
   background: var(--color-gold-500);
-  border: 2.5px solid var(--color-background);
-  box-shadow: 0 0.3rem 0.9rem rgb(40 23 15 / 0.25);
+  border: 2.5px solid var(--color-cream-50);
+  box-shadow: 0 2px 10px rgb(40 23 15 / 0.25);
   cursor: grab;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  z-index: 3;
 }
 
 .bake-track__thumb:active {
   cursor: grabbing;
 }
 
-/* Time label below thumb */
-.bake-track__thumb-label {
+/* Vertical gold line from thumb UPWARD through the products */
+.bake-track__vline {
   position: absolute;
-  top: calc(100% + 0.45rem);
-  left: 50%;
+  top: 0.6rem;
+  width: 1.5px;
+  background: var(--color-gold-500);
   transform: translateX(-50%);
-  font: 600 0.68rem/1 'DM Sans', monospace;
-  color: var(--color-brown-900);
+  pointer-events: none;
+  z-index: 1;
+  /* Height is set inline from JS = shelf height */
+}
+
+/* Dark pill below thumb — "You come at 09:30 · drag" */
+.bake-track__pill {
+  position: absolute;
+  top: 1.9rem;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  background: var(--color-brown-900);
+  color: var(--color-cream-50);
+  font: 500 0.72rem/1.2 'DM Sans', sans-serif;
   white-space: nowrap;
   pointer-events: none;
+  z-index: 3;
 }
 
 /* ── Responsive ────────────────────────────────────────────── */
 @media (max-width: 860px) {
   .bake-top {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
   .bake-headline {
-    font-size: clamp(2.4rem, 10vw, 3.5rem);
+    font-size: clamp(2.5rem, 11vw, 4rem);
   }
 
   .bake-item {
-    flex: 0 0 clamp(8.5rem, 42vw, 12rem);
+    min-width: clamp(8rem, 40vw, 11rem);
+    flex: 0 0 clamp(8rem, 40vw, 11rem);
+  }
+
+  .bake-item:nth-child(even) {
+    margin-bottom: 1.5rem;
   }
 }
 
@@ -357,7 +442,12 @@
     padding-inline: 1rem;
   }
 
+  .bake-headline {
+    font-size: clamp(2.2rem, 13vw, 3rem);
+  }
+
   .bake-item {
-    flex: 0 0 clamp(8rem, 48vw, 11rem);
+    min-width: clamp(7.5rem, 44vw, 10rem);
+    flex: 0 0 clamp(7.5rem, 44vw, 10rem);
   }
 }

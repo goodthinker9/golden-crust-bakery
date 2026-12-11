@@ -12,69 +12,94 @@ const END_HOUR   = 12;
 const TOTAL_MINS = (END_HOUR - START_HOUR) * 60;
 const STEP       = 5;
 
-// ── Demo items — shown when Supabase has no inventory yet ────
-// Gives the section its full visual with real imagery
+// ── DEMO items — real transparent PNGs from pngimg.com ───────
+// These images have genuine transparent backgrounds — the food
+// floats directly on the page with zero white box around it.
 const DEMO_INVENTORY: InventoryItem[] = [
   {
-    id: 'd1', branch_id: 'demo', product_id: 'p1', date: new Date().toISOString().split('T')[0],
+    id: 'd1', branch_id: 'demo', product_id: 'p1',
+    date: new Date().toISOString().split('T')[0],
     qty_baked: 12, qty_left: 3,
     ready_at: new Date(new Date().setHours(5, 50, 0, 0)).toISOString(),
-    sold_out_at: null,
-    products: { id:'p1', name:'Country sourdough', slug:'country-sourdough', price:6.50,
-      image_url:'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=400&q=80',
-      allergens:['gluten'], tags:[], is_vegan:false },
+    sold_out_at: new Date(new Date().setHours(8, 30, 0, 0)).toISOString(),
+    products: {
+      id: 'p1', name: 'Country sourdough', slug: 'country-sourdough', price: 6.50,
+      // Round dark sourdough loaf, genuine transparent PNG
+      image_url: 'https://pngimg.com/uploads/bread/bread_PNG2263.png',
+      allergens: ['gluten'], tags: [], is_vegan: false,
+    },
   },
   {
-    id: 'd2', branch_id: 'demo', product_id: 'p2', date: new Date().toISOString().split('T')[0],
-    qty_baked: 40, qty_left: 0,
+    id: 'd2', branch_id: 'demo', product_id: 'p2',
+    date: new Date().toISOString().split('T')[0],
+    qty_baked: 40, qty_left: 24,
     ready_at: new Date(new Date().setHours(6, 40, 0, 0)).toISOString(),
-    sold_out_at: new Date(new Date().setHours(8, 50, 0, 0)).toISOString(),
-    products: { id:'p2', name:'Butter croissant', slug:'butter-croissant', price:3.20,
-      image_url:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80',
-      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+    sold_out_at: null,
+    products: {
+      id: 'p2', name: 'Butter croissant', slug: 'butter-croissant', price: 3.20,
+      // Classic croissant, transparent PNG from pngimg.com
+      image_url: 'https://pngimg.com/uploads/croissant/croissant_PNG46700.png',
+      allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
+    },
   },
   {
-    id: 'd3', branch_id: 'demo', product_id: 'p3', date: new Date().toISOString().split('T')[0],
+    id: 'd3', branch_id: 'demo', product_id: 'p3',
+    date: new Date().toISOString().split('T')[0],
     qty_baked: 20, qty_left: 8,
     ready_at: new Date(new Date().setHours(7, 10, 0, 0)).toISOString(),
     sold_out_at: null,
-    products: { id:'p3', name:'Cardamom morning bun', slug:'cardamom-morning-bun', price:3.50,
-      image_url:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80',
-      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+    products: {
+      id: 'p3', name: 'Cardamom bun', slug: 'cardamom-morning-bun', price: 3.50,
+      // Sesame-topped bun, transparent PNG
+      image_url: 'https://pngimg.com/uploads/bun/bun_PNG13725.png',
+      allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
+    },
   },
   {
-    id: 'd4', branch_id: 'demo', product_id: 'p4', date: new Date().toISOString().split('T')[0],
+    id: 'd4', branch_id: 'demo', product_id: 'p4',
+    date: new Date().toISOString().split('T')[0],
     qty_baked: 24, qty_left: 6,
     ready_at: new Date(new Date().setHours(8, 20, 0, 0)).toISOString(),
     sold_out_at: null,
-    products: { id:'p4', name:'Brown butter cookie', slug:'choc-chip-cookie', price:2.80,
-      image_url:'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&q=80',
-      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+    products: {
+      id: 'p4', name: 'Sea salt cookie', slug: 'choc-chip-cookie', price: 2.80,
+      // Single chocolate chip cookie, transparent PNG
+      image_url: 'https://pngimg.com/uploads/cookie/cookie_PNG13676.png',
+      allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
+    },
   },
   {
-    id: 'd5', branch_id: 'demo', product_id: 'p5', date: new Date().toISOString().split('T')[0],
+    id: 'd5', branch_id: 'demo', product_id: 'p5',
+    date: new Date().toISOString().split('T')[0],
     qty_baked: 10, qty_left: 4,
     ready_at: new Date(new Date().setHours(8, 45, 0, 0)).toISOString(),
     sold_out_at: null,
-    products: { id:'p5', name:'Lemon meringue tart', slug:'lemon-elderflower', price:5.50,
-      image_url:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&q=80',
-      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+    products: {
+      id: 'p5', name: 'Lemon meringue tart', slug: 'lemon-elderflower', price: 5.50,
+      // Almond croissant / pastry as stand-in for tart
+      image_url: 'https://pngimg.com/uploads/croissant/croissant_PNG46665.png',
+      allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
+    },
   },
   {
-    id: 'd6', branch_id: 'demo', product_id: 'p6', date: new Date().toISOString().split('T')[0],
+    id: 'd6', branch_id: 'demo', product_id: 'p6',
+    date: new Date().toISOString().split('T')[0],
     qty_baked: 8, qty_left: 2,
     ready_at: new Date(new Date().setHours(9, 0, 0, 0)).toISOString(),
     sold_out_at: null,
-    products: { id:'p6', name:'Strawberry layer cake', slug:'victoria-sponge-celebration', price:6.80,
-      image_url:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80',
-      allergens:['gluten','dairy','eggs'], tags:[], is_vegan:false },
+    products: {
+      id: 'p6', name: 'Strawberry layer cake', slug: 'victoria-sponge-celebration', price: 6.80,
+      // Cake slice with strawberry, transparent PNG
+      image_url: 'https://pngimg.com/uploads/cake/cake_PNG96960.png',
+      allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
+    },
   },
 ];
 
 function minsToLabel(mins: number) {
   const h = Math.floor(mins / 60) + START_HOUR;
   const m2 = mins % 60;
-  return `${String(h).padStart(2,'0')}:${String(m2).padStart(2,'0')}`;
+  return `${String(h).padStart(2, '0')}:${String(m2).padStart(2, '0')}`;
 }
 
 function isAvailableAt(item: InventoryItem, selectedMins: number): 'available' | 'not-ready' | 'sold-out' {
@@ -87,8 +112,18 @@ function isAvailableAt(item: InventoryItem, selectedMins: number): 'available' |
   return 'available';
 }
 
-/** The draggable vertical line + gold circle thumb */
-function TimelineSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+const COUNT_WORDS = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+
+// ── Timeline slider component ─────────────────────────────────
+function TimelineSlider({
+  value,
+  onChange,
+  shelfHeight,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  shelfHeight: number;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
 
   function posToMins(clientX: number): number {
@@ -115,9 +150,19 @@ function TimelineSlider({ value, onChange }: { value: number; onChange: (v: numb
 
   const pct = (value / TOTAL_MINS) * 100;
   const hourCount = END_HOUR - START_HOUR + 1;
+  const selectedLabel = minsToLabel(value);
+
+  // Ticks at every hour + "open" label at 07:00
+  const ticks = Array.from({ length: hourCount }, (_, i) => ({
+    label: `${String(START_HOUR + i).padStart(2, '0')}:00`,
+    pct: (i / (hourCount - 1)) * 100,
+    isOpen: (START_HOUR + i) === 7,
+  }));
 
   return (
-    <div ref={trackRef} className="bake-track"
+    <div
+      ref={trackRef}
+      className="bake-track"
       style={{ touchAction: 'none' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -128,35 +173,53 @@ function TimelineSlider({ value, onChange }: { value: number; onChange: (v: numb
       aria-valuemin={0}
       aria-valuemax={TOTAL_MINS}
       aria-valuenow={value}
-      aria-valuetext={minsToLabel(value)}
+      aria-valuetext={selectedLabel}
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
-      {/* Dotted track line */}
+      {/* Horizontal line */}
       <div className="bake-track__line" />
 
-      {/* Hour tick marks + labels */}
-      {Array.from({ length: hourCount }).map((_, i) => (
-        <div key={i} className="bake-track__tick" style={{ left: `${(i / (hourCount - 1)) * 100}%` }}>
+      {/* Vertical gold line from thumb, going up through the shelf */}
+      <div
+        className="bake-track__vline"
+        style={{
+          left: `${pct}%`,
+          top: `calc(0.6rem - ${shelfHeight}px)`,
+          height: `${shelfHeight}px`,
+        }}
+      />
+
+      {/* Hour ticks */}
+      {ticks.map((tick) => (
+        <div
+          key={tick.label}
+          className={`bake-track__tick ${tick.isOpen ? 'bake-track__tick--open' : ''}`}
+          style={{ left: `${tick.pct}%` }}
+        >
           <span className="bake-track__tick-label">
-            {String(START_HOUR + i).padStart(2, '0')}:00
+            {tick.label}{tick.isOpen ? ' open' : ''}
           </span>
         </div>
       ))}
 
-      {/* Draggable gold thumb */}
+      {/* Gold thumb */}
       <m.div
         className="bake-track__thumb"
         style={{ left: `${pct}%` }}
-        whileHover={{ scale: 1.18 }}
+        whileHover={{ scale: 1.2 }}
         whileTap={{ scale: 0.9 }}
-      >
-        <span className="bake-track__thumb-label">{minsToLabel(value)}</span>
-      </m.div>
+      />
+
+      {/* Dark drag pill below thumb */}
+      <div className="bake-track__pill" style={{ left: `${pct}%` }}>
+        You come at {selectedLabel} · drag
+      </div>
     </div>
   );
 }
 
+// ── Main section ──────────────────────────────────────────────
 export default function TodayBakeSection() {
   const { data: branches = [], isLoading: branchesLoading, isError: branchesError, refetch: refetchBranches } = useBranches();
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
@@ -165,33 +228,48 @@ export default function TodayBakeSection() {
     const mins = (hour - START_HOUR) * 60 + minute;
     return Math.max(0, Math.min(TOTAL_MINS, Math.round(mins / STEP) * STEP));
   });
+  const shelfRef = useRef<HTMLDivElement>(null);
+  const [shelfHeight, setShelfHeight] = useState(320);
 
   useEffect(() => {
     if (branches.length > 0 && !selectedBranch) setSelectedBranch(branches[0]);
   }, [branches, selectedBranch]);
 
+  // Measure shelf height so vertical line reaches exactly to the gold thumb
+  useEffect(() => {
+    if (!shelfRef.current) return;
+    const ro = new ResizeObserver(() => {
+      if (shelfRef.current) setShelfHeight(shelfRef.current.offsetHeight);
+    });
+    ro.observe(shelfRef.current);
+    return () => ro.disconnect();
+  }, []);
+
   const branchSlug = selectedBranch?.slug ?? '';
-  const { data: inventory = [], isLoading: invLoading, refetch: refetchInv } = useBranchToday(branchSlug);
+  const { data: rawInventory = [], isLoading: invLoading, refetch: refetchInv } = useBranchToday(branchSlug);
   const isLoading = branchesLoading || (!!branches.length && !selectedBranch) || invLoading;
 
-  // Use real inventory when available, fall back to demo items for display
-  const displayInventory: InventoryItem[] =
-    !invLoading && inventory.length > 0
-      ? (inventory as InventoryItem[])
-      : !invLoading
-        ? DEMO_INVENTORY
-        : [];
-  const isDemo = displayInventory === DEMO_INVENTORY;
+  // Use real data when available, demo otherwise
+  const inventory: InventoryItem[] = !invLoading && rawInventory.length > 0
+    ? (rawInventory as InventoryItem[])
+    : !invLoading ? DEMO_INVENTORY : [];
+  const isDemo = inventory === DEMO_INVENTORY;
 
-  // Only show the error notice for hard failures — not for empty inventory
-  const hardError = (branchesError && branches.length === 0)
+  const hardError = branchesError && branches.length === 0
     ? "We couldn't load today's bake. Please try again."
     : null;
 
   const selectedLabel = minsToLabel(sliderMins);
-  const availableNow  = displayInventory.filter(i => isAvailableAt(i, sliderMins) === 'available');
-  const bakedToday    = displayInventory.reduce((t, i) => t + i.qty_baked, 0);
-  const firstReady    = displayInventory.map(i => i.ready_at).filter((t): t is string => !!t).sort()[0];
+  const availableNow  = inventory.filter(i => isAvailableAt(i, sliderMins) === 'available');
+  const bakedToday    = inventory.reduce((t, i) => t + i.qty_baked, 0);
+  const firstReady    = inventory.map(i => i.ready_at).filter((t): t is string => !!t).sort()[0];
+
+  const countWord = COUNT_WORDS[Math.min(availableNow.length, 10)] ?? String(availableNow.length);
+  const countPhrase = availableNow.length === 0
+    ? 'None left.'
+    : availableNow.length === 1
+      ? 'One is left.'
+      : `${countWord} are left.`;
 
   function retryAll() {
     if (branchesError || branches.length === 0) void refetchBranches();
@@ -202,49 +280,46 @@ export default function TodayBakeSection() {
     <section id="todays-bake" className="bake-section">
       <div className="bake-wrap">
 
-        {/* ── Top row: headline left, description right ── */}
+        {/* ── Top row ── */}
         <div className="bake-top">
-          {/* Left */}
-          <div className="bake-left">
+          {/* Left: eyebrow + headline */}
+          <div>
             <div className="bake-eyebrow-pill">
               <span className="bake-eyebrow-dot" aria-hidden />
               05:40 — Today's bake
             </div>
 
             <h2 className="bake-headline">
-              Come at{' '}
-              <m.span
-                key={selectedLabel}
-                initial={{ opacity: 0.3, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-                className="bake-headline__time tabular-nums"
-              >
-                {selectedLabel}.
-              </m.span>
-              <br />
-              <m.span
-                key={availableNow.length + '-' + selectedLabel}
-                initial={{ opacity: 0.3, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: 0.04 }}
-                className="bake-headline__count"
-              >
-                {isLoading ? '…' : (
-                  <>
-                    {availableNow.length === 0
-                      ? 'Nothing left.'
-                      : availableNow.length === 1
-                        ? 'One is left.'
-                        : `${['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][Math.min(availableNow.length,10)] ?? availableNow.length} are left.`
-                    }
-                  </>
-                )}
-              </m.span>
+              {/* Line 1: "Come at 09:30." — time animates when dragged */}
+              <span className="bake-headline__line1">
+                Come at{' '}
+                <m.span
+                  key={selectedLabel}
+                  initial={{ opacity: 0.3, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="bake-headline__time tabular-nums"
+                >
+                  {selectedLabel}.
+                </m.span>
+              </span>
+
+              {/* Line 2: "Five are left." — gold, yellow marker bar beneath */}
+              {!isLoading && !hardError && (
+                <m.span
+                  key={countPhrase}
+                  initial={{ opacity: 0.3, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: 0.05 }}
+                  className="bake-headline__line2"
+                >
+                  {isLoading ? '…' : countPhrase}
+                </m.span>
+              )}
             </h2>
           </div>
 
-          {/* Right */}
+          {/* Right: description + button + meta */}
           <div className="bake-right">
             <p className="bake-desc">
               One bake a day. Drag the line to the time you will come by and see what is still on the counter.
@@ -262,16 +337,17 @@ export default function TodayBakeSection() {
           </div>
         </div>
 
-        {/* Branch switcher — only when real inventory loaded */}
+        {/* Branch switcher — only when real data */}
         {!isDemo && branches.length > 1 && (
           <div className="bake-branches" role="group" aria-label="Branch">
             {(branches as Branch[]).map(b => (
-              <button key={b.id}
+              <button
+                key={b.id}
                 onClick={() => setSelectedBranch(b)}
                 className={`bake-branch-btn ${selectedBranch?.id === b.id ? 'bake-branch-btn--on' : ''}`}
                 aria-pressed={selectedBranch?.id === b.id}
               >
-                {b.name.replace('Golden Crust – ','')}
+                {b.name.replace('Golden Crust – ', '')}
               </button>
             ))}
           </div>
@@ -282,18 +358,21 @@ export default function TodayBakeSection() {
         ) : (
           <div className="bake-stage">
 
-            {/* Horizontal product shelf — BELOW the headline, ABOVE the slider */}
-            <div className="bake-shelf" aria-live="polite">
-              {isLoading && displayInventory.length === 0
-                ? Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="bake-item bake-item--skeleton">
-                      <div className="bake-card" style={{height:'3.2rem', background:'var(--color-cream-200)'}} />
+            {/* ── Product shelf ── */}
+            <div ref={shelfRef} className="bake-shelf" aria-live="polite">
+              {isLoading && inventory.length === 0
+                ? Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="bake-item">
+                      <div className="bake-card" style={{ opacity: 0.4 }}>
+                        <span className="bake-card__name" style={{ background: 'var(--color-cream-200)', height: '0.7rem', display: 'block', borderRadius: 4 }} />
+                        <span className="bake-card__price" style={{ background: 'var(--color-cream-200)', height: '0.8rem', display: 'block', borderRadius: 4, marginTop: '0.3rem', width: '60%' }} />
+                      </div>
                       <div className="bake-item__photo-wrap">
-                        <div className="bake-item__photo bake-item__photo--placeholder" />
+                        <div className="bake-item__photo--placeholder" />
                       </div>
                     </div>
                   ))
-                : displayInventory.map((item, idx) => {
+                : inventory.map((item, idx) => {
                     const status   = isAvailableAt(item, sliderMins);
                     const readyFmt = item.ready_at    ? formatLondonTime(new Date(item.ready_at))    : null;
                     const goneFmt  = item.sold_out_at ? formatLondonTime(new Date(item.sold_out_at)) : null;
@@ -303,63 +382,69 @@ export default function TodayBakeSection() {
                       <m.div
                         key={item.id}
                         className={`bake-item ${sold ? 'bake-item--sold' : ''}`}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
+                        initial={{ opacity: 0, y: 24 }}
+                        whileInView={{ opacity: sold ? 0.42 : 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: idx * 0.07, duration: 0.4 }}
+                        transition={{ delay: idx * 0.08, duration: 0.45, ease: [0.19, 1, 0.22, 1] }}
+                        animate={{ opacity: sold ? 0.42 : 1 }}
                       >
-                        {/* Price notecard — floats above photo */}
+                        {/* Price notecard above photo */}
                         <div className="bake-card">
-                          <p className="bake-card__name">{item.products?.name ?? '—'}</p>
-                          <p className="bake-card__price">
+                          <span className="bake-card__name">{item.products?.name ?? '—'}</span>
+                          <span className="bake-card__price">
                             £{item.products?.price.toFixed(2)} · out {readyFmt ?? '—'}
-                          </p>
+                          </span>
                         </div>
 
-                        {/* Product photo */}
-                        <Link
-                          to={item.products ? `/menu/${item.products.slug}` : '#'}
-                          className="bake-item__photo-wrap"
-                          tabIndex={sold ? -1 : 0}
-                          aria-label={item.products?.name}
-                        >
-                          {item.products?.image_url ? (
-                            <img
-                              src={item.products.image_url}
-                              alt={item.products.name}
-                              className="bake-item__photo"
-                              loading="lazy"
-                              width={220}
-                              height={160}
-                            />
-                          ) : (
-                            <div className="bake-item__photo bake-item__photo--placeholder" />
-                          )}
+                        {/* Photo — transparent PNG floating on page */}
+                        <div className="bake-item__photo-wrap">
+                          <Link
+                            to={item.products ? `/menu/${item.products.slug}` : '#'}
+                            tabIndex={sold ? -1 : 0}
+                            aria-label={item.products?.name}
+                          >
+                            {item.products?.image_url ? (
+                              <img
+                                src={item.products.image_url}
+                                alt={item.products.name}
+                                className="bake-item__photo"
+                                loading="lazy"
+                                width={220}
+                                height={180}
+                              />
+                            ) : (
+                              <div className="bake-item__photo--placeholder" />
+                            )}
+                          </Link>
 
-                          {/* "GONE HH:MM" stamp — appears when sold out at selected time */}
+                          {/* GONE stamp */}
                           <AnimatePresence>
                             {sold && goneFmt && (
                               <m.div
                                 key="gone"
                                 className="bake-item__gone"
-                                initial={{ opacity: 0, scale: 0.7, rotate: -10 }}
-                                animate={{ opacity: 1, scale: 1, rotate: -8 }}
-                                exit={{ opacity: 0, scale: 0.7 }}
-                                transition={{ duration: 0.3 }}
+                                initial={{ opacity: 0, scale: 0.65, rotate: -18 }}
+                                animate={{ opacity: 1, scale: 1, rotate: -10 }}
+                                exit={{ opacity: 0, scale: 0.65 }}
+                                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
                               >
                                 GONE {goneFmt}
                               </m.div>
                             )}
                           </AnimatePresence>
-                        </Link>
+                        </div>
                       </m.div>
                     );
                   })
               }
             </div>
 
-            {/* Timeline slider — the draggable vertical gold line */}
-            <TimelineSlider value={sliderMins} onChange={setSliderMins} />
+            {/* ── Timeline slider ── */}
+            <TimelineSlider
+              value={sliderMins}
+              onChange={setSliderMins}
+              shelfHeight={shelfHeight}
+            />
 
           </div>
         )}
