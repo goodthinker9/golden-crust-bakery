@@ -59,6 +59,15 @@ export const ROAST_LABELS: Record<RoastFilter, string> = {
 
 export const WEIGHTS: Weight[] = ['250g', '1kg'];
 
+export const GRINDS = ['whole', 'espresso', 'filter'] as const;
+export type Grind = (typeof GRINDS)[number];
+
+export const GRIND_LABELS: Record<Grind, string> = {
+  whole: 'Whole bean',
+  espresso: 'Ground · espresso',
+  filter: 'Ground · filter',
+};
+
 export const ROAST_WORDS: Record<Roast, string> = {
   medium: 'Medium',
   dark: 'Dark',

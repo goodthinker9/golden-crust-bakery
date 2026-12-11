@@ -7,8 +7,11 @@ import {
   ROAST_LABELS,
   WEIGHTS,
   ROAST_WORDS,
+  GRINDS,
+  GRIND_LABELS,
   type RoastFilter,
   type Weight,
+  type Grind,
 } from './coffeeData';
 
 const EASE = [0.19, 1, 0.22, 1] as const;
@@ -17,6 +20,7 @@ export function BeansSection() {
   const reduce = useReducedMotion();
   const [roast, setRoast] = useState<RoastFilter>('all');
   const [weight, setWeight] = useState<Weight>('250g');
+  const [grind, setGrind] = useState<Grind>('whole');
 
   const bags = BEANS.filter((bag) => roast === 'all' || bag.roast === roast);
 
@@ -49,6 +53,23 @@ export function BeansSection() {
                     className={`cof-pill ${roast === option ? 'cof-pill--on' : ''}`}
                   >
                     {ROAST_LABELS[option]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="cof-filter">
+              <span className="cof-filter__label">Grind</span>
+              <div className="cof-filter__row" role="group" aria-label="Choose a grind">
+                {GRINDS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setGrind(option)}
+                    aria-pressed={grind === option}
+                    className={`cof-pill ${grind === option ? 'cof-pill--on' : ''}`}
+                  >
+                    {option === 'whole' ? 'Whole' : option === 'espresso' ? 'Espresso' : 'Filter'}
                   </button>
                 ))}
               </div>
@@ -100,13 +121,15 @@ export function BeansSection() {
                 <h3 className="cof-bag__name">{bag.name}</h3>
                 <p className="cof-bag__notes">{bag.notes.join(' · ')}</p>
 
-                <div className="cof-bag__price">
+                <div className="cof-bag__card">
                   <strong>£{bag.price[weight].toFixed(2)}</strong>
-                  <span>{weight} · whole bean</span>
+                  <span>
+                    {weight} · {GRIND_LABELS[grind].toLowerCase()}
+                  </span>
                 </div>
 
                 <Link to="/contact" className="cof-bag__cta">
-                  Reserve a bag
+                  Order beans
                 </Link>
               </m.article>
             ))}
@@ -114,8 +137,8 @@ export function BeansSection() {
         </m.div>
 
         <p className="cof-beans__note">
-          Bags are filled at the counter. Reserve one and we hold it for 48 hours,
-          or ask us to grind it for your brewer.
+          Bags are filled at the counter. Order one and we hold it for 48 hours.
+          Tell us the grind and we bag it ready for your brewer.
         </p>
       </div>
     </section>
