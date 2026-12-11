@@ -2,6 +2,8 @@
 @import './todays-bake.css';
 @import './cakes.css';
 @import './coffee.css';
+@import './locations.css';
+@import './journal.css';
 
 @font-face {
   font-family: 'DM Sans';

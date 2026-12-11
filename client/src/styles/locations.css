@@ -1,0 +1,693 @@
+/* ═══════════════════════════════════════════════════════════
+   Locations page — cream hero, schematic map, shop cards,
+   opening hours and the counter-notes wall.
+   ═══════════════════════════════════════════════════════════ */
+
+.loc-page {
+  background: var(--color-cream-50);
+}
+
+/* ── Shared bits ───────────────────────────────────────────── */
+.loc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.28rem 0.72rem;
+  border-radius: 9999px;
+  background: rgb(255 253 248 / 0.9);
+  box-shadow: inset 0 0 0 1px rgb(40 23 15 / 0.07);
+  font: 600 0.62rem/1.3 'DM Sans', sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-brown-600);
+}
+
+.loc-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-gold-400);
+}
+
+.loc-marker {
+  background-image: linear-gradient(
+    180deg,
+    transparent 56%,
+    var(--color-gold-400) 56%,
+    var(--color-gold-400) 93%,
+    transparent 93%
+  );
+  padding: 0 0.06em;
+}
+
+.loc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.loc-hero {
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.loc-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(15rem, 0.6fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+.loc-hero__title {
+  margin: 0.9rem 0 0;
+  font: 700 clamp(3rem, 7.4vw, 6rem)/0.9 'Fraunces', Georgia, serif;
+  letter-spacing: -0.05em;
+  color: var(--color-brown-900);
+}
+
+.loc-hero__title > span {
+  display: block;
+}
+
+.loc-hero__aside {
+  padding-top: 2.7rem;
+}
+
+.loc-hero__desc {
+  max-width: 21rem;
+  margin: 0;
+  color: var(--color-brown-600);
+  font: 400 0.84rem/1.72 'DM Sans', sans-serif;
+}
+
+.loc-hero__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+  font: 600 0.6rem/1.4 'DM Sans', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brown-400);
+}
+
+.loc-hero__meta b {
+  font: 700 0.85rem/1 'Fraunces', Georgia, serif;
+  color: #35784a;
+}
+
+/* ── Map and shop cards ────────────────────────────────────── */
+.loc-shops {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 3.5rem);
+  align-items: stretch;
+}
+
+.loc-map {
+  position: relative;
+  min-height: clamp(21rem, 34vw, 26.5rem);
+  overflow: hidden;
+  border-radius: 1.05rem;
+  background: #efe6d3;
+  box-shadow: inset 0 0 0 1px rgb(40 23 15 / 0.05);
+}
+
+.loc-map__roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.loc-map__block {
+  fill: #e6dbc4;
+  opacity: 0.7;
+}
+
+.loc-map__roads path {
+  fill: none;
+  stroke: #fbf7ef;
+  stroke-width: 9;
+  vector-effect: non-scaling-stroke;
+}
+
+.loc-map__roads .loc-map__avenue {
+  stroke: #f0c83d;
+  stroke-width: 26;
+  opacity: 0.72;
+}
+
+.loc-map__roads .loc-map__route {
+  stroke: var(--color-brown-700);
+  stroke-width: 2;
+  stroke-dasharray: 7 7;
+  opacity: 0.45;
+}
+
+.loc-pin {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.loc-pin__num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid var(--color-brown-900);
+  border-radius: 50%;
+  background: var(--color-gold-400);
+  color: var(--color-brown-900);
+  font: 700 0.7rem/1 'DM Sans', sans-serif;
+  box-shadow: 0 0.25rem 0.5rem rgb(40 23 15 / 0.22);
+  transition: transform 200ms ease;
+}
+
+.loc-pin:hover .loc-pin__num,
+.loc-pin[aria-pressed='true'] .loc-pin__num {
+  transform: scale(1.14);
+}
+
+.loc-pin[aria-pressed='true'] .loc-pin__num::after {
+  content: '';
+  position: absolute;
+  inset: -0.3rem;
+  border: 2px solid var(--color-gold-500);
+  border-radius: 50%;
+  animation: loc-pulse 2.4s ease-out infinite;
+}
+
+@keyframes loc-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.loc-pin__label {
+  padding: 0.28rem 0.42rem;
+  border-radius: 0.22rem;
+  background: var(--color-cream-50);
+  box-shadow: 0 0.2rem 0.5rem rgb(40 23 15 / 0.14);
+  font: 600 0.5rem/1 'DM Sans', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brown-900);
+  white-space: nowrap;
+}
+
+.loc-pin[aria-pressed='true'] {
+  z-index: 3;
+}
+
+.loc-map__photo {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 2;
+  width: clamp(7.5rem, 36%, 10.5rem);
+  overflow: hidden;
+  border: 3px solid var(--color-cream-50);
+  border-radius: 0.5rem;
+  background: var(--color-cream-100);
+  box-shadow: 0 0.5rem 1rem rgb(40 23 15 / 0.2);
+}
+
+.loc-map__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.loc-map__photo figcaption {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem 0.38rem;
+  border-radius: 0.2rem;
+  background: rgb(251 247 239 / 0.95);
+  font: 600 0.48rem/1 'DM Sans', sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-brown-900);
+}
+
+.loc-map__caption {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.95rem;
+  font: 500 0.5rem/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brown-400);
+}
+
+.loc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.loc-card {
+  flex: 1;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid rgb(40 23 15 / 0.12);
+  border-radius: 0.85rem;
+  background: #f8f1e3;
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.loc-card--active {
+  border-color: var(--color-gold-500);
+  background: #fdf9f0;
+  box-shadow: 0 0.7rem 1.6rem rgb(40 23 15 / 0.09);
+}
+
+.loc-card__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.loc-card__num {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--color-brown-900);
+  border-radius: 50%;
+  background: var(--color-gold-400);
+  color: var(--color-brown-900);
+  font: 700 0.78rem/1 'DM Sans', sans-serif;
+}
+
+.loc-card__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 1.5rem/1.1 'Fraunces', Georgia, serif;
+  letter-spacing: -0.02em;
+  color: var(--color-brown-900);
+  text-align: left;
+  cursor: pointer;
+}
+
+.loc-card__name:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold-500);
+  text-underline-offset: 3px;
+}
+
+.loc-card__note {
+  margin: 0.18rem 0 0;
+  font: 500 0.7rem/1.4 'DM Sans', sans-serif;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-brown-400);
+}
+
+.loc-card__state {
+  align-self: start;
+  padding: 0.26rem 0.55rem;
+  border-radius: 0.22rem;
+  background: rgb(240 200 61 / 0.26);
+  color: var(--color-brown-700);
+  font: 700 0.66rem/1.4 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.loc-card__state::before {
+  content: '';
+  display: inline-block;
+  width: 0.32rem;
+  height: 0.32rem;
+  margin-right: 0.32rem;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
+
+.loc-card__state.is-open {
+  background: rgb(53 120 74 / 0.14);
+  color: #35784a;
+}
+
+.loc-card__blurb {
+  margin: 0.6rem 0 0;
+  color: var(--color-brown-700);
+  font: 400 0.92rem/1.55 'DM Sans', sans-serif;
+}
+
+.loc-card__address {
+  margin: 0.5rem 0 0;
+  color: var(--color-brown-400);
+  font: 400 0.82rem/1.5 'DM Sans', sans-serif;
+}
+
+.loc-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.7rem;
+  font: 600 0.8rem/1.2 'DM Sans', sans-serif;
+}
+
+.loc-card__links a {
+  color: var(--color-brown-900);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-gold-500);
+}
+
+.loc-card__links a:hover {
+  color: var(--color-brown-600);
+}
+
+/* ── Opening hours ─────────────────────────────────────────── */
+.loc-hours {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3.5rem)
+    clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.loc-hours__title {
+  margin: 0 0 1rem;
+  font: 700 clamp(1.6rem, 2.6vw, 2.3rem)/1.1 'Fraunces', Georgia, serif;
+  letter-spacing: -0.03em;
+  color: var(--color-brown-900);
+}
+
+.loc-hours__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+.loc-hours__shop h3 {
+  margin: 0 0 0.5rem;
+  font: 700 1.15rem/1.2 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+}
+
+.loc-hours__table {
+  margin: 0;
+}
+
+.loc-hours__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1px;
+  padding: 0.36rem 0.7rem;
+  border-radius: 0.2rem;
+  background: rgb(255 253 248 / 0.65);
+  color: var(--color-brown-700);
+  font: 400 0.8rem/1.55 'DM Sans', sans-serif;
+}
+
+.loc-hours__row dt,
+.loc-hours__row dd {
+  margin: 0;
+}
+
+.loc-hours__row dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.loc-hours__row.is-today {
+  background: var(--color-gold-400);
+  color: var(--color-brown-900);
+  font-weight: 600;
+}
+
+.loc-hours__foot {
+  max-width: 32rem;
+  margin: 1.5rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgb(40 23 15 / 0.12);
+  color: var(--color-brown-400);
+  font: 400 0.78rem/1.6 'DM Sans', sans-serif;
+}
+
+/* ── Counter notes ─────────────────────────────────────────── */
+.loc-notes {
+  padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(3rem, 5vw, 4.5rem);
+  background: var(--color-cream-100);
+}
+
+.loc-notes__inner {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+.loc-notes__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(14rem, 0.7fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.loc-notes__title {
+  margin: 0.75rem 0 0;
+  font: 700 clamp(2.1rem, 4.2vw, 3.4rem)/0.98 'Fraunces', Georgia, serif;
+  letter-spacing: -0.045em;
+  color: var(--color-brown-900);
+}
+
+.loc-notes__aside {
+  padding-top: 1.1rem;
+  color: var(--color-brown-600);
+  font: 400 0.8rem/1.7 'DM Sans', sans-serif;
+}
+
+.loc-notes__aside p {
+  margin: 0;
+  max-width: 19rem;
+}
+
+.loc-notes__rating {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  color: var(--color-brown-600);
+  font: 600 0.58rem/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.loc-notes__rating b {
+  font: 700 1rem/1 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+}
+
+.loc-notes__stars {
+  color: var(--color-gold-500);
+  letter-spacing: 0.1em;
+}
+
+.loc-notes__wall {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(0.7rem, 1.8vw, 1.3rem);
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding-bottom: 4rem;
+}
+
+.loc-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: var(--note-offset, 0);
+  padding: 1rem 0.9rem 0.75rem;
+  border-radius: 0.2rem;
+  background: #fdfaf3;
+  box-shadow: 0 0.5rem 1.1rem rgb(40 23 15 / 0.1);
+  will-change: transform;
+}
+
+.loc-note__stars {
+  margin: 0;
+  color: var(--color-gold-500);
+  font-size: 0.6rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+}
+
+.loc-note__stars-off {
+  color: var(--color-cream-200);
+}
+
+.loc-note__quote {
+  margin: 0;
+  color: var(--color-brown-800);
+  font: 400 0.88rem/1.6 'Fraunces', Georgia, serif;
+  font-style: italic;
+}
+
+.loc-note__author {
+  margin: 0;
+  color: var(--color-brown-600);
+  font: 500 0.62rem/1.4 'DM Sans', sans-serif;
+}
+
+.loc-note__product {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px dotted var(--color-gold-500);
+}
+
+.loc-note__product img {
+  width: 3.4rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0.15rem 0.2rem rgb(40 23 15 / 0.16));
+}
+
+.loc-note__product p {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+}
+
+.loc-note__product span {
+  color: var(--color-brown-400);
+  font: 600 0.44rem/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.loc-note__product strong {
+  overflow: hidden;
+  color: var(--color-brown-900);
+  font: 600 0.55rem/1.25 'DM Sans', sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .loc-hero__inner,
+  .loc-shops,
+  .loc-notes__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loc-hero__aside {
+    padding-top: 0.4rem;
+  }
+
+  .loc-hero__desc {
+    max-width: 32rem;
+  }
+
+  .loc-map {
+    min-height: 20rem;
+  }
+
+  .loc-hours__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loc-notes__wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .loc-note {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .loc-hours__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loc-notes__wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loc-pin__label {
+    display: none;
+  }
+
+  .loc-pin[aria-pressed='true'] .loc-pin__label {
+    display: block;
+  }
+
+  .loc-card__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .loc-card__state {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 460px) {
+  .loc-notes__wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loc-map__caption {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loc-pin__num,
+  .loc-card,
+  .loc-note {
+    transition: none;
+  }
+
+  .loc-pin[aria-pressed='true'] .loc-pin__num::after {
+    animation: none;
+    opacity: 0.4;
+  }
+}

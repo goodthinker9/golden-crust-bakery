@@ -7,8 +7,10 @@ export interface BeanBag {
   slug: string;
   name: string;
   roast: Roast;
+  origin: string;
   notes: string[];
   image: string;
+  photo: string;
   price: Record<Weight, number>;
 }
 
@@ -17,32 +19,40 @@ export const BEANS: BeanBag[] = [
     slug: 'counter-espresso',
     name: 'Counter Espresso',
     roast: 'dark',
+    origin: 'Brazil & Colombia · Natural + washed',
     notes: ['Cocoa', 'Hazelnut', 'Brown sugar'],
     image: '/images/coffee/bag-counter-espresso.webp',
+    photo: '/images/coffee/label-espresso.webp',
     price: { '250g': 14, '1kg': 39 },
   },
   {
     slug: 'first-filter',
     name: 'First Filter',
     roast: 'medium',
+    origin: 'Kenya, Nyeri · Washed',
     notes: ['Blackcurrant', 'Orange', 'Honey'],
     image: '/images/coffee/bag-first-filter.webp',
+    photo: '/images/coffee/label-filter.webp',
     price: { '250g': 13.5, '1kg': 38 },
   },
   {
     slug: 'sunday-filter',
     name: 'Sunday Filter',
     roast: 'medium',
+    origin: 'Colombia, Huila · Washed',
     notes: ['Caramel', 'Red apple', 'Almond'],
     image: '/images/coffee/bag-sunday-filter.webp',
+    photo: '/images/coffee/label-beans.webp',
     price: { '250g': 13, '1kg': 36.5 },
   },
   {
     slug: 'half-decaf',
     name: 'Half Decaf',
     roast: 'decaf',
+    origin: 'Peru, Cajamarca · Sugarcane decaf',
     notes: ['Cocoa', 'Toffee', 'Fig'],
     image: '/images/coffee/bag-half-decaf.webp',
+    photo: '/images/coffee/label-cup.webp',
     price: { '250g': 12.5, '1kg': 35 },
   },
 ];
@@ -73,6 +83,16 @@ export const ROAST_WORDS: Record<Roast, string> = {
   dark: 'Dark',
   decaf: 'Decaf',
 };
+
+/** Roast scale shown on the bag label: word and bar fill (0–1). */
+export const ROAST_LEVELS: Record<Roast, { word: string; fill: number }> = {
+  medium: { word: 'Medium', fill: 0.55 },
+  dark: { word: 'Dark', fill: 0.86 },
+  decaf: { word: 'Medium', fill: 0.42 },
+};
+
+/** Dot colour per tasting note position, as on the printed label. */
+export const NOTE_DOTS = ['#B8A16B', '#D9A441', '#C0762F'] as const;
 
 /** Tasting notes for a café drink, keyed by slug. */
 export function drinkNotes(slug: string, tags: string[] = []): string[] {

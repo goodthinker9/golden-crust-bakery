@@ -31,6 +31,15 @@
   flex-shrink: 0;
 }
 
+.cof-eyebrow--pill {
+  gap: 0.45rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 9999px;
+  background: rgb(255 253 248 / 0.9);
+  box-shadow: inset 0 0 0 1px rgb(40 23 15 / 0.07);
+  color: var(--color-brown-600);
+}
+
 .cof-gold {
   color: var(--color-gold-400);
 }
@@ -444,6 +453,7 @@
 .cof-beans {
   background: var(--color-cream-100);
   padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(3rem, 5vw, 4.5rem);
+  scroll-margin-top: 5.5rem;
 }
 
 .cof-beans__inner {
@@ -455,8 +465,12 @@
 .cof-beans__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: start;
   gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.cof-beans__intro {
+  max-width: 30rem;
 }
 
 .cof-beans__title {
@@ -474,46 +488,60 @@
 }
 
 .cof-filters {
+  position: relative;
+  justify-self: end;
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid rgb(40 23 15 / 0.14);
-  border-radius: 0.5rem;
-  background: rgb(255 253 248 / 0.7);
-  box-shadow: 0 0.8rem 2rem rgb(40 23 15 / 0.05);
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 2.1rem;
+  padding: 0.95rem 1.15rem 1rem;
+  border-radius: 0.8rem;
+  background: #fffdf8;
+  box-shadow: 0 1.1rem 2.6rem rgb(40 23 15 / 0.08);
+}
+
+.cof-filters::before {
+  content: '';
+  position: absolute;
+  top: -0.32rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  border-top: 2px dashed var(--color-gold-400);
 }
 
 .cof-filter {
-  display: flex;
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.85rem;
 }
 
 .cof-filter__label {
   font: 600 0.52rem/1.4 'DM Sans', sans-serif;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-brown-400);
 }
 
 .cof-filter__row {
   display: flex;
-  gap: 0.22rem;
+  flex-wrap: wrap;
+  gap: 0.28rem;
 }
 
 .cof-pill {
-  padding: 0.32rem 0.68rem;
-  border: 1px solid rgb(40 23 15 / 0.18);
+  padding: 0.34rem 0.78rem;
+  border: 1px solid transparent;
   border-radius: 9999px;
-  background: transparent;
-  font: 500 0.68rem/1.2 'DM Sans', sans-serif;
+  background: #f1ece1;
+  font: 500 0.72rem/1.2 'DM Sans', sans-serif;
   color: var(--color-brown-700);
+  white-space: nowrap;
   transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 .cof-pill:not(.cof-pill--on):hover {
-  border-color: var(--color-brown-900);
+  background: #e5ddcd;
   color: var(--color-brown-900);
 }
 
@@ -526,9 +554,9 @@
 .cof-bags {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.75rem, 2.4vw, 2rem);
+  gap: clamp(1rem, 2.4vw, 2rem);
   align-items: end;
-  margin-top: clamp(1.75rem, 4vw, 3rem);
+  margin-top: clamp(2rem, 4.5vw, 3.5rem);
 }
 
 .cof-bag {
@@ -540,81 +568,168 @@
 
 .cof-bag__art {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: clamp(12rem, 21vw, 17rem);
-  width: 100%;
-}
-
-.cof-bag__art img {
-  height: 100%;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 0.9rem 1rem rgb(40 23 15 / 0.18));
+  width: fit-content;
+  margin-inline: auto;
+  height: clamp(16.5rem, 27vw, 23.5rem);
   transition: transform 420ms cubic-bezier(0.19, 1, 0.22, 1);
   will-change: transform;
 }
 
-.cof-bag:hover .cof-bag__art img {
-  transform: translateY(-8px) scale(1.02);
+.cof-bag__art > img {
+  display: block;
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0.9rem 1rem rgb(40 23 15 / 0.16));
 }
 
-.cof-bag__roast {
+.cof-bag:hover .cof-bag__art {
+  transform: translateY(-8px);
+}
+
+.cof-bag__tag {
   position: absolute;
-  top: 0;
   left: 50%;
+  bottom: 7%;
   transform: translateX(-50%);
-  font: 700 0.5rem/1.4 'DM Sans', sans-serif;
-  letter-spacing: 0.14em;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 84%;
+}
+
+.cof-bag__photo {
+  display: block;
+  width: 72%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 0.16rem solid #fffdf7;
+  box-shadow: 0 0.45rem 0.9rem rgb(40 23 15 / 0.3);
+}
+
+.cof-bag__label {
+  width: 100%;
+  margin-top: -0.5rem;
+  padding: 0.95rem 0.6rem 0.5rem;
+  border-radius: 0.35rem;
+  background: #fffdf7;
+  box-shadow: 0 0.5rem 1.1rem rgb(40 23 15 / 0.18);
+  text-align: left;
+}
+
+.cof-bag__brand {
+  display: block;
+  font: 700 0.44rem/1 'DM Sans', sans-serif;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-brown-400);
 }
 
 .cof-bag__name {
-  margin: 0.9rem 0 0;
-  font: 600 1rem/1.25 'Fraunces', Georgia, serif;
+  margin: 0.34rem 0 0;
+  font: 600 0.92rem/1.15 'Fraunces', Georgia, serif;
+  letter-spacing: -0.01em;
   color: var(--color-brown-900);
 }
 
-.cof-bag__notes {
-  margin: 0.25rem 0 0;
-  font: 400 0.66rem/1.5 'DM Sans', sans-serif;
+.cof-bag__origin {
+  margin: 0.2rem 0 0;
+  font: 500 0.48rem/1.45 'DM Sans', sans-serif;
+  letter-spacing: 0.02em;
   color: var(--color-brown-600);
 }
 
-.cof-bag__card {
+.cof-bag__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.45rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cof-bag__notes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  font: 500 0.48rem/1.5 'DM Sans', sans-serif;
+  color: var(--color-brown-700);
+}
+
+.cof-bag__notes i {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cof-bag__roast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  font: 600 0.42rem/1.4 'DM Sans', sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brown-400);
+}
+
+.cof-bag__track {
+  position: relative;
+  display: block;
+  height: 0.24rem;
+  border-radius: 9999px;
+  background: rgb(40 23 15 / 0.14);
+  overflow: hidden;
+}
+
+.cof-bag__track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 9999px;
+  background: var(--color-brown-900);
+}
+
+.cof-bag__roast-word {
+  color: var(--color-brown-900);
+}
+
+.cof-bag__price {
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.55rem 0.5rem;
-  border: 1px solid rgb(40 23 15 / 0.1);
-  border-radius: 0.45rem;
-  background: rgb(255 253 248 / 0.92);
-  box-shadow: 0 0.6rem 1.4rem rgb(40 23 15 / 0.06);
+  min-width: 62%;
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.35rem;
+  background: #fffdf8;
+  box-shadow: 0 0.5rem 1.2rem rgb(40 23 15 / 0.08);
 }
 
-.cof-bag__card strong {
-  font: 600 1.1rem/1.1 'Fraunces', Georgia, serif;
+.cof-bag__price strong {
+  font: 600 1.05rem/1.1 'Fraunces', Georgia, serif;
   color: var(--color-brown-900);
   font-variant-numeric: tabular-nums;
 }
 
-.cof-bag__card span {
+.cof-bag__price span {
   font: 400 0.58rem/1.4 'DM Sans', sans-serif;
   color: var(--color-brown-400);
 }
 
 .cof-bag__cta {
   display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   margin-top: 0.5rem;
-  padding: 0.5rem 1rem;
+  padding: 0.48rem 0.95rem;
   border-radius: 9999px;
   background: var(--color-brown-900);
   color: var(--color-cream-50);
-  font: 500 0.7rem/1.2 'DM Sans', sans-serif;
+  font: 500 0.68rem/1.2 'DM Sans', sans-serif;
   text-decoration: none;
   transition: background 160ms ease, transform 160ms ease;
 }
@@ -655,11 +770,16 @@
 
   .cof-filters {
     justify-self: start;
+    margin-top: 0.5rem;
   }
 
   .cof-bags {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 2rem;
+  }
+
+  .cof-bag__art {
+    height: clamp(18rem, 36vw, 24rem);
   }
 }
 
@@ -685,12 +805,17 @@
   }
 
   .cof-bags {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    justify-items: center;
   }
 
   .cof-bag__art {
-    height: 11.5rem;
+    height: 21rem;
+  }
+
+  .cof-beans__note {
+    text-align: left;
   }
 
   .cof-hero {
@@ -701,13 +826,13 @@
 @media (prefers-reduced-motion: reduce) {
   .cof-btn,
   .cof-card,
-  .cof-bag__art img,
+  .cof-bag__art,
   .cof-bag__cta,
   .cof-pill {
     transition: none;
   }
 
-  .cof-bag:hover .cof-bag__art img {
+  .cof-bag:hover .cof-bag__art {
     transform: none;
   }
 }
