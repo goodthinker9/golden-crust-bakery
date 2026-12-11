@@ -1,0 +1,238 @@
+/* ═══════════════════════════════════════════════════════
+   Menu mega-dropdown — matches Fika reference exactly
+   ═══════════════════════════════════════════════════════ */
+
+.mdd {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(72rem, 94vw);
+  border: 1px solid rgb(40 23 15 / 0.1);
+  border-radius: 1rem;
+  background: var(--color-cream-50);
+  box-shadow: 0 1.5rem 4rem rgb(40 23 15 / 0.14);
+  overflow: hidden;
+}
+
+/* ── Top bar: eyebrow + whole-menu link ─────────────── */
+.mdd__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+}
+
+.mdd__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 600 0.62rem/1 'DM Sans', sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-brown-500, #8b6a4f);
+}
+
+.mdd__eyebrow-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-gold-500);
+  flex-shrink: 0;
+}
+
+.mdd__whole-link {
+  font: 600 0.72rem/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brown-900);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.mdd__whole-link:hover {
+  color: var(--color-gold-500);
+}
+
+/* ── Divider ─────────────────────────────────────────── */
+.mdd__divider {
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(40 23 15 / 0.18) 0,
+    rgb(40 23 15 / 0.18) 4px,
+    transparent 4px,
+    transparent 10px
+  );
+  margin: 0;
+}
+
+/* ── Category columns ───────────────────────────────── */
+.mdd__cols {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: none;
+}
+
+.mdd__col {
+  padding: 0 1rem 0 0;
+}
+
+.mdd__col + .mdd__col {
+  border-left: 1px solid rgb(40 23 15 / 0.08);
+  padding-left: 1rem;
+}
+
+.mdd__col-head {
+  font: 700 0.9rem/1.2 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+  margin-bottom: 0.6rem;
+}
+
+.mdd__col-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Each row: name ····· price — Fika dotted leader style */
+.mdd__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  padding: 0.22rem 0;
+  text-decoration: none;
+  color: var(--color-brown-800);
+  font: 400 0.8rem/1.4 'DM Sans', sans-serif;
+  transition: color 120ms ease;
+}
+
+.mdd__row:hover {
+  color: var(--color-brown-900);
+}
+
+.mdd__row-name {
+  flex-shrink: 0;
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dotted leader — expands to fill space between name and price */
+.mdd__row-dots {
+  flex: 1;
+  min-width: 0.75rem;
+  border-bottom: 1.5px dotted rgb(40 23 15 / 0.22);
+  margin: 0 0.35rem 0.18rem;
+  align-self: flex-end;
+}
+
+.mdd__row-price {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--color-brown-900);
+  tabular-nums: initial;
+}
+
+/* ── Bottom: on the counter today ──────────────────── */
+.mdd__counter {
+  padding: 0.75rem 1.5rem 0.9rem;
+  background: var(--color-cream-50);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.mdd__chips {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+
+.mdd__chips::-webkit-scrollbar { display: none; }
+
+/* Each chip: round plate shape with food PNG on top */
+.mdd__chip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.4rem;
+  border: 1px solid rgb(40 23 15 / 0.1);
+  border-radius: 9999px;
+  background: var(--color-cream-100);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.mdd__chip:hover {
+  background: rgb(255 253 248 / 1);
+  border-color: rgb(40 23 15 / 0.22);
+}
+
+/* Round plate inside chip */
+.mdd__chip-plate {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(40 23 15 / 0.1), inset 0 0 0 1px rgb(40 23 15 / 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+  position: relative;
+}
+
+/* Food PNG floats on the plate — slightly larger than plate so it overflows naturally */
+.mdd__chip-food {
+  width: 3.4rem;
+  height: 2.6rem;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 2px 4px rgb(40 23 15 / 0.18));
+  position: absolute;
+  bottom: 0.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.mdd__chip-name {
+  font: 600 0.78rem/1.25 'DM Sans', sans-serif;
+  color: var(--color-brown-900);
+  white-space: nowrap;
+}
+
+.mdd__chip-price {
+  font: 400 0.72rem/1 'DM Sans', sans-serif;
+  color: var(--color-brown-500, #8b6a4f);
+  display: block;
+  margin-top: 0.1rem;
+}
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .mdd__cols {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .mdd {
+    display: none; /* Mobile uses the full-screen nav instead */
+  }
+}

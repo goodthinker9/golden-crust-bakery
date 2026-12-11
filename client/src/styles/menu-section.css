@@ -1,0 +1,380 @@
+/* ═══════════════════════════════════════════════════════
+   Menu preview section — Fika reference layout
+   Left: white card with tabs + product rows
+   Right: large round plate with transparent food PNG
+   ═══════════════════════════════════════════════════════ */
+
+.mp {
+  padding: clamp(4rem, 7vw, 6rem) 0;
+}
+
+.mp__wrap {
+  max-width: 86rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+/* ── Headline row ──────────────────────────────────── */
+.mp__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 2rem 5rem;
+  align-items: start;
+  margin-bottom: 2.5rem;
+}
+
+.mp__title {
+  margin: 0;
+  font: 900 clamp(2.75rem, 6.5vw, 5rem)/0.97 'Fraunces', Georgia, serif;
+  letter-spacing: -0.045em;
+  color: var(--color-brown-900);
+}
+
+.mp__title em {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--color-gold-500);
+  display: block;
+  /* Yellow marker bar under the second line */
+  position: relative;
+  width: fit-content;
+}
+
+.mp__title em::after {
+  content: '';
+  position: absolute;
+  left: -0.05em;
+  right: -0.05em;
+  bottom: 0.02em;
+  height: 0.14em;
+  background: var(--color-gold-400);
+  opacity: 0.4;
+  border-radius: 2px;
+  z-index: -1;
+}
+
+.mp__right-col {
+  padding-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.mp__sub {
+  font: 400 clamp(0.9rem, 1.1vw, 1rem)/1.65 'DM Sans', sans-serif;
+  color: var(--color-brown-700);
+  max-width: 26rem;
+}
+
+/* Full menu button — outline pill */
+.mp__full-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.72rem 1.45rem;
+  border: 1.5px solid rgb(40 23 15 / 0.25);
+  border-radius: 9999px;
+  font: 500 0.88rem/1.2 'DM Sans', sans-serif;
+  color: var(--color-brown-900);
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.mp__full-btn:hover {
+  background: var(--color-cream-100);
+  border-color: rgb(40 23 15 / 0.4);
+}
+
+/* ── Two-column layout ─────────────────────────────── */
+.mp__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* ── Left: white card ──────────────────────────────── */
+.mp__card {
+  background: #fff;
+  border: 1px solid rgb(40 23 15 / 0.1);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  box-shadow: 0 2px 20px rgb(40 23 15 / 0.06);
+}
+
+/* Category pill tabs bar */
+.mp__tabs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgb(40 23 15 / 0.08);
+}
+
+.mp__tabs::-webkit-scrollbar { display: none; }
+
+.mp__tab {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: 9999px;
+  font: 600 0.68rem/1 'DM Sans', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1.5px solid transparent;
+  transition: all 150ms ease;
+  white-space: nowrap;
+}
+
+.mp__tab--active {
+  background: var(--color-brown-900);
+  color: var(--color-cream-50);
+  border-color: var(--color-brown-900);
+}
+
+.mp__tab--inactive {
+  color: var(--color-brown-600);
+  border-color: rgb(40 23 15 / 0.14);
+  background: transparent;
+}
+
+.mp__tab--inactive:hover {
+  border-color: var(--color-brown-900);
+  color: var(--color-brown-900);
+}
+
+/* Product rows */
+.mp__rows {
+  padding: 0 1rem;
+}
+
+.mp__row {
+  display: flex;
+  align-items: flex-start;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgb(40 23 15 / 0.07);
+  cursor: pointer;
+  transition: background 100ms ease;
+  margin: 0 -1rem;
+  padding-inline: 1rem;
+  border-radius: 0;
+}
+
+.mp__row:last-child {
+  border-bottom: none;
+}
+
+.mp__row:hover,
+.mp__row--active {
+  background: rgb(233 185 35 / 0.07);
+}
+
+/* Row main content */
+.mp__row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Product name + dotted line + price on same baseline */
+.mp__row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+}
+
+.mp__row-name {
+  font: 500 1.05rem/1.3 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  flex-shrink: 0;
+  max-width: 55%;
+}
+
+.mp__row-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Dotted leader */
+.mp__row-dots {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1.5px dotted rgb(40 23 15 / 0.2);
+  margin: 0 0.4rem 0.18rem;
+  align-self: flex-end;
+}
+
+.mp__row-price {
+  flex-shrink: 0;
+  font: 700 0.9rem/1 'DM Sans', sans-serif;
+  color: var(--color-brown-900);
+  tabular-nums: initial;
+}
+
+/* Row sub-line: description + out time + tags */
+.mp__row-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.18rem;
+}
+
+.mp__row-desc {
+  font: 400 0.72rem/1.4 'DM Sans', sans-serif;
+  color: var(--color-brown-500, #8b6a4f);
+}
+
+/* "out of the oven 6:40" in amber */
+.mp__row-time {
+  font: 400 0.68rem/1 'DM Sans', sans-serif;
+  color: #b8902a;
+}
+
+/* Chips: LAST FEW / NEW / VEGAN */
+.mp__tag {
+  display: inline-block;
+  padding: 0.1rem 0.42rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font: 700 0.56rem/1.3 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mp__tag--lastfew { color: #c05621; border-color: #c05621; }
+.mp__tag--new     { color: #1a7a4a; border-color: #1a7a4a; }
+.mp__tag--vegan   { color: #2d6a2d; border-color: #2d6a2d; }
+
+/* ── Right: round plate ───────────────────────────── */
+.mp__plate-wrap {
+  position: sticky;
+  top: 6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* The plate itself — large circle, rim shadow */
+.mp__plate {
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  /* Realistic plate: subtle rim highlight + inner shadow */
+  box-shadow:
+    0 0 0 0.6rem rgb(240 234 220 / 0.5),
+    0 0 0 1.2rem rgb(230 220 200 / 0.25),
+    0 8px 40px rgb(40 23 15 / 0.14),
+    inset 0 0 0 0.3rem rgb(240 234 220 / 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+}
+
+/* Food PNG — sits on the plate, slightly oversized to feel like it's placed */
+.mp__plate-food {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  object-position: center center;
+  /* drop-shadow traces food outline — not a box */
+  filter: drop-shadow(0 1.5rem 1.2rem rgb(40 23 15 / 0.18))
+          drop-shadow(0 0.3rem 0.5rem rgb(40 23 15 / 0.08));
+  transition: transform 400ms cubic-bezier(0.19, 1, 0.22, 1),
+              filter 400ms ease;
+}
+
+.mp__plate:hover .mp__plate-food {
+  transform: scale(1.04) translateY(-4px);
+  filter: drop-shadow(0 2rem 1.5rem rgb(40 23 15 / 0.22))
+          drop-shadow(0 0.5rem 0.6rem rgb(40 23 15 / 0.1));
+}
+
+/* Product detail card below plate */
+.mp__plate-card {
+  width: 100%;
+  max-width: 24rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid rgb(40 23 15 / 0.12);
+  border-radius: 0.8rem;
+  background: rgb(255 253 248 / 1);
+  box-shadow: 0 2px 12px rgb(40 23 15 / 0.06);
+}
+
+.mp__plate-card-name {
+  font: 700 1rem/1.2 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
+}
+
+.mp__plate-card-price {
+  font: 400 0.8rem/1 'DM Sans', sans-serif;
+  color: var(--color-brown-600);
+  margin-left: 0.5rem;
+}
+
+.mp__plate-card-desc {
+  font: 400 0.78rem/1.5 'DM Sans', sans-serif;
+  color: var(--color-brown-600);
+  margin: 0.4rem 0 0.65rem;
+}
+
+.mp__plate-card-allergens {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.mp__allergen-chip {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.3rem;
+  background: rgb(40 23 15 / 0.07);
+  font: 600 0.6rem/1.3 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brown-700);
+}
+
+.mp__plate-card-link {
+  font: 500 0.75rem/1 'DM Sans', sans-serif;
+  color: var(--color-brown-900);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Responsive ─────────────────────────────────── */
+@media (max-width: 860px) {
+  .mp__head {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .mp__cols {
+    grid-template-columns: 1fr;
+  }
+
+  .mp__plate-wrap {
+    position: relative;
+    top: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .mp__plate {
+    max-width: 14rem;
+  }
+}
