@@ -1,47 +1,90 @@
 import { useRef, useState } from 'react';
 import { motion as m, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 
-// Transparent PNG croissant that floats outside the image frame
-const FLOAT_PNG = 'https://pngimg.com/uploads/croissant/croissant_PNG46700.png';
+// Cut-out photos from pngimg.com, saved small and transparent.
+// The food floats outside the frame with no background behind it.
+const FLOAT_SOURDOUGH = '/images/bake/sourdough.webp';
+const FLOAT_BUN = '/images/bake/bun.webp';
+const FLOAT_CROISSANT = '/images/bake/croissant.webp';
+const FLOAT_COOKIE = '/images/bake/cookie.webp';
 
 const STEPS = [
   {
     time: '04:00',
-    eyebrow: '04:00',
     title: 'The oven goes on',
     body: 'Elin is in before the trams run. The stone deck needs an hour to reach 250 degrees.',
     note: 'First loaf in at 04:50',
-    image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1400&q=85',
-    floatPng: FLOAT_PNG,
+    image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1600&q=80',
+    floatPng: FLOAT_SOURDOUGH,
   },
   {
     time: '05:00',
-    eyebrow: '05:00',
     title: 'Shaping',
     body: 'The croissant dough comes out of the fridge. Final fold, final chill, final cut.',
     note: '412 buns tied this morning',
-    image: 'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=1400&q=85',
-    floatPng: 'https://pngimg.com/uploads/bun/bun_PNG13772.png',
+    image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1600&q=80',
+    floatPng: FLOAT_BUN,
   },
   {
     time: '06:10',
-    eyebrow: '06:10',
     title: 'Out of the oven',
     body: 'The croissants hit 06:00. By 06:10 the smell reaches the street. We test one before anything leaves the kitchen.',
     note: 'Do not cut the bread yet',
-    image: 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1400&q=85',
-    floatPng: FLOAT_PNG,
+    image: 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1600&q=80',
+    floatPng: FLOAT_CROISSANT,
   },
   {
     time: '07:00',
-    eyebrow: '07:00',
     title: 'Doors open',
-    body: 'The counter is laid. The filter is ready. The first customer is usually someone who\'s been waiting outside since 06:50.',
+    body: "The counter is laid. The filter is ready. The first customer is usually someone who's been waiting outside since 06:50.",
     note: 'See you at the counter',
-    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1400&q=85',
-    floatPng: 'https://pngimg.com/uploads/bread/bread_PNG2314.png',
+    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80',
+    floatPng: FLOAT_COOKIE,
   },
 ];
+
+/** Small clock face that shows the time of the current step. */
+function StepClock({ time }: { time: string }) {
+  const [hh, mm] = time.split(':').map(Number);
+  const hourAngle = (hh % 12) * 30 + mm * 0.5;
+  const minuteAngle = mm * 6;
+
+  return (
+    <svg viewBox="0 0 120 120" className="tl-clock" aria-hidden="true">
+      <circle cx="60" cy="60" r="57" className="tl-clock__face" />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        const outer = 54;
+        const inner = i % 3 === 0 ? 48 : 50;
+        return (
+          <line
+            key={i}
+            x1={60 + Math.sin(a) * inner}
+            y1={60 - Math.cos(a) * inner}
+            x2={60 + Math.sin(a) * outer}
+            y2={60 - Math.cos(a) * outer}
+            className="tl-clock__tick"
+          />
+        );
+      })}
+      <text x="60" y="27" className="tl-clock__num">12</text>
+      <text x="94" y="64" className="tl-clock__num">3</text>
+      <text x="60" y="101" className="tl-clock__num">6</text>
+      <text x="26" y="64" className="tl-clock__num">9</text>
+      <line
+        x1="60" y1="60" x2="60" y2="38"
+        className="tl-clock__hand tl-clock__hand--hour"
+        style={{ transformOrigin: '60px 60px', transform: `rotate(${hourAngle}deg)` }}
+      />
+      <line
+        x1="60" y1="60" x2="60" y2="28"
+        className="tl-clock__hand tl-clock__hand--minute"
+        style={{ transformOrigin: '60px 60px', transform: `rotate(${minuteAngle}deg)` }}
+      />
+      <circle cx="60" cy="60" r="3.5" className="tl-clock__pin" />
+    </svg>
+  );
+}
 
 // Individual image layer — fades in/out as scroll progresses
 function TimelineImage({
@@ -52,8 +95,8 @@ function TimelineImage({
   scrollYProgress: ReturnType<typeof useScroll>['scrollYProgress'];
 }) {
   const start = index / STEPS.length;
-  const end   = (index + 1) / STEPS.length;
-  const fade  = 0.05;
+  const end = (index + 1) / STEPS.length;
+  const fade = 0.05;
 
   const inputRange =
     index === 0
@@ -71,33 +114,25 @@ function TimelineImage({
   const opacity = useTransform(scrollYProgress, inputRange, outputRange);
 
   return (
-    <m.div className="timeline-img-layer" style={{ opacity }}>
-      {/* Main bakery photo */}
+    <m.div className="tl-img-layer" style={{ opacity }}>
       <img
         src={STEPS[index].image}
         alt={STEPS[index].title}
-        className="timeline-photo"
+        className="tl-photo"
         loading="lazy"
         decoding="async"
-        width={1400}
-        height={900}
+        width={1600}
+        height={1067}
       />
-
-      {/* Baker's note card — top-left corner, overlaying the photo */}
       <div className="baker-note">
-        <p className="baker-note__label">Baker's note</p>
+        <p className="baker-note__label">Baker&apos;s note</p>
         <p className="baker-note__text">{STEPS[index].note}</p>
       </div>
-
-      {/* Transparent food PNG — floats OUTSIDE bottom-right corner */}
-      <m.img
+      <img
         src={STEPS[index].floatPng}
         alt=""
         aria-hidden="true"
-        className="timeline-float-food"
-        initial={{ opacity: 0, scale: 0.75, rotate: -15 }}
-        animate={{ opacity: 1, scale: 1, rotate: -8 }}
-        transition={{ delay: 0.2, duration: 0.6, ease: [0.19, 1, 0.22, 1] }}
+        className="tl-float-food"
         loading="lazy"
       />
     </m.div>
@@ -122,65 +157,67 @@ function DesktopTimeline() {
   return (
     <div
       ref={containerRef}
-      className="timeline-scroll hidden md:block"
+      className="tl-scroll hidden md:block"
       style={{ height: `${STEPS.length * 100}svh` }}
     >
-      <div className="timeline-sticky">
-        {/* Left column: eyebrow + headline + step list */}
-        <div className="timeline-left">
-          <p className="section-eyebrow mb-2">05:00 — How the morning goes</p>
-          <h2 className="timeline-title">
-            Up at four.<br /><em>So you can sleep in.</em>
+      <div className="tl-sticky">
+        {/* Left: eyebrow, headline, clock, step list */}
+        <div className="tl-left">
+          <p className="tl-eyebrow">
+            <span className="tl-eyebrow__dot" aria-hidden />
+            05:00 — How the morning goes
+          </p>
+
+          <h2 className="tl-title">
+            Up at four.
+            <span className="tl-mark">So you can</span>
+            <span className="tl-mark">sleep in.</span>
           </h2>
 
-          {/* Animated step indicator */}
-          <m.div
-            key={currentStep}
-            className="timeline-active-step"
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <span className="timeline-active-step__time">{active.eyebrow}</span>
-            <span className="timeline-active-step__label">Step {String(currentStep + 1).padStart(2, '0')} / 04</span>
-          </m.div>
+          <div className="tl-clock-row">
+            <StepClock time={active.time} />
+            <div className="tl-clock-meta">
+              <span className="tl-clock-time">{active.time}</span>
+              <span className="tl-step-label">
+                STEP {String(currentStep + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
+              </span>
+            </div>
+          </div>
 
-          {/* Step list */}
-          <ol className="timeline-steps">
+          <ol className="tl-steps">
             {STEPS.map((step, i) => (
               <li
                 key={step.time}
-                className={`timeline-step ${i === currentStep ? 'timeline-step--active' : ''}`}
+                className={`tl-step ${i === currentStep ? 'tl-step--active' : ''}`}
               >
-                <span className="timeline-step__time">{step.time}</span>
-                <span className="timeline-step__title">{step.title}</span>
+                <span className="tl-step__time">{step.time}</span>
+                <span className="tl-step__title">{step.title}</span>
               </li>
             ))}
           </ol>
         </div>
 
-        {/* Centre: stacked image layers (crossfade) */}
-        <div className="timeline-images" aria-hidden="true">
+        {/* Centre: stacked photo layers */}
+        <div className="tl-images" aria-hidden="true">
           {STEPS.map((_, i) => (
-            <TimelineImage
-              key={i}
-              index={i}
-              scrollYProgress={scrollYProgress}
-            />
+            <TimelineImage key={i} index={i} scrollYProgress={scrollYProgress} />
           ))}
         </div>
 
-        {/* Right column: animated copy */}
+        {/* Right: copy for the current step */}
         <m.div
           key={currentStep}
-          className="timeline-copy"
+          className="tl-copy"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
         >
-          <p className="timeline-copy__time">{active.eyebrow}</p>
-          <h3 className="timeline-copy__title">{active.title}</h3>
-          <p className="timeline-copy__body">{active.body}</p>
+          <p className="tl-copy__time">
+            <span className="tl-copy__dot" aria-hidden />
+            {active.time}
+          </p>
+          <h3 className="tl-copy__title">{active.title}</h3>
+          <p className="tl-copy__body">{active.body}</p>
         </m.div>
       </div>
     </div>
@@ -189,49 +226,55 @@ function DesktopTimeline() {
 
 function MobileTimeline() {
   return (
-    <div className="timeline-mobile md:hidden px-4 sm:px-6 py-16">
-      <p className="section-eyebrow mb-2">05:00 — How the morning goes</p>
-      <h2 className="timeline-title mb-10">
-        Up at four.<br /><em>So you can sleep in.</em>
+    <div className="tl-mobile md:hidden px-4 sm:px-6 py-16">
+      <p className="tl-eyebrow">
+        <span className="tl-eyebrow__dot" aria-hidden />
+        05:00 — How the morning goes
+      </p>
+      <h2 className="tl-title tl-title--mobile">
+        Up at four.
+        <span className="tl-mark">So you can</span>
+        <span className="tl-mark">sleep in.</span>
       </h2>
 
       {STEPS.map((step, i) => (
         <m.article
           key={step.time}
-          className="timeline-mobile__step"
+          className="tl-mobile__step"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, delay: i * 0.08 }}
         >
-          {/* Image with baker note + floating PNG */}
-          <div className="timeline-mobile__image-wrap">
+          <div className="tl-mobile__image-wrap">
             <img
               src={step.image}
               alt={step.title}
-              className="timeline-mobile__photo"
+              className="tl-mobile__photo"
               loading="lazy"
-              width={1400}
-              height={900}
+              width={1600}
+              height={1067}
             />
             <div className="baker-note">
-              <p className="baker-note__label">Baker's note</p>
+              <p className="baker-note__label">Baker&apos;s note</p>
               <p className="baker-note__text">{step.note}</p>
             </div>
             <img
               src={step.floatPng}
               alt=""
               aria-hidden="true"
-              className="timeline-float-food timeline-float-food--mobile"
+              className="tl-float-food tl-float-food--mobile"
               loading="lazy"
             />
           </div>
 
-          {/* Copy */}
-          <div className="timeline-mobile__copy">
-            <p className="timeline-copy__time">{step.eyebrow}</p>
-            <h3 className="timeline-copy__title">{step.title}</h3>
-            <p className="timeline-copy__body">{step.body}</p>
+          <div className="tl-mobile__copy">
+            <p className="tl-copy__time">
+              <span className="tl-copy__dot" aria-hidden />
+              {step.time}
+            </p>
+            <h3 className="tl-copy__title">{step.title}</h3>
+            <p className="tl-copy__body">{step.body}</p>
           </div>
         </m.article>
       ))}
