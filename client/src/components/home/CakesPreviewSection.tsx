@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { useCakes } from '@/hooks/useProducts';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
+import { cakeCutout } from '@/components/cakes/cakeData';
 import type { Product, CakeSize, CakeFlavour } from '@/types/api';
 
 export default function CakesPreviewSection() {
@@ -20,6 +21,11 @@ export default function CakesPreviewSection() {
   const activeSize = selectedSize ?? options?.sizes?.[0] ?? null;
   const activeFlavour = selectedFlavour ?? options?.flavours?.find((f) => f.available) ?? null;
   const totalPrice = (activeCake?.price ?? 0) + (activeSize?.price_addition ?? 0);
+
+  // A cut-out with no background, so the cake floats on the cream page.
+  // Live cake photos have a background, so they are never shown here.
+  const activeIndex = Math.max(0, (cakes as Product[]).findIndex((c) => c.id === activeCake?.id));
+  const cakeImage = activeCake ? cakeCutout(activeCake.slug, activeIndex) : '';
 
   function handleCakeSelect(cake: Product) {
     setSelectedCake(cake);
@@ -94,11 +100,11 @@ export default function CakesPreviewSection() {
 
           <div className="cake-preview-photo">
             <AnimatePresence mode="wait">
-              {activeCake?.image_url ? (
+              {cakeImage ? (
                 <m.img
-                  key={activeCake.id}
-                  src={activeCake.image_url}
-                  alt={activeCake.name}
+                  key={cakeImage}
+                  src={cakeImage}
+                  alt={activeCake?.name ?? 'Cake'}
                   width={720}
                   height={900}
                   loading="lazy"

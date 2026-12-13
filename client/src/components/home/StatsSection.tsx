@@ -16,7 +16,7 @@ export default function StatsSection() {
       loading: productsLoading,
       error: productsError,
       label: 'bakes on the menu',
-      image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=120&q=70',
+      image: '/images/bake/croissant.webp',
       link: '/menu',
     },
     {
@@ -24,7 +24,7 @@ export default function StatsSection() {
       loading: cakesLoading,
       error: cakesError,
       label: 'cakes to order',
-      image: 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=120&q=70',
+      image: '/images/cakes/cake-strawberry-layer.webp',
       link: '/cakes',
     },
     {
@@ -32,7 +32,7 @@ export default function StatsSection() {
       loading: coffeeLoading,
       error: coffeeError,
       label: 'coffee choices',
-      image: 'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=120&q=70',
+      image: '/images/coffee/bag-counter-espresso.webp',
       link: '/coffee',
     },
     {
@@ -40,7 +40,7 @@ export default function StatsSection() {
       loading: branchesLoading,
       error: branchesError,
       label: 'London bakeries',
-      image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=120&q=70',
+      image: '/images/bake/sourdough.webp',
       link: '/locations',
     },
   ];
@@ -78,11 +78,12 @@ export default function StatsSection() {
           {stats.map((s) => (
             <m.div key={s.label} variants={staggerItem} className="stats-section__item">
               <Link to={s.link} className="stats-section__image-link" aria-label={`Explore ${s.label}`}>
+                {/* cut-out: no background, the food floats on the gold */}
                 <img
                   src={s.image}
                   alt=""
-                  width={100}
-                  height={100}
+                  width={110}
+                  height={90}
                   loading="lazy"
                   decoding="async"
                 />
