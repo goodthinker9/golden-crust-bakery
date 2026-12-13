@@ -4,6 +4,7 @@ import { motion as m, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
 import { formatLondonTime, getLondonTimeParts, londonDateAtTime } from '@/lib/londonTime';
+import { cutoutForSlug, cutoutRankForSlug } from '@/data/foodCutouts';
 import type { InventoryItem, Branch } from '@/types/api';
 
 const START_HOUR = 5;
@@ -90,45 +91,14 @@ const DEMO_INVENTORY: InventoryItem[] = [
   },
 ];
 
-// Live stock photos are ordinary pictures with a background. The shelf
-// shows a cut-out instead, so every product floats on the page.
-const CUTOUT_BY_SLUG: Record<string, string> = {
-  'country-sourdough': '/images/bake/sourdough.webp',
-  'seeded-rye': '/images/bake/rye.webp',
-  'focaccia-rosmarino': '/images/bake/focaccia.webp',
-  'butter-croissant': '/images/bake/croissant.webp',
-  'pain-au-chocolat': '/images/bake/chocolate.webp',
-  'almond-croissant': '/images/bake/almond.webp',
-  'choc-chip-cookie': '/images/bake/cookie.webp',
-  'cardamom-morning-bun': '/images/bake/bun.webp',
-  'lemon-elderflower': '/images/bake/tart.webp',
-  'victoria-sponge-celebration': '/images/bake/cake.webp',
-};
-
-const CUTOUT_ORDER = [
-  '/images/bake/sourdough.webp',
-  '/images/bake/croissant.webp',
-  '/images/bake/bun.webp',
-  '/images/bake/cookie.webp',
-  '/images/bake/tart.webp',
-  '/images/bake/cake.webp',
-  '/images/bake/rye.webp',
-  '/images/bake/focaccia.webp',
-  '/images/bake/chocolate.webp',
-  '/images/bake/almond.webp',
-];
-
 /** Cut-out photo for an item: matched by slug, else by position. */
 function cutoutFor(item: InventoryItem, index: number): string {
-  const slug = item.products?.slug ?? '';
-  return CUTOUT_BY_SLUG[slug] ?? CUTOUT_ORDER[index % CUTOUT_ORDER.length]!;
+  return cutoutForSlug(item.products?.slug, index);
 }
 
 /** Order position: bread and pastries first, the desserts last. */
 function cutoutRank(item: InventoryItem): number {
-  const path = CUTOUT_BY_SLUG[item.products?.slug ?? ''];
-  const rank = path ? CUTOUT_ORDER.indexOf(path) : -1;
-  return rank === -1 ? CUTOUT_ORDER.length : rank;
+  return cutoutRankForSlug(item.products?.slug);
 }
 
 function minsToLabel(mins: number) {

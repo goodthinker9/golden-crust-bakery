@@ -6,6 +6,7 @@ import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { useBranches } from '@/hooks/useBranches';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
+import { cutoutForSlug } from '@/data/foodCutouts';
 import type { Product, Category } from '@/types/api';
 
 // Fallback cut-outs from pngimg.com, saved as small local WebP files.
@@ -96,7 +97,13 @@ export default function MenuPreviewSection() {
     }
   }, [displayProducts.length]);
 
-  const plateImage = activeProduct?.image_url ?? displayProducts[0]?.image_url ?? '';
+  // The plate shows a cut-out with no background, so the food looks
+  // placed on the dish. Live photos have a background, so they are
+  // swapped for the matching local cut-out.
+  const plateIndex = Math.max(0, displayProducts.findIndex((p) => p.id === activeProduct?.id));
+  const plateImage = displayProducts.length > 0
+    ? cutoutForSlug(activeProduct?.slug, plateIndex)
+    : '';
 
   function handleAdd(product: Product) {
     const branch = branches.find((b) => b.id === branchId) ?? branches[0];
@@ -248,8 +255,6 @@ export default function MenuPreviewSection() {
 
             {/* The plate */}
             <div className="mp__plate">
-              {/* soft contact shadow, so the food rests on the plate */}
-              <span className="mp__plate-shadow" aria-hidden />
               <AnimatePresence mode="wait">
                 {plateImage && (
                   <motion.img
