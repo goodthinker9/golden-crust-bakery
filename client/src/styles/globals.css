@@ -1776,17 +1776,23 @@
   text-align: center;
 }
 
+/* No panel behind the bake: a cut-out on the card, like the other sections. */
 .preorder-item__image {
+  position: relative;
   display: block;
   aspect-ratio: 1.25;
-  overflow: hidden;
-  background: var(--color-cream-50);
+  background: none;
 }
 
 .preorder-item__image img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 0.6rem 0.7rem rgb(40 23 15 / 0.14))
+          drop-shadow(0 0.15rem 0.2rem rgb(40 23 15 / 0.08));
   transition: transform 350ms ease;
 }
 

@@ -298,7 +298,9 @@
   object-fit: contain;
   animation: bake-bob 7s ease-in-out infinite;
   object-position: center bottom;
-  background: none;           /* CRITICAL — no white box behind transparent PNGs */
+  background: none;
+  mix-blend-mode: multiply; /* white bg disappears on cream — food floats */
+  /* CRITICAL — no white box behind transparent PNGs */
   display: block;
   margin: 0 auto;
   /* drop-shadow traces the FOOD shape, not a rectangular box */

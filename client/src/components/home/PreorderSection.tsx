@@ -6,6 +6,7 @@ import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeDataNotice } from '@/components/home/HomeDataNotice';
+import { cutoutForSlug } from '@/data/foodCutouts';
 import type { Product, Branch } from '@/types/api';
 
 export default function PreorderSection() {
@@ -70,7 +71,7 @@ export default function PreorderSection() {
               <HomeDataNotice message="No pastries available right now." />
             ) : (
               <div className="preorder-section__items">
-                {display.map((product) => {
+                {display.map((product, index) => {
                   const inCart = items.find((item) => item.product.id === product.id);
                   return (
                     <m.button
@@ -83,16 +84,15 @@ export default function PreorderSection() {
                       aria-label={`Add ${product.name} to the box, £${product.price.toFixed(2)}`}
                     >
                       <span className="preorder-item__image">
-                        {product.image_url ? (
-                          <img
-                            src={product.image_url}
-                            alt=""
-                            width={250}
-                            height={200}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ) : <span aria-hidden />}
+                        {/* cut-out with no background: the bake floats on the card */}
+                        <img
+                          src={cutoutForSlug(product.slug, index)}
+                          alt=""
+                          width={250}
+                          height={200}
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </span>
                       <span className="preorder-item__name">{product.name}</span>
                       <span className="preorder-item__price">
@@ -164,16 +164,14 @@ export default function PreorderSection() {
                   <ul className="preorder-box__list">
                     {items.map((item) => (
                       <li key={item.product.id}>
-                        {item.product.image_url && (
-                          <img
-                            src={item.product.image_url}
-                            alt=""
-                            width={48}
-                            height={48}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        )}
+                        <img
+                          src={cutoutForSlug(item.product.slug, 0)}
+                          alt=""
+                          width={48}
+                          height={48}
+                          loading="lazy"
+                          decoding="async"
+                        />
                         <span className="preorder-box__item-name">{item.product.name}</span>
                         <span className="preorder-box__quantity">
                           <button
