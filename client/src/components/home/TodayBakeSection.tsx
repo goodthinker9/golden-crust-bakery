@@ -90,6 +90,40 @@ const DEMO_INVENTORY: InventoryItem[] = [
   },
 ];
 
+// Live stock photos are ordinary pictures with a background. The shelf
+// shows a cut-out instead, so every product floats on the page.
+const CUTOUT_BY_SLUG: Record<string, string> = {
+  'country-sourdough': '/images/bake/sourdough.webp',
+  'seeded-rye': '/images/bake/rye.webp',
+  'focaccia-rosmarino': '/images/bake/focaccia.webp',
+  'butter-croissant': '/images/bake/croissant.webp',
+  'pain-au-chocolat': '/images/bake/chocolate.webp',
+  'almond-croissant': '/images/bake/almond.webp',
+  'choc-chip-cookie': '/images/bake/cookie.webp',
+  'cardamom-morning-bun': '/images/bake/bun.webp',
+  'lemon-elderflower': '/images/bake/tart.webp',
+  'victoria-sponge-celebration': '/images/bake/cake.webp',
+};
+
+const CUTOUT_ORDER = [
+  '/images/bake/sourdough.webp',
+  '/images/bake/croissant.webp',
+  '/images/bake/bun.webp',
+  '/images/bake/cookie.webp',
+  '/images/bake/tart.webp',
+  '/images/bake/cake.webp',
+  '/images/bake/rye.webp',
+  '/images/bake/focaccia.webp',
+  '/images/bake/chocolate.webp',
+  '/images/bake/almond.webp',
+];
+
+/** Cut-out photo for an item: matched by slug, else by position. */
+function cutoutFor(item: InventoryItem, index: number): string {
+  const slug = item.products?.slug ?? '';
+  return CUTOUT_BY_SLUG[slug] ?? CUTOUT_ORDER[index % CUTOUT_ORDER.length]!;
+}
+
 function minsToLabel(mins: number) {
   const h = Math.floor(mins / 60) + START_HOUR;
   const m2 = mins % 60;
@@ -395,7 +429,8 @@ export default function TodayBakeSection() {
                         <div className="bake-card">
                           <span className="bake-card__name">{item.products?.name ?? '—'}</span>
                           <span className="bake-card__price">
-                            £{item.products?.price.toFixed(2)} · out {readyFmt ?? '—'}
+                            £{item.products?.price.toFixed(2)}
+                            {readyFmt ? ` · out ${readyFmt}` : ''}
                           </span>
                         </div>
 
@@ -406,18 +441,14 @@ export default function TodayBakeSection() {
                             tabIndex={sold ? -1 : 0}
                             aria-label={item.products?.name}
                           >
-                            {item.products?.image_url ? (
-                              <img
-                                src={item.products.image_url}
-                                alt={item.products.name}
-                                className="bake-item__photo"
-                                loading="lazy"
-                                width={220}
-                                height={180}
-                              />
-                            ) : (
-                              <div className="bake-item__photo--placeholder" />
-                            )}
+                            <img
+                              src={cutoutFor(item, idx)}
+                              alt={item.products?.name ?? 'Bakery item'}
+                              className="bake-item__photo"
+                              loading="lazy"
+                              width={220}
+                              height={180}
+                            />
                           </Link>
 
                           {/* GONE stamp */}
