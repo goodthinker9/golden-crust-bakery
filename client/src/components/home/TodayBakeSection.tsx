@@ -3,7 +3,6 @@ import type { PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardE
 import { motion as m, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useBranches, useBranchToday } from '@/hooks/useBranches';
-import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { formatLondonTime, getLondonTimeParts, londonDateAtTime } from '@/lib/londonTime';
 import type { InventoryItem, Branch } from '@/types/api';
 
@@ -352,9 +351,12 @@ export default function TodayBakeSection() {
 
         {/* Live stock is down: keep the sample shelf on screen and say so */}
         {hardError && (
-          <div className="bake-notice">
-            <HomeDataNotice message={hardError} onRetry={retryAll} />
-          </div>
+          <p className="bake-notice">
+            {hardError}{' '}
+            <button type="button" className="bake-notice__retry" onClick={retryAll}>
+              Try again
+            </button>
+          </p>
         )}
 
         <div className="bake-stage">
@@ -384,10 +386,10 @@ export default function TodayBakeSection() {
                         key={item.id}
                         className={`bake-item ${sold ? 'bake-item--sold' : ''}`}
                         initial={{ opacity: 0, y: 24 }}
-                        whileInView={{ opacity: sold ? 0.42 : 1, y: 0 }}
+                        whileInView={{ opacity: sold ? 0.42 : 1 }}
                         viewport={{ once: true }}
                         transition={{ delay: idx * 0.08, duration: 0.45, ease: [0.19, 1, 0.22, 1] }}
-                        animate={{ opacity: sold ? 0.42 : 1 }}
+                        animate={{ opacity: sold ? 0.42 : 1, y: 0 }}
                       >
                         {/* Price notecard above photo */}
                         <div className="bake-card">

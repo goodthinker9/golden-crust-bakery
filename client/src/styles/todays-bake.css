@@ -170,7 +170,19 @@
 /* Notice when live stock cannot be reached — the sample shelf
    still shows below it. */
 .bake-notice {
-  margin-bottom: 4.5rem;
+  margin: 0 0 4.5rem;
+  font: 400 0.78rem/1.4 'DM Sans', sans-serif;
+  color: var(--color-brown-400);
+}
+
+.bake-notice__retry {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: var(--color-brown-700);
+  font: 500 0.78rem/1.4 'DM Sans', sans-serif;
+  cursor: pointer;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -205,7 +217,11 @@
   flex-direction: column;
   align-items: center;
   position: relative;
-  padding-top: 4rem;      /* space above for the notecard */
+  /* One height for every item, so the price cards line up in a row
+     while the food rests on a shared baseline. */
+  height: 21rem;
+  justify-content: flex-end;
+  padding-bottom: 1.25rem;
 }
 
 .bake-item--sold {
@@ -218,7 +234,7 @@
    ─────────────────────────────────────────────────────────── */
 .bake-card {
   position: absolute;
-  top: 0;
+  top: 0.5rem;
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 0.5rem);
@@ -261,10 +277,8 @@
 }
 
 .bake-item__photo {
-  width: auto;
-  max-width: 100%;
-  /* Same height for every product, so each one carries the same weight */
-  height: clamp(8rem, 12vw, 11rem);
+  width: 100%;
+  height: auto;
   object-fit: contain;
   object-position: center bottom;
   background: none;           /* CRITICAL — no white box behind transparent PNGs */
@@ -297,9 +311,9 @@
    ─────────────────────────────────────────────────────────── */
 .bake-item__gone {
   position: absolute;
-  top: 42%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-10deg);
+  top: 30%;
+  left: 66%;
+  transform: translate(-50%, -50%) rotate(-8deg);
   padding: 0.28rem 0.65rem;
   border: 2px dashed #c0392b;
   border-radius: 0.2rem;
