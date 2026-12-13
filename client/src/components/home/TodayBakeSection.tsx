@@ -285,12 +285,15 @@ export default function TodayBakeSection() {
     : !invLoading ? DEMO_INVENTORY : [];
   const isDemo = inventory === DEMO_INVENTORY;
 
+  // Six products on the shelf, like the reference
+  const shelfItems = inventory.slice(0, 6);
+
   const hardError = branchesError && branches.length === 0
     ? "We couldn't load today's bake. Please try again."
     : null;
 
   const selectedLabel = minsToLabel(sliderMins);
-  const availableNow  = inventory.filter(i => isAvailableAt(i, sliderMins) === 'available');
+  const availableNow  = shelfItems.filter(i => isAvailableAt(i, sliderMins) === 'available');
   const bakedToday    = inventory.reduce((t, i) => t + i.qty_baked, 0);
   const firstReady    = inventory.map(i => i.ready_at).filter((t): t is string => !!t).sort()[0];
 
@@ -409,7 +412,7 @@ export default function TodayBakeSection() {
                       </div>
                     </div>
                   ))
-                : inventory.map((item, idx) => {
+                : shelfItems.map((item, idx) => {
                     const status   = isAvailableAt(item, sliderMins);
                     const readyFmt = item.ready_at    ? formatLondonTime(new Date(item.ready_at))    : null;
                     const goneFmt  = item.sold_out_at ? formatLondonTime(new Date(item.sold_out_at)) : null;
@@ -419,11 +422,11 @@ export default function TodayBakeSection() {
                       <m.div
                         key={item.id}
                         className={`bake-item ${sold ? 'bake-item--sold' : ''}`}
-                        initial={{ opacity: 0, y: 24 }}
-                        whileInView={{ opacity: sold ? 0.42 : 1 }}
+                        initial={{ opacity: 0, y: 34, scale: 0.92 }}
+                        whileInView={{ opacity: sold ? 0.42 : 1, y: 0, scale: 1 }}
+                        whileHover={sold ? undefined : { y: -12, scale: 1.04 }}
                         viewport={{ once: true }}
-                        transition={{ delay: idx * 0.08, duration: 0.45, ease: [0.19, 1, 0.22, 1] }}
-                        animate={{ opacity: sold ? 0.42 : 1, y: 0 }}
+                        transition={{ delay: idx * 0.09, type: 'spring', stiffness: 220, damping: 22 }}
                       >
                         {/* Price notecard above photo */}
                         <div className="bake-card">
