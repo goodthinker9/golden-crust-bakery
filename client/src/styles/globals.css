@@ -411,27 +411,49 @@
   user-select: none;
 }
 
+.review-note__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 1.1rem;
+}
+
 .review-note__source {
-  font: 500 0.62rem/1.2 'DM Sans', sans-serif;
-  letter-spacing: 0.08em;
+  flex: 0 0 auto;
+  font: 500 0.58rem/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-brown-400);
 }
 
 .review-note__body {
-  font: 400 0.85rem/1.55 'Fraunces', Georgia, serif;
-  font-style: italic;
-  color: var(--color-brown-800);
+  margin: 0;
+  font: 500 0.9rem/1.42 'Fraunces', Georgia, serif;
+  color: var(--color-brown-900);
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
 }
 
 .review-note__author {
-  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: auto 0 0;
   font: 500 0.72rem/1.3 'DM Sans', sans-serif;
   color: var(--color-brown-600);
+}
+
+.review-note__author strong {
+  color: var(--color-brown-900);
+  font-weight: 700;
+}
+
+.review-note__author span {
+  font-size: 0.65rem;
+  color: var(--color-brown-500, #8b6a4e);
 }
 
 /* -- Nav shell ----------------------------------------------- */
@@ -1580,9 +1602,9 @@
 /* Customer notes keep their paper-card composition and real review content. */
 .review-notes-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: 1.4rem;
+  gap: 1.6rem 1.4rem;
   padding: 1rem 0;
 }
 
@@ -1646,7 +1668,9 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  margin-top: 0.35rem;
+  margin-top: 0.7rem;
+  border-top: 1px dashed rgb(199 160 60 / 0.55);
+  padding-top: 0.55rem;
   border-top: 1px dotted var(--color-gold-500);
   padding: 0.45rem 0.55rem;
   background: rgb(244 234 216 / 0.76);
@@ -1657,7 +1681,6 @@
   height: 2.5rem;
   flex: 0 0 auto;
   object-fit: contain;
-  mix-blend-mode: multiply;
   filter: drop-shadow(0 0.2rem 0.2rem rgb(40 23 15 / 0.12));
 }
 
