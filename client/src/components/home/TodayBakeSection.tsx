@@ -12,9 +12,10 @@ const END_HOUR   = 12;
 const TOTAL_MINS = (END_HOUR - START_HOUR) * 60;
 const STEP       = 5;
 
-// ── DEMO items — real transparent PNGs from pngimg.com ───────
-// These images have genuine transparent backgrounds — the food
-// floats directly on the page with zero white box around it.
+// ── DEMO items ───────────────────────────────────────────────
+// Cut-out photos from pngimg.com (transparent PNG), saved once as
+// small local WebP files in /images/bake so the section stays light.
+// The food floats directly on the page — no white box behind it.
 const DEMO_INVENTORY: InventoryItem[] = [
   {
     id: 'd1', branch_id: 'demo', product_id: 'p1',
@@ -24,8 +25,7 @@ const DEMO_INVENTORY: InventoryItem[] = [
     sold_out_at: new Date(new Date().setHours(8, 30, 0, 0)).toISOString(),
     products: {
       id: 'p1', name: 'Country sourdough', slug: 'country-sourdough', price: 6.50,
-      // Round dark sourdough loaf, genuine transparent PNG
-      image_url: 'https://pngimg.com/uploads/bread/bread_PNG2263.png',
+      image_url: '/images/bake/sourdough.webp',
       allergens: ['gluten'], tags: [], is_vegan: false,
     },
   },
@@ -37,8 +37,7 @@ const DEMO_INVENTORY: InventoryItem[] = [
     sold_out_at: null,
     products: {
       id: 'p2', name: 'Butter croissant', slug: 'butter-croissant', price: 3.20,
-      // Classic croissant, transparent PNG from pngimg.com
-      image_url: 'https://pngimg.com/uploads/croissant/croissant_PNG46700.png',
+      image_url: '/images/bake/croissant.webp',
       allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
     },
   },
@@ -50,8 +49,7 @@ const DEMO_INVENTORY: InventoryItem[] = [
     sold_out_at: null,
     products: {
       id: 'p3', name: 'Cardamom bun', slug: 'cardamom-morning-bun', price: 3.50,
-      // Sesame-topped bun, transparent PNG
-      image_url: 'https://pngimg.com/uploads/bun/bun_PNG13725.png',
+      image_url: '/images/bake/bun.webp',
       allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
     },
   },
@@ -63,8 +61,7 @@ const DEMO_INVENTORY: InventoryItem[] = [
     sold_out_at: null,
     products: {
       id: 'p4', name: 'Sea salt cookie', slug: 'choc-chip-cookie', price: 2.80,
-      // Single chocolate chip cookie, transparent PNG
-      image_url: 'https://pngimg.com/uploads/cookie/cookie_PNG13676.png',
+      image_url: '/images/bake/cookie.webp',
       allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
     },
   },
@@ -76,8 +73,7 @@ const DEMO_INVENTORY: InventoryItem[] = [
     sold_out_at: null,
     products: {
       id: 'p5', name: 'Lemon meringue tart', slug: 'lemon-elderflower', price: 5.50,
-      // Almond croissant / pastry as stand-in for tart
-      image_url: 'https://pngimg.com/uploads/croissant/croissant_PNG46665.png',
+      image_url: '/images/bake/tart.webp',
       allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
     },
   },
@@ -89,8 +85,7 @@ const DEMO_INVENTORY: InventoryItem[] = [
     sold_out_at: null,
     products: {
       id: 'p6', name: 'Strawberry layer cake', slug: 'victoria-sponge-celebration', price: 6.80,
-      // Cake slice with strawberry, transparent PNG
-      image_url: 'https://pngimg.com/uploads/cake/cake_PNG96960.png',
+      image_url: '/images/bake/cake.webp',
       allergens: ['gluten', 'dairy', 'eggs'], tags: [], is_vegan: false,
     },
   },
@@ -113,6 +108,10 @@ function isAvailableAt(item: InventoryItem, selectedMins: number): 'available' |
 }
 
 const COUNT_WORDS = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+
+// The gold line starts a little above the shelf so the circle sits
+// clear of the price cards, like the reference.
+const LINE_LIFT = 56;
 
 // ── Timeline slider component ─────────────────────────────────
 function TimelineSlider({
@@ -157,6 +156,8 @@ function TimelineSlider({
     label: `${String(START_HOUR + i).padStart(2, '0')}:00`,
     pct: (i / (hourCount - 1)) * 100,
     isOpen: (START_HOUR + i) === 7,
+    // Narrow screens print only every other hour, so labels do not collide
+    minor: i % 2 === 1,
   }));
 
   return (
@@ -180,21 +181,22 @@ function TimelineSlider({
       {/* Horizontal line */}
       <div className="bake-track__line" />
 
-      {/* Vertical gold line from thumb, going up through the shelf */}
-      <div
-        className="bake-track__vline"
-        style={{
-          left: `${pct}%`,
-          top: `calc(0.6rem - ${shelfHeight}px)`,
-          height: `${shelfHeight}px`,
-        }}
-      />
+      {/* Cursor: gold circle at the top of the line, line runs down to the axis */}
+      <div className="bake-track__cursor" style={{ left: `${pct}%` }}>
+        <div className="bake-track__vline" style={{ height: `${shelfHeight + LINE_LIFT}px` }} />
+        <m.div
+          className="bake-track__thumb"
+          style={{ top: `${-(shelfHeight + LINE_LIFT)}px` }}
+          whileHover={{ scale: 1.2 }}
+          whileTap={{ scale: 0.9 }}
+        />
+      </div>
 
       {/* Hour ticks */}
       {ticks.map((tick) => (
         <div
           key={tick.label}
-          className={`bake-track__tick ${tick.isOpen ? 'bake-track__tick--open' : ''}`}
+          className={`bake-track__tick ${tick.isOpen ? 'bake-track__tick--open' : ''} ${tick.minor ? 'bake-track__tick--minor' : ''}`}
           style={{ left: `${tick.pct}%` }}
         >
           <span className="bake-track__tick-label">
@@ -203,16 +205,11 @@ function TimelineSlider({
         </div>
       ))}
 
-      {/* Gold thumb */}
-      <m.div
-        className="bake-track__thumb"
-        style={{ left: `${pct}%` }}
-        whileHover={{ scale: 1.2 }}
-        whileTap={{ scale: 0.9 }}
-      />
-
-      {/* Dark drag pill below thumb */}
-      <div className="bake-track__pill" style={{ left: `${pct}%` }}>
+      {/* Dark drag pill below the axis — kept inside the track at the ends */}
+      <div
+        className="bake-track__pill"
+        style={{ left: `clamp(5.5rem, ${pct}%, calc(100% - 5.5rem))` }}
+      >
         You come at {selectedLabel} · drag
       </div>
     </div>
@@ -305,7 +302,7 @@ export default function TodayBakeSection() {
               </span>
 
               {/* Line 2: "Five are left." — gold, yellow marker bar beneath */}
-              {!isLoading && !hardError && (
+              {!isLoading && (
                 <m.span
                   key={countPhrase}
                   initial={{ opacity: 0.3, y: 6 }}
@@ -353,10 +350,14 @@ export default function TodayBakeSection() {
           </div>
         )}
 
-        {hardError ? (
-          <HomeDataNotice message={hardError} onRetry={retryAll} />
-        ) : (
-          <div className="bake-stage">
+        {/* Live stock is down: keep the sample shelf on screen and say so */}
+        {hardError && (
+          <div className="bake-notice">
+            <HomeDataNotice message={hardError} onRetry={retryAll} />
+          </div>
+        )}
+
+        <div className="bake-stage">
 
             {/* ── Product shelf ── */}
             <div ref={shelfRef} className="bake-shelf" aria-live="polite">
@@ -440,14 +441,12 @@ export default function TodayBakeSection() {
             </div>
 
             {/* ── Timeline slider ── */}
-            <TimelineSlider
-              value={sliderMins}
-              onChange={setSliderMins}
-              shelfHeight={shelfHeight}
-            />
-
-          </div>
-        )}
+          <TimelineSlider
+            value={sliderMins}
+            onChange={setSliderMins}
+            shelfHeight={shelfHeight}
+          />
+        </div>
       </div>
     </section>
   );

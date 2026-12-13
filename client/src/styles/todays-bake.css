@@ -167,6 +167,12 @@
   color: var(--color-cream-50);
 }
 
+/* Notice when live stock cannot be reached — the sample shelf
+   still shows below it. */
+.bake-notice {
+  margin-bottom: 4.5rem;
+}
+
 /* ═══════════════════════════════════════════════════════════
    Stage: the shelf + slider live here
    ═══════════════════════════════════════════════════════════ */
@@ -180,10 +186,10 @@
   align-items: flex-end;          /* products sit on a shared baseline */
   gap: 0;
   min-height: 22rem;
-  overflow-x: auto;
-  overflow-y: visible;
+  /* Cut-outs and their shadows must not be clipped at the shelf edge */
+  overflow: visible;
   scrollbar-width: none;
-  padding-bottom: 0;
+  padding-bottom: 1.5rem;
   position: relative;
 }
 
@@ -202,11 +208,6 @@
   padding-top: 4rem;      /* space above for the notecard */
 }
 
-/* Even items pushed up slightly — alternating rhythm from reference */
-.bake-item:nth-child(even) {
-  margin-bottom: 2.5rem;
-}
-
 .bake-item--sold {
   opacity: 0.42;
   filter: grayscale(0.3);
@@ -223,9 +224,9 @@
   width: calc(100% - 0.5rem);
   max-width: 11rem;
   padding: 0.55rem 0.7rem 0.45rem;
-  border: 1px solid rgb(40 23 15 / 0.18);
-  border-bottom: 1.5px dashed rgb(40 23 15 / 0.3);
-  border-radius: 0.4rem 0.4rem 0 0;
+  border: 1px solid rgb(40 23 15 / 0.14);
+  border-top: 1.5px dotted rgb(40 23 15 / 0.4);
+  border-radius: 0.25rem;
   background: #fff;
   box-shadow: 0 1px 6px rgb(40 23 15 / 0.06);
   pointer-events: none;
@@ -260,9 +261,10 @@
 }
 
 .bake-item__photo {
-  width: 90%;
-  max-width: 11rem;
-  height: clamp(8rem, 13vw, 11.5rem);
+  width: auto;
+  max-width: 100%;
+  /* Same height for every product, so each one carries the same weight */
+  height: clamp(8rem, 12vw, 11rem);
   object-fit: contain;
   object-position: center bottom;
   background: none;           /* CRITICAL — no white box behind transparent PNGs */
@@ -367,13 +369,13 @@
   font-weight: 600;
 }
 
-/* Gold circle thumb — large, sits on the line */
+/* Gold circle thumb — sits at the top of the line, above the shelf */
 .bake-track__thumb {
   position: absolute;
-  top: 0;
-  transform: translate(-50%, -0.15rem);
-  width: 1.4rem;
-  height: 1.4rem;
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   background: var(--color-gold-500);
   border: 2.5px solid var(--color-cream-50);
@@ -386,15 +388,26 @@
   cursor: grabbing;
 }
 
-/* Vertical gold line from thumb UPWARD through the products */
+/* Cursor group — one element at the chosen time, so the thumb and
+   the gold line always stay on the same x position. */
+.bake-track__cursor {
+  position: absolute;
+  top: 0.55rem;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Vertical gold line from the thumb DOWN to the axis */
 .bake-track__vline {
   position: absolute;
-  top: 0.6rem;
+  bottom: 0;
+  left: 0;
   width: 1.5px;
   background: var(--color-gold-500);
   transform: translateX(-50%);
   pointer-events: none;
-  z-index: 1;
   /* Height is set inline from JS = shelf height */
 }
 
@@ -427,14 +440,17 @@
     font-size: clamp(2.5rem, 11vw, 4rem);
   }
 
+  /* Below this width the six products scroll sideways */
+  .bake-shelf {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
   .bake-item {
     min-width: clamp(8rem, 40vw, 11rem);
     flex: 0 0 clamp(8rem, 40vw, 11rem);
   }
 
-  .bake-item:nth-child(even) {
-    margin-bottom: 1.5rem;
-  }
 }
 
 @media (max-width: 500px) {
@@ -449,5 +465,14 @@
   .bake-item {
     min-width: clamp(7.5rem, 44vw, 10rem);
     flex: 0 0 clamp(7.5rem, 44vw, 10rem);
+  }
+
+  /* Only every other hour is labelled, so the numbers stay readable */
+  .bake-track__tick--minor .bake-track__tick-label {
+    display: none;
+  }
+
+  .bake-track__tick-label {
+    font-size: 0.56rem;
   }
 }
