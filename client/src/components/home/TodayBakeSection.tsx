@@ -124,6 +124,13 @@ function cutoutFor(item: InventoryItem, index: number): string {
   return CUTOUT_BY_SLUG[slug] ?? CUTOUT_ORDER[index % CUTOUT_ORDER.length]!;
 }
 
+/** Order position: bread and pastries first, the desserts last. */
+function cutoutRank(item: InventoryItem): number {
+  const path = CUTOUT_BY_SLUG[item.products?.slug ?? ''];
+  const rank = path ? CUTOUT_ORDER.indexOf(path) : -1;
+  return rank === -1 ? CUTOUT_ORDER.length : rank;
+}
+
 function minsToLabel(mins: number) {
   const h = Math.floor(mins / 60) + START_HOUR;
   const m2 = mins % 60;
@@ -285,8 +292,9 @@ export default function TodayBakeSection() {
     : !invLoading ? DEMO_INVENTORY : [];
   const isDemo = inventory === DEMO_INVENTORY;
 
-  // Six products on the shelf, like the reference
-  const shelfItems = inventory.slice(0, 6);
+  // Six products on the shelf, like the reference: bread and pastries
+  // first, the tart and the cake last.
+  const shelfItems = [...inventory].sort((a, b) => cutoutRank(a) - cutoutRank(b)).slice(0, 6);
 
   const hardError = branchesError && branches.length === 0
     ? "We couldn't load today's bake. Please try again."
@@ -417,11 +425,12 @@ export default function TodayBakeSection() {
                     const readyFmt = item.ready_at    ? formatLondonTime(new Date(item.ready_at))    : null;
                     const goneFmt  = item.sold_out_at ? formatLondonTime(new Date(item.sold_out_at)) : null;
                     const sold     = status === 'sold-out';
+                    const waiting  = status === 'not-ready';
 
                     return (
                       <m.div
                         key={item.id}
-                        className={`bake-item ${sold ? 'bake-item--sold' : ''}`}
+                        className={`bake-item ${sold ? 'bake-item--sold' : ''} ${waiting ? 'bake-item--waiting' : ''}`}
                         initial={{ opacity: 0, y: 34, scale: 0.92 }}
                         whileInView={{ opacity: sold ? 0.42 : 1, y: 0, scale: 1 }}
                         whileHover={sold ? undefined : { y: -12, scale: 1.04 }}
@@ -432,8 +441,9 @@ export default function TodayBakeSection() {
                         <div className="bake-card">
                           <span className="bake-card__name">{item.products?.name ?? '—'}</span>
                           <span className="bake-card__price">
-                            £{item.products?.price.toFixed(2)}
-                            {readyFmt ? ` · out ${readyFmt}` : ''}
+                            {waiting && readyFmt
+                              ? `In the oven · out ${readyFmt}`
+                              : <>£{item.products?.price.toFixed(2)}{readyFmt ? ` · out ${readyFmt}` : ''}</>}
                           </span>
                         </div>
 

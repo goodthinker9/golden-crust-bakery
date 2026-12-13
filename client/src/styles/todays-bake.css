@@ -212,7 +212,7 @@
 /* Each item shares the row width, whatever the number of products */
 .bake-item {
   flex: 1 1 0;
-  min-width: clamp(7.5rem, 12vw, 10rem);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -227,6 +227,19 @@
 .bake-item--sold {
   opacity: 0.42;
   filter: grayscale(0.3);
+}
+
+/* Not out of the oven yet at the chosen time: grey the food, keep the
+   card readable so the time is clear. Both go back to normal as soon as
+   the line moves past the ready time. */
+.bake-item--waiting .bake-item__photo {
+  opacity: 0.55;
+  filter: grayscale(1) drop-shadow(0 1.8rem 1.5rem rgb(40 23 15 / 0.12))
+          drop-shadow(0 0.3rem 0.5rem rgb(40 23 15 / 0.06));
+}
+
+.bake-item--waiting .bake-card {
+  opacity: 0.75;
 }
 
 /* ── Price notecard ─────────────────────────────────────────
