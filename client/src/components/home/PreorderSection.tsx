@@ -81,7 +81,6 @@ export default function PreorderSection() {
                       className="preorder-item"
                       whileHover={{ y: -3 }}
                       whileTap={{ scale: 0.98 }}
-                      aria-label={`Add ${product.name} to the box, £${product.price.toFixed(2)}`}
                     >
                       <span className="preorder-item__image">
                         {/* cut-out with no background: the bake floats on the card */}

@@ -75,7 +75,7 @@ export default function CakesPreviewSection() {
                     onClick={() => handleCakeSelect(cake)}
                     aria-pressed={activeCake?.id === cake.id}
                     className={`group flex items-baseline gap-3 py-5 text-left w-full transition-colors ${
-                      activeCake?.id === cake.id ? 'text-accent' : 'hover:text-accent'
+                      activeCake?.id === cake.id ? 'text-accent-ink' : 'hover:text-accent-ink'
                     }`}
                   >
                     <span className="font-sans text-xs tabular-nums text-text-muted w-5 shrink-0">

@@ -81,7 +81,7 @@ export function CartDrawer() {
                         <div className="flex items-center gap-2 mt-2">
                           <button
                             onClick={() => updateQty(item.product.id, item.quantity - 1)}
-                            className="w-6 h-6 rounded-full border border-border flex items-center justify-center text-sm text-text-muted hover:border-accent hover:text-accent transition-colors"
+                            className="w-6 h-6 rounded-full border border-border flex items-center justify-center text-sm text-text-muted hover:border-accent hover:text-accent-ink transition-colors"
                             aria-label="Decrease quantity"
                           >
                             −
@@ -89,7 +89,7 @@ export function CartDrawer() {
                           <span className="text-sm font-medium tabular-nums">{item.quantity}</span>
                           <button
                             onClick={() => updateQty(item.product.id, item.quantity + 1)}
-                            className="w-6 h-6 rounded-full border border-border flex items-center justify-center text-sm text-text-muted hover:border-accent hover:text-accent transition-colors"
+                            className="w-6 h-6 rounded-full border border-border flex items-center justify-center text-sm text-text-muted hover:border-accent hover:text-accent-ink transition-colors"
                             aria-label="Increase quantity"
                           >
                             +

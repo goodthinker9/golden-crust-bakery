@@ -235,7 +235,8 @@
 /* "out of the oven 6:40" in amber */
 .mp__row-time {
   font: 400 0.68rem/1 'DM Sans', sans-serif;
-  color: #b8902a;
+  /* Deep amber: 4.9:1 on cream at this small size. */
+  color: #856012;
 }
 
 /* Chips: LAST FEW / NEW / VEGAN */
@@ -249,7 +250,7 @@
   text-transform: uppercase;
 }
 
-.mp__tag--lastfew { color: #c05621; border-color: #c05621; }
+.mp__tag--lastfew { color: #9a3d10; border-color: #9a3d10; }
 .mp__tag--new     { color: #1a7a4a; border-color: #1a7a4a; }
 .mp__tag--vegan   { color: #2d6a2d; border-color: #2d6a2d; }
 

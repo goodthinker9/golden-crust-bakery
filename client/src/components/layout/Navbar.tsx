@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { m, AnimatePresence } from 'framer-motion';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/store/cartStore';
 import { CartDrawer } from '@/components/cart/CartDrawer';
@@ -20,6 +20,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -28,10 +29,28 @@ export function Navbar() {
   const { data: branches = [], isError: branchesError } = useBranches();
   const count = itemCount();
   const navigate = useNavigate();
+  const location = useLocation();
+  const prefersReducedMotion = useReducedMotion();
   const featuredBranch = branches[0];
+  // The coffee page opens on a dark photograph, so the clear bar needs light text.
+  const overDarkHero = location.pathname === '/coffee' && !scrolled;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
+    let lastY = window.scrollY;
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 32);
+
+      // Move the bar out of the way going down, back into view going up.
+      if (y < 96) setNavHidden(false);
+      else if (y > lastY + 8) setNavHidden(true);
+      else if (y < lastY - 8) setNavHidden(false);
+
+      lastY = y;
+    };
+
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -64,12 +83,22 @@ export function Navbar() {
 
   return (
     <>
-      <header className="pointer-events-none fixed left-0 right-0 top-3 z-40 px-3">
-        <nav className={clsx('nav-shell pointer-events-auto', scrolled && 'is-scrolled')}>
+      <m.header
+        className="pointer-events-none fixed left-0 right-0 top-3 z-40 px-3"
+        animate={prefersReducedMotion ? undefined : { y: navHidden && !menuOpen && !megaOpen ? -96 : 0 }}
+        transition={{ duration: 0.45, ease: [0.19, 1, 0.22, 1] }}
+      >
+        <nav
+          className={clsx(
+            'nav-shell pointer-events-auto',
+            scrolled && 'is-scrolled',
+            overDarkHero && 'nav-shell--on-dark'
+          )}
+        >
           {/* Logo */}
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2 font-display text-xl font-bold tracking-tight text-text-primary transition-colors hover:text-accent"
+            className="flex shrink-0 items-center gap-2 font-display text-xl font-bold tracking-tight text-text-primary transition-colors hover:text-accent-ink"
           >
             <span className="brand-mark" aria-hidden>✦</span>
             <span>Golden Crust</span>
@@ -89,7 +118,7 @@ export function Navbar() {
                   clsx(
                     'px-3 py-2 rounded-full text-sm font-sans font-medium transition-colors duration-150',
                     isActive
-                      ? 'text-accent'
+                      ? 'text-accent-ink'
                       : 'text-text-secondary hover:text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800'
                   )
                 }
@@ -106,7 +135,7 @@ export function Navbar() {
                     clsx(
                       'px-3 py-2 rounded-full text-sm font-sans font-medium transition-colors duration-150',
                       isActive
-                        ? 'text-accent'
+                        ? 'text-accent-ink'
                         : 'text-text-secondary hover:text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800'
                     )
                   }
@@ -121,7 +150,7 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-3">
             {/* Today's opening hours */}
             {featuredBranch ? (
-              <span className="hidden lg:inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted tabular-nums">
+              <span className="nav-shell__hours hidden lg:inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 py-2 text-xs font-sans text-text-muted tabular-nums">
                 <span className={`h-2 w-2 rounded-full ${isLondonTimeOpen(featuredBranch.opens_at, featuredBranch.closes_at, now) ? 'bg-emerald-500' : 'bg-brown-400'}`} aria-hidden />
                 {isLondonTimeOpen(featuredBranch.opens_at, featuredBranch.closes_at, now)
                   ? `Open · until ${featuredBranch.closes_at.slice(0, 5)}`
@@ -138,7 +167,7 @@ export function Navbar() {
                 {isStaff && (
                   <Link
                     to="/admin"
-                    className="text-sm font-sans font-medium text-accent hover:underline"
+                    className="text-sm font-sans font-medium text-accent-ink hover:underline"
                   >
                     Dashboard
                   </Link>
@@ -163,7 +192,7 @@ export function Navbar() {
             )}
 
             <Link to="/order" className="shrink-0 whitespace-nowrap">
-              <Button size="sm" magnetic className="whitespace-nowrap">Order now</Button>
+              <Button size="sm" magnetic className="nav-shell__cta whitespace-nowrap">Order now</Button>
             </Link>
 
             {/* Cart button */}
@@ -206,7 +235,7 @@ export function Navbar() {
             </span>
           </button>
         </nav>
-      </header>
+      </m.header>
 
       {/* Mobile full-screen navigation */}
       <AnimatePresence>
@@ -229,7 +258,7 @@ export function Navbar() {
                     className={({ isActive }) =>
                       clsx(
                         'rounded-xl px-2 py-2 font-display text-4xl leading-tight transition-colors',
-                        isActive ? 'text-accent' : 'text-text-primary hover:text-accent'
+                        isActive ? 'text-accent-ink' : 'text-text-primary hover:text-accent-ink'
                       )
                     }
                   >
@@ -257,7 +286,7 @@ export function Navbar() {
                 {user ? (
                   <div className="flex items-center justify-center gap-4 text-sm">
                     {isStaff && (
-                      <Link to="/admin" onClick={() => setMenuOpen(false)} className="font-medium text-accent">Dashboard</Link>
+                      <Link to="/admin" onClick={() => setMenuOpen(false)} className="font-medium text-accent-ink">Dashboard</Link>
                     )}
                     <Link to="/account" onClick={() => setMenuOpen(false)} className="text-text-secondary">Account</Link>
                     <button onClick={handleSignOut} className="text-text-muted">Sign out</button>

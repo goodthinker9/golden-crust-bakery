@@ -34,7 +34,7 @@ export function Accordion({ items, allowMultiple = false, className }: Accordion
           <div key={item.id}>
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-4 py-5 text-left font-sans font-medium text-text-primary hover:text-accent transition-colors duration-150"
+              className="flex w-full items-center justify-between gap-4 py-5 text-left font-sans font-medium text-text-primary hover:text-accent-ink transition-colors duration-150"
               onClick={() => toggle(item.id)}
               aria-expanded={isOpen}
             >

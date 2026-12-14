@@ -92,7 +92,7 @@ function cardRotation(index: number) {
 
 function StarRating({ rating }: { rating: number }) {
   return (
-    <div className="flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    <div className="flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <span key={i} className={`text-xs ${i < rating ? 'text-gold-500' : 'text-cream-200'}`} aria-hidden>
           ★

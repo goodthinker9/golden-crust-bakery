@@ -82,10 +82,10 @@ export default function FaqSection() {
           </p>
           <div className="faq-section__art">
             <m.img
-              src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80"
+              src="/images/coffee-counter.webp"
               alt="Coffee prepared for the morning"
-              width={800}
-              height={600}
+              width={600}
+              height={720}
               loading="lazy"
               decoding="async"
               initial={{ opacity: 0, y: 18 }}

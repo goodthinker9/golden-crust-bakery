@@ -43,7 +43,7 @@ export default function CakeItemPage() {
 
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <LazyImage
-            src={cake.image_url ?? 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&q=80'}
+            src={cake.image_url ?? '/images/cakes/cake-strawberry-layer.webp'}
             alt={cake.name}
             width={800}
             height={600}

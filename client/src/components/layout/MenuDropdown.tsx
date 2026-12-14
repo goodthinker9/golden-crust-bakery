@@ -4,12 +4,12 @@ import { useCategories, useProducts } from '@/hooks/useProducts';
 import { useBranchToday } from '@/hooks/useBranches';
 import type { Category, Product, InventoryItem } from '@/types/api';
 
-// Fallback transparent PNGs for "On the counter today" when no Supabase data
+// Fallback cut-outs for "On the counter today" when no Supabase data
 const DEMO_COUNTER = [
-  { name: 'Butter croissant', price: 3.20, slug: 'butter-croissant', image: 'https://pngimg.com/uploads/croissant/croissant_PNG46700.png' },
-  { name: 'Cardamom bun', price: 3.50, slug: 'cardamom-morning-bun', image: 'https://pngimg.com/uploads/bun/bun_PNG13725.png' },
-  { name: 'Country sourdough', price: 6.50, slug: 'country-sourdough', image: 'https://pngimg.com/uploads/bread/bread_PNG2314.png' },
-  { name: 'Strawberry layer cake', price: 6.80, slug: 'victoria-sponge-celebration', image: 'https://pngimg.com/uploads/cake/cake_PNG96960.png' },
+  { name: 'Butter croissant', price: 3.20, slug: 'butter-croissant', image: '/images/bake/croissant.webp' },
+  { name: 'Cardamom bun', price: 3.50, slug: 'cardamom-morning-bun', image: '/images/bake/bun.webp' },
+  { name: 'Country sourdough', price: 6.50, slug: 'country-sourdough', image: '/images/bake/sourdough.webp' },
+  { name: 'Strawberry layer cake', price: 6.80, slug: 'victoria-sponge-celebration', image: '/images/bake/cake.webp' },
 ];
 
 export function MenuDropdown({ open, onClose }: { open: boolean; onClose: () => void }) {

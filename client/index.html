@@ -13,12 +13,6 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
-    <!-- Preconnect / dns-prefetch for external image hosts used by the site -->
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-    <link rel="dns-prefetch" href="https://images.unsplash.com" />
-    <link rel="preconnect" href="https://pngimg.com" crossorigin />
-    <link rel="dns-prefetch" href="https://pngimg.com" />
-
     <!-- Local font preload — prevents FOUT on first paint -->
     <link
       rel="preload"
@@ -28,12 +22,24 @@
       crossorigin
     />
 
-    <!-- Hero backdrop image — the first image HeroSection renders.
-         Must match its URL and size exactly (w=1600) or the preload is wasted. -->
+    <!-- Hero backdrop — the largest image above the fold, so it is the LCP.
+         Must match the URL HeroSection uses or the preload is wasted. -->
     <link
       rel="preload"
       as="image"
-      href="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600&q=75"
+      href="/images/hero-backdrop.webp"
+      type="image/webp"
+      fetchpriority="high"
+    />
+
+    <!-- Hero cut-out — the mobile LCP element, inside the h1. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero-croissant.webp"
+      imagesrcset="/images/hero-croissant-480.webp 480w, /images/hero-croissant.webp 817w"
+      imagesizes="(max-width: 480px) 70vw, (max-width: 900px) 40vw, 817px"
+      type="image/webp"
       fetchpriority="high"
     />
 

@@ -405,7 +405,8 @@
   display: block;
   margin-top: 0.3rem;
   font: 400 0.62rem/1 'DM Sans', sans-serif;
-  color: var(--color-brown-400);
+  /* Darker than brown-400: small text needs 4.5:1 on the cream page. */
+  color: #7a5a40;
   white-space: nowrap;
 }
 

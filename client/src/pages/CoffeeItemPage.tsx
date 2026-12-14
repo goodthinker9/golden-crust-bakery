@@ -40,7 +40,7 @@ export default function CoffeeItemPage() {
 
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <LazyImage
-            src={coffee.image_url ?? 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80'}
+            src={coffee.image_url ?? '/images/coffee/cup.webp'}
             alt={coffee.name}
             width={800}
             height={800}

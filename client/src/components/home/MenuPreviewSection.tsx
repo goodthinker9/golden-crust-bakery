@@ -9,7 +9,7 @@ import { HomeDataNotice } from '@/components/home/HomeDataNotice';
 import { cutoutForSlug } from '@/data/foodCutouts';
 import type { Product, Category } from '@/types/api';
 
-// Fallback cut-outs from pngimg.com, saved as small local WebP files.
+// Fallback cut-outs, saved as small local WebP files.
 // Each one is transparent, so the food sits on the plate, not in a box.
 const FALLBACK_PRODUCTS: Product[] = [
   {
@@ -238,7 +238,7 @@ export default function MenuPreviewSection() {
                           {/* + Add button (shown on hover) */}
                           <button
                             onClick={(e) => { e.stopPropagation(); handleAdd(product); }}
-                            className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium text-accent ml-3 self-start mt-0.5"
+                            className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium text-accent-ink ml-3 self-start mt-0.5"
                             aria-label={`Add ${product.name}`}
                           >
                             + Add

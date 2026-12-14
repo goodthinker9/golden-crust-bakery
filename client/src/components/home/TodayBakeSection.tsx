@@ -13,7 +13,7 @@ const TOTAL_MINS = (END_HOUR - START_HOUR) * 60;
 const STEP       = 5;
 
 // ── DEMO items ───────────────────────────────────────────────
-// Cut-out photos from pngimg.com (transparent PNG), saved once as
+// Cut-out photos, saved once as
 // small local WebP files in /images/bake so the section stays light.
 // The food floats directly on the page — no white box behind it.
 const DEMO_INVENTORY: InventoryItem[] = [

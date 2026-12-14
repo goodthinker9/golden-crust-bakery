@@ -13,7 +13,17 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:4000',
+        target: 'http://127.0.0.1:4000',
+        changeOrigin: true,
+      },
+    },
+  },
+  // Same-origin API in the production preview too, so the browser never
+  // makes a cross-origin request that the API has to allow.
+  preview: {
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:4000',
         changeOrigin: true,
       },
     },

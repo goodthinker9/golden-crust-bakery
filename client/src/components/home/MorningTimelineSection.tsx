@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion as m, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 
-// Cut-out photos from pngimg.com, saved small and transparent.
+// Cut-out photos, saved small and transparent.
 // The food floats outside the frame with no background behind it.
 const FLOAT_SOURDOUGH = '/images/bake/sourdough.webp';
 const FLOAT_BUN = '/images/bake/bun.webp';
@@ -14,7 +14,9 @@ const STEPS = [
     title: 'The oven goes on',
     body: 'Elin is in before the trams run. The stone deck needs an hour to reach 250 degrees.',
     note: 'First loaf in at 04:50',
-    image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1600&q=80',
+    image: '/images/bread-table.webp',
+    imageWidth: 600,
+    imageHeight: 400,
     floatPng: FLOAT_SOURDOUGH,
   },
   {
@@ -22,7 +24,9 @@ const STEPS = [
     title: 'Shaping',
     body: 'The croissant dough comes out of the fridge. Final fold, final chill, final cut.',
     note: '412 buns tied this morning',
-    image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1600&q=80',
+    image: '/images/bread-loaves.webp',
+    imageWidth: 600,
+    imageHeight: 400,
     floatPng: FLOAT_BUN,
   },
   {
@@ -30,7 +34,9 @@ const STEPS = [
     title: 'Out of the oven',
     body: 'The croissants hit 06:00. By 06:10 the smell reaches the street. We test one before anything leaves the kitchen.',
     note: 'Do not cut the bread yet',
-    image: 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1600&q=80',
+    image: '/images/pastries.webp',
+    imageWidth: 600,
+    imageHeight: 400,
     floatPng: FLOAT_CROISSANT,
   },
   {
@@ -38,7 +44,9 @@ const STEPS = [
     title: 'Doors open',
     body: "The counter is laid. The filter is ready. The first customer is usually someone who's been waiting outside since 06:50.",
     note: 'See you at the counter',
-    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80',
+    image: '/images/coffee-counter.webp',
+    imageWidth: 600,
+    imageHeight: 720,
     floatPng: FLOAT_COOKIE,
   },
 ];
@@ -121,8 +129,8 @@ function TimelineImage({
         className="tl-photo"
         loading="lazy"
         decoding="async"
-        width={1600}
-        height={1067}
+        width={STEPS[index].imageWidth}
+        height={STEPS[index].imageHeight}
       />
       <div className="baker-note">
         <p className="baker-note__label">Baker&apos;s note</p>
@@ -252,8 +260,8 @@ function MobileTimeline() {
               alt={step.title}
               className="tl-mobile__photo"
               loading="lazy"
-              width={1600}
-              height={1067}
+              width={step.imageWidth}
+              height={step.imageHeight}
             />
             <div className="baker-note">
               <p className="baker-note__label">Baker&apos;s note</p>

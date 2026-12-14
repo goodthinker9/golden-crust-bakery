@@ -95,7 +95,7 @@ export default function MenuItemPage() {
           {/* Image */}
           <m.div variants={fadeUp} initial="hidden" animate="visible">
             <LazyImage
-              src={product.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=80'}
+              src={product.image_url ?? '/images/bake/sourdough.webp'}
               alt={product.name}
               width={800}
               height={800}
@@ -158,7 +158,7 @@ export default function MenuItemPage() {
               {relatedItems.map((p) => (
                 <Link key={p.id} to={`/menu/${p.slug}`} className="group">
                   <LazyImage
-                    src={p.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=70'}
+                    src={p.image_url ?? '/images/bake/croissant.webp'}
                     alt={p.name}
                     width={400}
                     height={400}

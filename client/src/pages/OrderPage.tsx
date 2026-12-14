@@ -286,7 +286,7 @@ function StepItems({
                   aria-label={`${inOrder ? 'Remove' : 'Select'} ${product.name}`}
                 >
                   <LazyImage
-                    src={product.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=70'}
+                    src={product.image_url ?? '/images/bake/cookie.webp'}
                     alt={product.name}
                     width={400}
                     height={300}
@@ -630,7 +630,7 @@ export default function OrderPage() {
         eyebrow="Pre-order"
         title={<>Your morning,<br /><em>beautifully sorted.</em></>}
         description="Choose your bakery, pickup day and the bakes you want us to save. We'll have them ready when you arrive."
-        image="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1400&q=85"
+        image="/images/bread-loaves.webp"
         imageAlt="Fresh loaves of bread from the bakery"
         stamp="Choose a pickup time"
         stampDetail="We'll have your order ready"

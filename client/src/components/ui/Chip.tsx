@@ -13,7 +13,7 @@ const variantClasses: Record<ChipVariant, string> = {
   default: 'bg-cream-100 text-brown-800 dark:bg-brown-800 dark:text-cream-100',
   gold:    'bg-gold-300/30 text-brown-700 dark:bg-gold-500/20 dark:text-gold-300',
   green:   'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  muted:   'bg-cream-200 text-text-muted dark:bg-brown-700 dark:text-brown-400',
+  muted:   'bg-cream-200 text-brown-700 dark:bg-brown-700 dark:text-cream-200',
 };
 
 export function Chip({ label, variant = 'default', size = 'sm', className }: ChipProps) {

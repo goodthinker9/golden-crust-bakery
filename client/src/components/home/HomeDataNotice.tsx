@@ -14,7 +14,7 @@ export function HomeDataNotice({ message, onRetry }: HomeDataNoticeProps) {
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 text-sm font-semibold text-text-primary underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent"
+          className="mt-3 text-sm font-semibold text-text-primary underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent-ink"
         >
           Try again
         </button>

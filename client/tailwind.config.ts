@@ -37,6 +37,8 @@ export default {
         accent: {
           DEFAULT: 'var(--color-accent)',
           hover:   'var(--color-accent-hover)',
+          // Darker gold for text on cream: the bright gold fails 4.5:1.
+          ink:     'var(--color-accent-ink)',
         },
       },
 

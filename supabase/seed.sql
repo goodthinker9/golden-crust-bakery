@@ -16,7 +16,7 @@ VALUES
     '+44 20 7123 4567',
     '07:00', '18:00',
     ARRAY['dine-in', 'takeaway', 'custom-cakes', 'wifi'],
-    'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&q=80&ixid=gc-1',
+    '/images/locations/loc-marylebone.webp',
     TRUE
   ),
   (
@@ -27,7 +27,7 @@ VALUES
     '+44 20 7234 5678',
     '08:00', '17:00',
     ARRAY['takeaway', 'events', 'catering'],
-    'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&q=80&ixid=gc-2',
+    '/images/locations/loc-notting-hill.webp',
     TRUE
   ),
   (
@@ -38,7 +38,7 @@ VALUES
     '+44 20 7345 6789',
     '07:30', '18:30',
     ARRAY['dine-in', 'takeaway', 'custom-cakes', 'garden-seating'],
-    'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1200&q=80&ixid=gc-3',
+    '/images/locations/loc-shoreditch.webp',
     TRUE
   )
 ON CONFLICT (slug) DO NOTHING;
@@ -67,21 +67,21 @@ VALUES
    '22222222-0000-0000-0000-000000000001',
    'Country Sourdough', 'country-sourdough',
    'Our signature 24-hour cold-fermented country sourdough. Crackly crust, open crumb, mild tang. Each loaf is hand-scored.',
-   6.50, 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=800&q=80&ixid=gc-4',
+   6.50, '/images/bake/sourdough.webp',
    ARRAY['gluten'], ARRAY['signature','bestseller'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000002',
    '22222222-0000-0000-0000-000000000001',
    'Seeded Rye Loaf', 'seeded-rye',
    'Dense, nutty rye bread packed with sunflower, pumpkin and poppy seeds. High fibre, long shelf life.',
-   5.80, 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&q=80&ixid=gc-5',
+   5.80, '/images/bake/rye.webp',
    ARRAY['gluten'], ARRAY['healthy'], TRUE, TRUE),
 
   ('33333333-0000-0000-0000-000000000003',
    '22222222-0000-0000-0000-000000000001',
    'Focaccia al Rosmarino', 'focaccia-rosmarino',
    'Pillowy focaccia drizzled with Sicilian olive oil and fresh rosemary. Made fresh each day, available from 10am.',
-   4.20, 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=80&ixid=gc-6',
+   4.20, '/images/bake/focaccia.webp',
    ARRAY['gluten'], ARRAY['vegan','seasonal'], TRUE, TRUE),
 
   -- Pastries
@@ -89,28 +89,28 @@ VALUES
    '22222222-0000-0000-0000-000000000002',
    'Butter Croissant', 'butter-croissant',
    'Classic French croissant made with 84% AOP Charentes-Poitou butter. 72-hour lamination, 729 layers. Ready from 07:30.',
-   3.20, 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=80&ixid=gc-7',
+   3.20, '/images/bake/croissant.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['bestseller','morning'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000005',
    '22222222-0000-0000-0000-000000000002',
    'Pain au Chocolat', 'pain-au-chocolat',
    'Two Valrhona dark chocolate batons wrapped in our signature croissant dough. Ready from 07:30.',
-   3.80, 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=800&q=80&ixid=gc-8',
+   3.80, '/images/bake/chocolate.webp',
    ARRAY['gluten','dairy','eggs','soya'], ARRAY['morning'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000006',
    '22222222-0000-0000-0000-000000000002',
    'Almond Croissant', 'almond-croissant',
    'Day-old croissant rebaked with frangipane and flaked almonds. Sticky, sweet, indulgent.',
-   4.00, 'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=800&q=80&ixid=gc-9',
+   4.00, '/images/bake/almond.webp',
    ARRAY['gluten','dairy','eggs','nuts'], ARRAY['morning'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000007',
    '22222222-0000-0000-0000-000000000002',
    'Cardamom Morning Bun', 'cardamom-morning-bun',
    'Swirled bun with cardamom sugar and orange zest, finished with pearl sugar. A weekend favourite.',
-   3.50, 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&q=80&ixid=gc-10',
+   3.50, '/images/bake/bun.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['seasonal','morning'], FALSE, TRUE),
 
   -- Cakes
@@ -118,28 +118,28 @@ VALUES
    '22222222-0000-0000-0000-000000000003',
    'Victoria Sponge Celebration Cake', 'victoria-sponge-celebration',
    'Light vanilla sponge layered with strawberry jam and chantilly cream, finished with fresh strawberries. Serves 8–12.',
-   52.00, 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&q=80&ixid=gc-11',
+   52.00, '/images/cakes/cake-strawberry-layer.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['celebration','bestseller'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000009',
    '22222222-0000-0000-0000-000000000003',
    'Salted Caramel Drip Cake', 'salted-caramel-drip',
    'Four-layer caramel sponge with salted caramel Swiss meringue buttercream and a glossy caramel drip. Serves 10–14.',
-   68.00, 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80&ixid=gc-12',
+   68.00, '/images/cakes/cake-caramel-drip.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['celebration','premium'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000010',
    '22222222-0000-0000-0000-000000000003',
    'Vegan Chocolate Fudge Cake', 'vegan-chocolate-fudge',
    'Three-layer dark chocolate cake with ganache frosting and candied hazelnuts. Completely plant-based.',
-   58.00, 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&q=80&ixid=gc-13',
+   58.00, '/images/cakes/cake-chocolate-drip.webp',
    ARRAY['gluten','soya'], ARRAY['vegan','celebration'], TRUE, TRUE),
 
   ('33333333-0000-0000-0000-000000000021',
    '22222222-0000-0000-0000-000000000003',
    'Lemon & Elderflower Layer Cake', 'lemon-elderflower',
    'Delicate lemon sponge with elderflower cream, lemon curd layers, and fresh edible flowers. Spring and summer only.',
-   62.00, 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&q=80&ixid=gc-14',
+   62.00, '/images/cakes/cake-lemon-elderflower.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['celebration','seasonal'], FALSE, TRUE),
 
   -- Coffee
@@ -147,28 +147,28 @@ VALUES
    '22222222-0000-0000-0000-000000000004',
    'Flat White', 'flat-white',
    'Double ristretto with 150ml of steamed whole milk. Velvety, strong, deeply satisfying. Our best seller by volume.',
-   3.50, 'https://images.unsplash.com/photo-1534687941688-651ccaafbff8?w=800&q=80&ixid=gc-15',
+   3.50, '/images/coffee/cup.webp',
    ARRAY['dairy'], ARRAY['coffee','morning'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000012',
    '22222222-0000-0000-0000-000000000004',
    'Oat Latte', 'oat-latte',
    'Smooth espresso with Oatly barista oat milk. Naturally sweet, creamy and completely plant-based. Available iced.',
-   4.00, 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80&ixid=gc-16',
+   4.00, '/images/coffee/pour-over.webp',
    ARRAY['oats'], ARRAY['coffee','vegan'], TRUE, TRUE),
 
   ('33333333-0000-0000-0000-000000000013',
    '22222222-0000-0000-0000-000000000004',
    'Seasonal Filter Coffee', 'filter-coffee',
    'Hand-brewed V60 using our rotating single-origin roast. Ask us what''s on today.',
-   3.00, 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80&ixid=gc-17',
+   3.00, '/images/coffee/bag-first-filter.webp',
    ARRAY[]::TEXT[], ARRAY['coffee','vegan'], TRUE, TRUE),
 
   ('33333333-0000-0000-0000-000000000022',
    '22222222-0000-0000-0000-000000000004',
    'Matcha Latte', 'matcha-latte',
    'Ceremonial-grade matcha from Uji, Japan, whisked with steamed oat milk. Earthy, grassy, comforting.',
-   4.50, 'https://images.unsplash.com/photo-1534687941688-651ccaafbff8?w=800&q=80&ixid=gc-18',
+   4.50, '/images/coffee/bag-sunday-filter.webp',
    ARRAY['oats'], ARRAY['coffee','vegan','seasonal'], TRUE, TRUE),
 
   -- Savoury
@@ -176,21 +176,21 @@ VALUES
    '22222222-0000-0000-0000-000000000005',
    'Ham & Comté Croissant', 'ham-comte-croissant',
    'Toasted croissant filled with slow-cooked ham hock and melted Comté. Served warm.',
-   6.80, 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=80&ixid=gc-19',
+   6.80, '/images/pastries.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['lunch','savoury'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000015',
    '22222222-0000-0000-0000-000000000005',
    'Spinach & Feta Quiche', 'spinach-feta-quiche',
    'Buttery shortcrust tart with wilted spinach, feta and a silky egg custard. Vegetarian.',
-   5.50, 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=800&q=80&ixid=gc-20',
+   5.50, '/images/bake/tart.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['lunch','vegetarian'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000016',
    '22222222-0000-0000-0000-000000000005',
    'Roasted Veg & Hummus Tartine', 'veg-hummus-tartine',
    'Open sourdough with whipped hummus, roasted peppers, courgette and za''atar. Vegan.',
-   7.20, 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800&q=80&ixid=gc-21',
+   7.20, '/images/bread-table.webp',
    ARRAY['gluten','sesame'], ARRAY['lunch','vegan'], TRUE, TRUE),
 
   -- Treats
@@ -198,28 +198,28 @@ VALUES
    '22222222-0000-0000-0000-000000000006',
    'Brown Butter Chocolate Chip Cookie', 'choc-chip-cookie',
    'Giant cookie baked fresh every two hours. Brown butter, dark chocolate chunks, fleur de sel. Crispy outside, gooey in.',
-   2.80, 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=800&q=80&ixid=gc-22',
+   2.80, '/images/bake/cookie.webp',
    ARRAY['gluten','dairy','eggs'], ARRAY['bestseller','snack'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000018',
    '22222222-0000-0000-0000-000000000006',
    'Tahini Blondie', 'tahini-blondie',
    'Dense, fudgy blondie swirled with tahini and finished with fleur de sel. Chewy, nutty, slightly salty.',
-   3.20, 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=800&q=80&ixid=gc-23',
+   3.20, '/images/cakes/cake-lemon-meringue.webp',
    ARRAY['gluten','dairy','eggs','sesame'], ARRAY['snack'], FALSE, TRUE),
 
   ('33333333-0000-0000-0000-000000000019',
    '22222222-0000-0000-0000-000000000006',
    'Vegan Peanut Butter Brownie', 'pb-brownie',
    'Fudgy dark chocolate brownie swirled with peanut butter. Completely dairy-free and equally indulgent.',
-   3.20, 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&q=80&ixid=gc-24',
+   3.20, '/images/brownie.webp',
    ARRAY['gluten','peanuts','soya'], ARRAY['vegan','snack'], TRUE, TRUE),
 
   ('33333333-0000-0000-0000-000000000020',
    '22222222-0000-0000-0000-000000000006',
    'Shortbread Fingers', 'shortbread-fingers',
    'Traditional Scottish shortbread: three ingredients, perfect every time. Crumbly, buttery, timeless.',
-   2.00, 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=800&q=80&ixid=gc-25',
+   2.00, '/images/cookies.webp',
    ARRAY['gluten','dairy'], ARRAY['snack'], FALSE, TRUE)
 ON CONFLICT (slug) DO NOTHING;
 
@@ -327,7 +327,7 @@ Three turns of folding and chilling. Each turn doubles the layers. After three t
 ## Why it matters
 
 The three-day process creates over 700 distinct layers. The result is a croissant that shatters when you bite it and pulls apart in long, honeycomb ribbons. It doesn''t taste like bread pretending to be a croissant. It tastes like a croissant.',
-    'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1400&q=80&ixid=gc-26',
+    '/images/hero-croissant.webp',
     ARRAY['baking', 'technique', 'pastry'],
     TRUE,
     NOW() - INTERVAL '14 days'
@@ -348,7 +348,7 @@ As a flat white it''s bright and clean with bergamot and jasmine top notes. As a
 ## How long we have it
 
 We''re running it until the lot runs out — probably six weeks. When it''s gone we''ll move to a Kenyan Kiambu, which is heading in a different direction: blackcurrant, tomato, brown sugar.',
-    'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1400&q=80&ixid=gc-27',
+    '/images/coffee-cups.webp',
     ARRAY['coffee', 'origins', 'seasonal'],
     TRUE,
     NOW() - INTERVAL '7 days'
@@ -369,7 +369,7 @@ Tomorrow''s bake will be 48 croissants (up from 40), one fewer focaccia, and an 
 ## The goal
 
 Zero waste and zero disappointment. We never quite achieve it. But the process of trying is what keeps the bread honest.',
-    'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1400&q=80&ixid=gc-28',
+    '/images/coffee-counter.webp',
     ARRAY['behind-the-scenes', 'baking', 'process'],
     TRUE,
     NOW() - INTERVAL '2 days'
@@ -390,7 +390,7 @@ Gerald gets fed every morning at 05:30 — 50g of organic wholemeal flour, 50g o
 ## What he does for the bread
 
 A healthy starter produces lactic and acetic acids during fermentation. The balance between them determines the flavour profile: lactic acid gives yoghurt notes, acetic gives vinegar. Cold and stiff = more acetic (sharper). Warm and wet = more lactic (milder).',
-    'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=1400&q=80&ixid=gc-29',
+    '/images/bread-loaves.webp',
     ARRAY['baking', 'sourdough', 'technique'],
     TRUE,
     NOW() - INTERVAL '21 days'
@@ -411,7 +411,7 @@ Textured buttercream: palette-knife strokes, imperfect ruffles, natural edges. T
 ## The brief
 
 We ask every customer three questions: who is it for, what do they love, and what''s the occasion. The design follows from the answers. We''ve made cakes that look like books, record players, and once, a very detailed replica of a Labrador.',
-    'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=1400&q=80&ixid=gc-30',
+    '/images/cake-table.webp',
     ARRAY['cakes', 'philosophy', 'design'],
     TRUE,
     NOW() - INTERVAL '30 days'
@@ -440,7 +440,7 @@ The croissant at Shoreditch should taste identical to the one at Marylebone. We 
 ## 5. Rest is part of the product
 
 Burnt-out bakers make worse bread. We close on Sundays. We always will.',
-    'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1400&q=80&ixid=gc-31',
+    '/images/coffee-inset.webp',
     ARRAY['business', 'behind-the-scenes', 'team'],
     TRUE,
     NOW() - INTERVAL '45 days'

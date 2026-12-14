@@ -82,7 +82,7 @@ export default function NotFoundPage() {
                   className="flex items-center gap-3 p-3 bg-surface border border-border rounded-2xl hover:border-accent/60 transition-colors group"
                 >
                   <LazyImage
-                    src={p.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=120&q=70'}
+                    src={p.image_url ?? '/images/bake/cookie.webp'}
                     alt={p.name}
                     width={48}
                     height={48}

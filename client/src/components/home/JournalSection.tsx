@@ -25,9 +25,9 @@ function StoryCard({ post, featured = false }: { post: JournalPost; featured?: b
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45 }}
     >
-      <Link to={`/journal/${post.slug}`} aria-label={post.title} className="journal-story__image">
+      <Link to={`/journal/${post.slug}`} className="journal-story__image">
         <LazyImage
-          src={post.cover_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1000&q=80'}
+          src={post.cover_url ?? '/images/bread-table.webp'}
           alt={post.title}
           width={featured ? 1200 : 600}
           height={featured ? 760 : 680}

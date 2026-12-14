@@ -106,18 +106,18 @@ export function CoffeeBar({ coffees, isLoading, onBuyBeans }: CoffeeBarProps) {
         <div className="cof-bar__content">
           <p className="cof-eyebrow cof-eyebrow--dark">
             <span className="cof-dot" aria-hidden />
-            09:15 — Coffee
+            09:15 — At the bar
           </p>
           <h2 className="cof-bar__title">
-            Roasted on Tuesdays.<br />
-            <span className="cof-gold">Poured all week.</span>
+            Four drinks.<br />
+            <span className="cof-gold">Pulling now.</span>
           </h2>
           <p className="cof-bar__desc">
-            Same four coffees, every week. Order the cup, mind the every day, or
-            take a bag home.
+            The same beans we bag, pulled and poured at the bar every morning.
+            Pick a drink, or take a bag home.
           </p>
           <button type="button" className="cof-btn cof-btn--gold cof-btn--sm" onClick={onBuyBeans}>
-            Buy beans <span aria-hidden>→</span>
+            Order beans <span aria-hidden>→</span>
           </button>
 
           <div className="cof-cards">

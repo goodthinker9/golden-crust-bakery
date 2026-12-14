@@ -79,7 +79,7 @@ export default function MenuPage() {
         eyebrow="07:00 — The menu"
         title={<>Everything we bake.<br /><em>Made today.</em></>}
         description="Browse the bakes, coffee and seasonal favourites. What is on the counter changes through the morning."
-        image="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1400&q=85"
+        image="/images/bread-table.webp"
         imageAlt="Freshly baked croissants from the bakery"
         stamp="Fresh from the oven"
         stampDetail="Baked in small batches each morning"
@@ -270,7 +270,7 @@ export default function MenuPage() {
                     <div className="menu-page__plate">
                       <span className="menu-page__plate-ring" aria-hidden />
                       <LazyImage
-                        src={activeFeature.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=900&q=80'}
+                        src={activeFeature.image_url ?? '/images/bake/sourdough.webp'}
                         alt={activeFeature.name}
                         width={900}
                         height={900}

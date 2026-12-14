@@ -73,7 +73,7 @@ export function Footer() {
 
         {/* Navigation */}
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-brown-400 mb-4">
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-cream-200 mb-4">
             Explore
           </h3>
           <ul className="flex flex-col gap-2">
@@ -92,7 +92,7 @@ export function Footer() {
 
         {/* Branch addresses */}
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-brown-400 mb-4">
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-cream-200 mb-4">
             Our Locations
           </h3>
           <ul className="flex flex-col gap-4">
@@ -108,7 +108,7 @@ export function Footer() {
                     {b.name}
                     <span className="text-brown-500 text-xs ml-auto">{open ? 'Open' : 'Closed'}</span>
                   </Link>
-                  <p className="text-xs text-brown-400 ml-3.5">{b.address}</p>
+                  <p className="text-xs text-cream-200 ml-3.5">{b.address}</p>
                 </li>
               );
             })}
@@ -117,7 +117,7 @@ export function Footer() {
 
         {/* Newsletter */}
         <div>
-          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-brown-400 mb-4">
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-cream-200 mb-4">
             In the loop
           </h3>
           <p className="text-sm text-cream-100/75 mb-4 leading-relaxed">
@@ -137,7 +137,7 @@ export function Footer() {
                 placeholder="your@email.com"
                 required
                 aria-label="Email address for newsletter"
-                className="h-10 px-3 rounded-lg bg-brown-800 border border-brown-700 text-cream-100 placeholder:text-brown-400 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
+                className="h-10 px-3 rounded-lg bg-brown-800 border border-brown-700 text-cream-100 placeholder:text-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
               />
               {error && <p className="text-xs text-red-300" role="alert">{error}</p>}
               <Button type="submit" variant="primary" size="sm" loading={submitting}>
@@ -149,7 +149,7 @@ export function Footer() {
       </div>
 
       <div className="footer-wordmark mx-auto max-w-7xl overflow-hidden px-4 sm:px-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brown-400">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-cream-200">
           Go on, take a bite
         </p>
         <m.img
@@ -181,7 +181,7 @@ export function Footer() {
 
       {/* Bottom bar */}
       <div className="mt-8 border-t border-brown-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-cream-200">
           <span>© {new Date().getFullYear()} Golden Crust Bakery Ltd. · Baked before sunrise.</span>
           <div className="flex gap-4 items-center">
             <Link to="/about" className="hover:text-cream-50 transition-colors">About</Link>

@@ -31,7 +31,7 @@ export function PageHeader({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
       <div>
         {eyebrow && (
-          <p className="text-2xs font-semibold uppercase tracking-widest text-accent mb-1">
+          <p className="text-2xs font-semibold uppercase tracking-widest text-accent-ink mb-1">
             {eyebrow}
           </p>
         )}

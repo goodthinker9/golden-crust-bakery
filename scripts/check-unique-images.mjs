@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
- * CI guard: every image URL in supabase/seed.sql must be unique.
+ * CI guard: every image path in supabase/seed.sql must be unique.
  *
- * Duplicate URLs make the seeded catalogue look repetitive and hide
- * missing assets, so the build fails when two rows share one.
+ * Images are self-hosted now (" /images/... "), so this matches both local
+ * paths and any remaining absolute URL. Duplicates make the seeded catalogue
+ * look repetitive and hide missing assets, so the build fails when two rows
+ * share one image.
  */
 import { readFileSync } from 'node:fs';
 
 const SEED = 'supabase/seed.sql';
 const sql = readFileSync(SEED, 'utf8');
 
-const matches = [...sql.matchAll(/https?:\/\/[^\s'"()]+/g)].map((m) =>
-  m[0].replace(/[;,]+$/, '')
-);
+const matches = [
+  ...sql.matchAll(/(?:https?:\/\/|\/images\/)[^\s'"()]+/g),
+].map((m) => m[0].replace(/[;,]+$/, ''));
 
 const seen = new Map();
 const duplicates = new Map();
@@ -25,7 +27,7 @@ for (const url of matches) {
 }
 
 if (matches.length === 0) {
-  console.error(`✗ ${SEED}: no image URLs found — is the seed file empty?`);
+  console.error(`✗ ${SEED}: no image paths found — is the seed file empty?`);
   process.exit(1);
 }
 
@@ -37,4 +39,4 @@ if (duplicates.size > 0) {
   process.exit(1);
 }
 
-console.log(`✓ ${matches.length} unique image URLs in ${SEED}`);
+console.log(`✓ ${matches.length} unique image paths in ${SEED}`);

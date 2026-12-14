@@ -25,7 +25,7 @@ export function CoffeeHero({ onOrderBeans }: CoffeeHeroProps) {
             transition={{ duration: 0.5, ease: EASE }}
           >
             <span className="cof-dot" aria-hidden />
-            Coffee · roasted in small batches
+            Coffee
           </m.p>
 
           <h1 className="cof-hero__title">
@@ -66,7 +66,7 @@ export function CoffeeHero({ onOrderBeans }: CoffeeHeroProps) {
               Order beans <span aria-hidden>→</span>
             </button>
             <Link to="/locations" className="cof-btn cof-btn--outline">
-              Find a shop
+              Find a shop <span aria-hidden>→</span>
             </Link>
           </m.div>
         </div>
@@ -80,13 +80,12 @@ export function CoffeeHero({ onOrderBeans }: CoffeeHeroProps) {
         >
           <img
             src="/images/coffee/pour-over.webp"
-            alt="Water poured over a V60 filter on a dark counter"
+            alt="Water poured from a gooseneck kettle over a V60 filter on a dark counter"
             width={1400}
             height={933}
             fetchPriority="high"
             decoding="async"
           />
-          <figcaption>V60 · 15 g in · 250 ml out</figcaption>
         </m.figure>
       </div>
     </section>

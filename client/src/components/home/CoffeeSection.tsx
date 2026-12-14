@@ -67,16 +67,16 @@ export default function CoffeeSection() {
           aria-label="Coffee brewed fresh at Golden Crust"
         >
           <img
-            src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000&q=85"
+            src="/images/coffee-counter.webp"
             alt="Freshly brewed coffee on the counter"
-            width={1000}
-            height={1200}
+            width={600}
+            height={720}
             loading="lazy"
             decoding="async"
             className="coffee-section__image"
           />
           <img
-            src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600&q=85"
+            src="/images/coffee-inset.webp"
             alt=""
             width={600}
             height={600}

@@ -6,8 +6,8 @@ import { formatLondonTime, getLondonTimeParts } from '@/lib/londonTime';
 import type { InventoryItem, Branch } from '@/types/api';
 
 // Bakery photography — soft backdrop and the cut-out pastry on cream
-const BACKDROP =
-  'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600&q=75';
+// Local 900px WebP: the largest image above the fold, so it is the LCP.
+const BACKDROP = '/images/hero-backdrop.webp';
 const FLOAT_TOP = '/images/hero-croissant.webp';
 const CHIP_FALLBACK = '/images/hero-croissant.webp';
 const FLOAT_TOP_SRCSET =
@@ -157,18 +157,17 @@ export default function HeroSection() {
 
   return (
     <section className="hero">
-      {/* Backdrop photo */}
-      <m.img
+      {/* Backdrop photo — plain img (no fade) so the LCP paints with the
+          first render instead of waiting for an animation. */}
+      <img
         src={BACKDROP}
         alt="Inside the bakery, early morning"
-        width={1600}
-        height={1067}
-        loading="lazy"
+        width={900}
+        height={600}
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
         className="hero__backdrop"
-        initial={{ opacity: 0, scale: 1.05 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.6, ease: [0.19, 1, 0.22, 1] }}
       />
       <div className="hero__veil" aria-hidden />
 
@@ -181,7 +180,7 @@ export default function HeroSection() {
             <m.span
               key={headline[0]}
               className="hero__word"
-              initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -32 }}
               transition={{
@@ -203,7 +202,7 @@ export default function HeroSection() {
             <m.span
               key={headline[1]}
               className="hero__word"
-              initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -32 }}
               transition={{

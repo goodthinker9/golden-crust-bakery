@@ -17,7 +17,7 @@ export default function AboutPage() {
         eyebrow="Our story · Since 2015"
         title={<>Good things <em>take time.</em></>}
         description="Golden Crust began as a single counter in Marylebone. Today, the same simple idea guides all three of our London kitchens: use the best ingredients, give them enough time, and get out of the way."
-        image="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1400&q=85"
+        image="/images/bread-table.webp"
         imageAlt="Freshly baked pastries cooling in the bakery"
         stamp="Made before sunrise"
         stampDetail="London, every morning"

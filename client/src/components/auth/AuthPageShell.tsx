@@ -13,7 +13,7 @@ export function AuthPageShell({ eyebrow, title, description, children }: AuthPag
       <div className="grid overflow-hidden rounded-[2rem] border border-border bg-surface shadow-card lg:min-h-[620px] lg:grid-cols-[1fr_0.9fr]">
         <div className="relative min-h-[260px] overflow-hidden bg-brown-900 lg:min-h-full">
           <img
-            src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&q=85"
+            src="/images/bread-loaves.webp"
             alt="Fresh sourdough loaves at Golden Crust"
             width={1200}
             height={900}

@@ -1,4 +1,4 @@
-// Cut-out photos from pngimg.com (transparent PNG), saved once as small
+// Cut-out photos, saved once as small
 // local WebP files in /images/bake. Live stock photos are ordinary
 // pictures with a background, so the shelf and the plate show a cut-out
 // instead: the food floats on the page or rests on the plate.

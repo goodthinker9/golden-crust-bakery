@@ -41,7 +41,7 @@
   --color-brown-800: #3a2418;
   --color-brown-700: #59402e;
   --color-brown-600: #76563e;
-  --color-brown-400: #9a7a5d;
+  --color-brown-400: #7a5a40;
 
   --color-gold-500: #e9b923;
   --color-gold-400: #f0c83d;
@@ -56,6 +56,7 @@
   --color-text-muted:    var(--color-brown-400);
   --color-accent:        var(--color-gold-500);
   --color-accent-hover:  var(--color-gold-400);
+  --color-accent-ink:    #8a6414;
 
   /* Easing presets */
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
@@ -457,6 +458,7 @@
 }
 
 /* -- Nav shell ----------------------------------------------- */
+/* Clear by default so the page shows through; a light veil only while scrolling. */
 .nav-shell {
   height: 62px;
   max-width: 1160px;
@@ -466,17 +468,76 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border: 1px solid rgb(40 23 15 / 0.08);
+  border: 1px solid transparent;
   border-radius: 9999px;
-  background: rgb(251 247 239 / 0.86);
-  box-shadow: 0 8px 32px rgb(40 23 15 / 0.08);
-  backdrop-filter: blur(20px);
-  transition: background 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: background 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
 .nav-shell.is-scrolled {
-  background: rgb(255 253 248 / 0.96);
-  box-shadow: 0 10px 34px rgb(40 23 15 / 0.12);
+  border-color: rgb(40 23 15 / 0.08);
+  background: rgb(251 247 239 / 0.62);
+  box-shadow: 0 10px 34px rgb(40 23 15 / 0.1);
+  backdrop-filter: blur(18px);
+}
+
+/* Light text over the dark coffee hero. */
+.nav-shell--on-dark {
+  color: var(--color-cream-50);
+}
+
+.nav-shell--on-dark a,
+.nav-shell--on-dark button {
+  color: var(--color-cream-100);
+}
+
+.nav-shell--on-dark a:hover,
+.nav-shell--on-dark button:hover {
+  color: #fff;
+}
+
+.nav-shell--on-dark .nav-shell__hours {
+  border-color: rgb(251 247 239 / 0.28);
+  color: var(--color-cream-100);
+}
+
+.nav-shell--on-dark .brand-mark {
+  background: var(--color-gold-400);
+  color: var(--color-brown-900);
+}
+
+/* The dark pill would disappear into the dark hero, so use the gold accent. */
+.nav-shell--on-dark .nav-shell__cta {
+  background: var(--color-gold-400);
+  color: var(--color-brown-900);
+}
+
+.nav-shell--on-dark .nav-shell__cta:hover {
+  background: var(--color-gold-300);
+  color: var(--color-brown-900);
+}
+
+/* -- Text reveal --------------------------------------------- */
+.text-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 700ms var(--ease-out-expo), transform 700ms var(--ease-out-expo);
+}
+
+.text-reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-reveal,
+  .text-reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .brand-mark {
@@ -2781,4 +2842,17 @@
   .process-schedule-note {
     margin-top: -0.5rem;
   }
+}
+
+/* Home sections far below the fold skip style, layout and paint until they
+   come near the viewport. That keeps the first load much cheaper on mobile.
+   The inline size hint stops the page height from jumping as they wake up. */
+main > div > section.coffee-section,
+main > div > section.stats-section,
+main > div > section.locations-section,
+main > div > section.preorder-section,
+main > div > section.journal-section,
+main > div > section.faq-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
 }

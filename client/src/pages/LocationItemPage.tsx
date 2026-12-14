@@ -55,7 +55,7 @@ export default function LocationItemPage() {
           className="relative mb-12 aspect-[1.65] overflow-hidden rounded-[2rem] bg-cream-100 shadow-card-hover"
         >
           <LazyImage
-            src={branch.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&q=80'}
+            src={branch.image_url ?? '/images/locations/loc-marylebone.webp'}
             alt={branch.name}
             width={1400}
             height={850}
@@ -136,7 +136,7 @@ export default function LocationItemPage() {
                           {item.products && (
                             <Link to={`/menu/${item.products.slug}`} className="shrink-0">
                               <img
-                                src={item.products.image_url ?? 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=120&q=60'}
+                                src={item.products.image_url ?? '/images/bake/croissant.webp'}
                                 alt={item.products.name}
                                 width={48}
                                 height={48}

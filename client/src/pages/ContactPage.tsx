@@ -62,7 +62,7 @@ export default function ContactPage() {
         eyebrow="A note, a question, a cake"
         title={<>Let's talk <em>bread.</em></>}
         description="Cake ideas, event plans, kind words or a quick question—we'd love to hear from you."
-        image="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1400&q=85"
+        image="/images/hero-backdrop.webp"
         imageAlt="A warm neighbourhood bakery café"
         stamp="Come on in"
         stampDetail="We reply within 24 hours"

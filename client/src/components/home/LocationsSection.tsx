@@ -72,7 +72,6 @@ export default function LocationsSection() {
                     className={`locations-map__pin ${active === index ? 'locations-map__pin--active' : ''}`}
                     style={{ left: `${left}%`, top: `${top}%` }}
                     onClick={() => setActive(index)}
-                    aria-label={`Select ${branchName(branch)}`}
                     aria-pressed={active === index}
                   >
                     <span>{index + 1}</span>
@@ -97,10 +96,10 @@ export default function LocationsSection() {
                   >
                     <div className="location-card__photo">
                       <img
-                        src={branch.image_url ?? 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=900&q=80'}
+                        src={branch.image_url ?? '/images/locations/loc-marylebone.webp'}
                         alt={`${branchName(branch)} bakery`}
-                        width={900}
-                        height={600}
+                        width={960}
+                        height={720}
                         loading="lazy"
                         decoding="async"
                       />

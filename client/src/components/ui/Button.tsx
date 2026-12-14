@@ -21,7 +21,7 @@ const variantClasses: Record<Variant, string> = {
   ghost:
     'bg-transparent text-text-primary hover:bg-cream-100 dark:hover:bg-brown-800',
   outline:
-    'border border-border text-text-primary hover:border-accent hover:text-accent bg-transparent',
+    'border border-border text-text-primary hover:border-accent hover:text-accent-ink bg-transparent',
 };
 
 const sizeClasses: Record<Size, string> = {
