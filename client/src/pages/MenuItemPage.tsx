@@ -1,23 +1,31 @@
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { m } from 'framer-motion';
 import { useProduct, useProducts } from '@/hooks/useProducts';
 import { useBranches } from '@/hooks/useBranches';
 import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
-import { Chip } from '@/components/ui/Chip';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { LazyImage } from '@/components/ui/LazyImage';
-import { fadeUp } from '@/lib/animations';
+import { cutoutForSlug } from '@/data/foodCutouts';
+import PreorderSection from '@/components/home/PreorderSection';
+import type { Product } from '@/types/api';
+
+// Drinks that sit beside the bake. All are cut-outs with no background.
+const DRINK_IMAGES = [
+  '/images/coffee/latte-cup.webp',
+  '/images/coffee/flat-white.webp',
+  '/images/coffee/espresso.webp',
+  '/images/coffee/filter-cup.webp',
+];
 
 export default function MenuItemPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { data: product, isLoading, isError } = useProduct(slug ?? '');
   const { data: related = [] } = useProducts({ category: product?.categories?.slug });
+  const { data: coffee = [] } = useProducts({ category: 'coffee' });
   const { data: branches = [] } = useBranches();
   const { addItem, branchId } = useCart();
   const { toast } = useToast();
@@ -30,12 +38,21 @@ export default function MenuItemPage() {
       return;
     }
     const result = addItem(
-      { id: product.id, name: product.name, slug: product.slug, price: product.price, image_url: product.image_url },
+      {
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        image_url: product.image_url,
+      },
       branch.id,
       branch.name
     );
     if (!result.ok) {
-      toast(`Your box is set to ${result.existingBranch}. Remove its items before choosing another bakery.`, 'error');
+      toast(
+        `Your box is set to ${result.existingBranch}. Remove its items before choosing another bakery.`,
+        'error'
+      );
       return;
     }
     toast(`${product.name} added to your box`, 'success');
@@ -61,13 +78,20 @@ export default function MenuItemPage() {
     return (
       <PageTransition>
         <div className="max-w-4xl mx-auto px-4 py-16">
-          <ErrorState onRetry={() => navigate(-1)} title="Product not found" message="This item may no longer be available." />
+          <ErrorState
+            onRetry={() => navigate(-1)}
+            title="Product not found"
+            message="This item may no longer be available."
+          />
         </div>
       </PageTransition>
     );
   }
 
-  const relatedItems = related.filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedItems = related.filter((p) => p.id !== product.id).slice(0, 3);
+  const drinks = (coffee as Product[]).filter((p) => p.id !== product.id).slice(0, 3);
+  const photo = cutoutForSlug(product.slug, 0);
+  const tags = product.tags.filter((tag) => !(product.is_vegan && tag === 'vegan'));
 
   return (
     <PageTransition>
@@ -77,101 +101,148 @@ export default function MenuItemPage() {
         image={product.image_url ?? undefined}
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-        {/* Breadcrumb */}
-        <nav className="text-xs text-text-muted mb-8 flex gap-2" aria-label="Breadcrumb">
-          <Link to="/menu" className="hover:text-accent transition-colors">Menu</Link>
-          <span>/</span>
-          {product.categories && (
-            <>
-              <Link to={`/menu`} className="hover:text-accent transition-colors capitalize">{product.categories.name}</Link>
-              <span>/</span>
-            </>
-          )}
-          <span className="text-text-secondary">{product.name}</span>
-        </nav>
+      <div className="item-page">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <nav className="item-page__crumbs" aria-label="Breadcrumb">
+            <Link to="/menu">Menu</Link>
+            <span aria-hidden>/</span>
+            {product.categories && (
+              <>
+                <Link to="/menu">{product.categories.name}</Link>
+                <span aria-hidden>/</span>
+              </>
+            )}
+            <span className="item-page__crumbs-current">{product.name}</span>
+          </nav>
 
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          {/* Image */}
-          <m.div variants={fadeUp} initial="hidden" animate="visible">
-            <LazyImage
-              src={product.image_url ?? '/images/bake/sourdough.webp'}
-              alt={product.name}
-              width={800}
-              height={800}
-              className="w-full aspect-square rounded-[2rem] shadow-card-hover"
-            />
-          </m.div>
-
-          {/* Info */}
-          <m.div variants={fadeUp} initial="hidden" animate="visible" className="flex flex-col gap-6">
-            <div className="flex flex-wrap gap-2">
-              {product.is_vegan && <Chip label="Vegan" variant="green" />}
-              {product.tags.map((t) => <Chip key={t} label={t} variant="muted" />)}
+          {/* Big title with the bake floating beside it */}
+          <header className="item-page__hero">
+            <div className="item-page__title-block">
+              <p className="item-page__eyebrow">07:00 — Fresh from the oven</p>
+              <h1 className="item-page__title">{product.name}</h1>
             </div>
+            <img
+              className="item-page__photo"
+              src={photo}
+              alt={product.name}
+              width={820}
+              height={820}
+              decoding="async"
+              fetchPriority="high"
+            />
+          </header>
 
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">
-              {product.categories?.name ?? 'Fresh from the bakery'}
-            </p>
-            <h1 className="font-display text-5xl md:text-6xl text-text-primary leading-[0.95] tracking-tight">
-              {product.name}
-            </h1>
-
-            {product.description && (
-              <p className="text-text-secondary leading-relaxed">{product.description}</p>
-            )}
-
-            {product.allergens.length > 0 && (
-              <div className="rounded-2xl border border-border bg-cream-100 p-5 dark:bg-brown-800">
-                <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-1">Contains</p>
-                <p className="text-sm text-text-secondary capitalize">{product.allergens.join(' · ')}</p>
+          <div className="item-page__body">
+            {/* What it is */}
+            <div className="item-page__meta">
+              <div className="item-page__tags">
+                {product.is_vegan && <span className="item-page__tag item-page__tag--green">Vegan</span>}
+                {tags.map((tag) => (
+                  <span key={tag} className="item-page__tag">
+                    {tag}
+                  </span>
+                ))}
+                <span className="item-page__tag item-page__tag--gold">
+                  <i aria-hidden>●</i> Out of the oven 07:30
+                </span>
               </div>
-            )}
 
-            {/* Branch availability */}
-            {branches.length > 0 && (
-              <div>
-                <p className="text-xs font-sans font-semibold uppercase tracking-widest text-text-muted mb-2">
-                  Available at
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {branches.map((b) => (
-                    <Chip key={b.id} label={b.name.replace('Golden Crust – ', '')} variant="default" />
+              {product.description && <p className="item-page__desc">{product.description}</p>}
+
+              <dl className="item-page__facts">
+                <div>
+                  <dt>Category</dt>
+                  <dd>{product.categories?.name ?? 'Bakery'}</dd>
+                </div>
+                <div>
+                  <dt>Collection from</dt>
+                  <dd>07:00, until sold out</dd>
+                </div>
+                <div>
+                  <dt>Baked at</dt>
+                  <dd>
+                    {branches.map((b) => b.name.replace('Golden Crust – ', '')).join(' · ') ||
+                      'All bakeries'}
+                  </dd>
+                </div>
+              </dl>
+
+              {product.allergens.length > 0 && (
+                <div className="item-page__allergens">
+                  <span className="item-page__allergens-label">Contains</span>
+                  {product.allergens.map((allergen) => (
+                    <span key={allergen} className="item-page__allergen">
+                      {allergen}
+                    </span>
                   ))}
                 </div>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-4 border-t border-border pt-5">
-              <span className="font-display text-4xl text-text-primary">£{product.price.toFixed(2)}</span>
-              <Button size="lg" onClick={handleAdd} magnetic>Add to box</Button>
+              )}
             </div>
-          </m.div>
+
+            {/* Price + action card */}
+            <aside className="item-page__buy">
+              <p className="item-page__buy-label">Price</p>
+              <p className="item-page__price">£{product.price.toFixed(2)}</p>
+              <p className="item-page__buy-note">Pay in the shop when you collect.</p>
+              <Button size="lg" onClick={handleAdd} magnetic className="item-page__add">
+                Add to your order
+              </Button>
+              <Link to="/menu" className="item-page__back">
+                Back to the menu
+              </Link>
+            </aside>
+          </div>
         </div>
 
-        {/* Related */}
-        {relatedItems.length > 0 && (
-          <section className="mt-20 border-t border-border pt-12">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Keep exploring</p>
-            <h2 className="font-display text-3xl text-text-primary mb-8 md:text-4xl">You might also like.</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {relatedItems.map((p) => (
-                <Link key={p.id} to={`/menu/${p.slug}`} className="group">
-                  <LazyImage
-                    src={p.image_url ?? '/images/bake/croissant.webp'}
-                    alt={p.name}
-                    width={400}
-                    height={400}
-                    className="w-full aspect-square rounded-2xl group-hover:opacity-90 transition-opacity"
-                  />
-                  <p className="mt-2 text-sm font-sans font-medium text-text-primary group-hover:text-accent transition-colors">{p.name}</p>
-                  <p className="text-sm text-text-muted">£{p.price.toFixed(2)}</p>
-                </Link>
-              ))}
+        {/* Goes well with */}
+        {drinks.length > 0 && (
+          <section className="item-pair">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="item-pair__head">
+                <h2 className="item-pair__title">
+                  Goes well
+                  <br />
+                  <em>with.</em>
+                </h2>
+                <p>What the regulars order next to it.</p>
+              </div>
+
+              <div className="item-pair__grid">
+                {drinks.map((drink, index) => (
+                  <Link key={drink.id} to={`/menu/${drink.slug}`} className="item-pair__card">
+                    <img
+                      src={DRINK_IMAGES[index % DRINK_IMAGES.length]}
+                      alt=""
+                      width={300}
+                      height={260}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="item-pair__name">{drink.name}</span>
+                    <span className="item-pair__foot">
+                      <span>£{drink.price.toFixed(2)}</span>
+                      <small>Contains {drink.allergens.join(', ') || 'no allergens'}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+
+              {relatedItems.length > 0 && (
+                <div className="item-pair__rows">
+                  {relatedItems.slice(0, 2).map((item) => (
+                    <Link key={item.id} to={`/menu/${item.slug}`} className="item-pair__row">
+                      <span>{item.name}</span>
+                      <small>£{item.price.toFixed(2)}</small>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
       </div>
+
+      <PreorderSection />
     </PageTransition>
   );
 }

@@ -337,6 +337,39 @@
   .hero-float {
     transform: none !important;
   }
+  .hero__word-anim {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ── CSS headline reveal — runs on first paint, no JS required ──
+   opacity is NEVER 0; only translateY animates so the LCP element
+   is visible in the browser's first frame. ── */
+@keyframes hero-word-rise {
+  from { transform: translateY(0.6em); }
+  to   { transform: translateY(0); }
+}
+
+.hero__word-anim {
+  display: block;
+  /* Start visible — transform-only animation, opacity: 1 always */
+  opacity: 1;
+  animation: hero-word-rise 0.7s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+
+.hero__word-anim--0 { animation-delay: 0.05s; }
+.hero__word-anim--1 { animation-delay: 0.22s; }
+
+/* Float keyframe for the pastry photo — CSS-driven, no JS needed */
+@keyframes hero-float-in {
+  from { transform: scale(0.82) rotate(-14deg); }
+  to   { transform: scale(1)    rotate(-6deg);  }
+}
+
+.hero__float-anim {
+  animation: hero-float-in 0.7s 0.3s cubic-bezier(0.19, 1, 0.22, 1) both;
 }
 
 

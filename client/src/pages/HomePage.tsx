@@ -1,42 +1,80 @@
-import { lazy, Suspense } from 'react';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { lazySection } from '@/lib/lazySection';
 
-// Lazy-load heavy sections
-const HeroSection          = lazy(() => import('@/components/home/HeroSection'));
-const TodayBakeSection     = lazy(() => import('@/components/home/TodayBakeSection'));
-const MorningTimelineSection = lazy(() => import('@/components/home/MorningTimelineSection'));
-const MenuPreviewSection   = lazy(() => import('@/components/home/MenuPreviewSection'));
-const CoffeeSection        = lazy(() => import('@/components/home/CoffeeSection'));
-const CakesPreviewSection  = lazy(() => import('@/components/home/CakesPreviewSection'));
-const StatsSection         = lazy(() => import('@/components/home/StatsSection'));
-const LocationsSection     = lazy(() => import('@/components/home/LocationsSection'));
-const ReviewsSection       = lazy(() => import('@/components/home/ReviewsSection'));
-const PreorderSection      = lazy(() => import('@/components/home/PreorderSection'));
-const JournalSection       = lazy(() => import('@/components/home/JournalSection'));
-const FaqSection           = lazy(() => import('@/components/home/FaqSection'));
+// ── Above-the-fold — rendered synchronously on first paint ──
+import HeroSection      from '@/components/home/HeroSection';
+import TodayBakeSection from '@/components/home/TodayBakeSection';
 
-function SectionFallback() {
-  return <div className="min-h-[300px] bg-background animate-pulse" aria-hidden />;
-}
+// ── Below-fold sections — deferred until 400px before viewport ──
+
+// ── Below-fold sections — deferred until 400px before viewport ──
+// These use IntersectionObserver so their chunks don't download until
+// the user is about to see them, cutting initial main-thread work in half.
+const MorningTimelineSection = lazySection(
+  () => import('@/components/home/MorningTimelineSection'),
+  { minHeight: '100vh', rootMargin: '600px 0px' }
+);
+const MenuPreviewSection = lazySection(
+  () => import('@/components/home/MenuPreviewSection'),
+  { minHeight: '700px', rootMargin: '400px 0px' }
+);
+const CoffeeSection = lazySection(
+  () => import('@/components/home/CoffeeSection'),
+  { minHeight: '500px', rootMargin: '400px 0px' }
+);
+const CakesPreviewSection = lazySection(
+  () => import('@/components/home/CakesPreviewSection'),
+  { minHeight: '600px', rootMargin: '400px 0px' }
+);
+const StatsSection = lazySection(
+  () => import('@/components/home/StatsSection'),
+  { minHeight: '300px', rootMargin: '400px 0px' }
+);
+const LocationsSection = lazySection(
+  () => import('@/components/home/LocationsSection'),
+  { minHeight: '500px', rootMargin: '400px 0px' }
+);
+const ReviewsSection = lazySection(
+  () => import('@/components/home/ReviewsSection'),
+  { minHeight: '400px', rootMargin: '400px 0px' }
+);
+const PreorderSection = lazySection(
+  () => import('@/components/home/PreorderSection'),
+  { minHeight: '500px', rootMargin: '400px 0px' }
+);
+const JournalSection = lazySection(
+  () => import('@/components/home/JournalSection'),
+  { minHeight: '400px', rootMargin: '400px 0px' }
+);
+const FaqSection = lazySection(
+  () => import('@/components/home/FaqSection'),
+  { minHeight: '400px', rootMargin: '400px 0px' }
+);
 
 export default function HomePage() {
   return (
     <PageTransition>
-      <SEO title="Golden Crust Bakery" description="Handcrafted bread, pastries and celebration cakes across three London bakeries. Open from 07:00 daily." />
+      <SEO
+        title="Golden Crust Bakery"
+        description="Handcrafted bread, pastries and celebration cakes across three London bakeries. Open from 07:00 daily."
+      />
 
-      <Suspense fallback={<SectionFallback />}><HeroSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><TodayBakeSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><MorningTimelineSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><MenuPreviewSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><CoffeeSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><CakesPreviewSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><StatsSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><LocationsSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><ReviewsSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><PreorderSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><JournalSection /></Suspense>
-      <Suspense fallback={<SectionFallback />}><FaqSection /></Suspense>
+      {/* ── Above fold — no Suspense boundary, renders synchronously ── */}
+      <HeroSection />
+      <TodayBakeSection />
+
+      {/* ── Below fold — IO-gated; each section only fetches when near viewport ── */}
+      <MorningTimelineSection />
+      <MenuPreviewSection />
+      <CoffeeSection />
+      <CakesPreviewSection />
+      <StatsSection />
+      <LocationsSection />
+      <ReviewsSection />
+      <PreorderSection />
+      <JournalSection />
+      <FaqSection />
     </PageTransition>
   );
 }

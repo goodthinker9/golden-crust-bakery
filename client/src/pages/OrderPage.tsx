@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { m, AnimatePresence } from 'framer-motion';
 import { useBranches } from '@/hooks/useBranches';
 import { useProducts, useCakes } from '@/hooks/useProducts';
@@ -9,8 +9,8 @@ import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
-import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
 import { Button } from '@/components/ui/Button';
+import { cutoutForSlug } from '@/data/foodCutouts';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { pageVariants } from '@/lib/animations';
@@ -622,83 +622,225 @@ export default function OrderPage() {
 
   const allProductsArr = [...(allProducts as Product[]), ...(cakeProducts as Product[])];
 
+  // ── Bag panel ────────────────────────────────────────────────
+  const bagItems = cart.items;
+  const inBag = new Set(bagItems.map((item) => item.product.id));
+  const suggestions = (allProducts as Product[])
+    .filter((product) => product.is_active !== false && !inBag.has(product.id))
+    .slice(0, 6);
+
+  function handleQuickAdd(product: Product) {
+    const branch =
+      (branches as Branch[]).find((b) => b.id === selectedBranchId) ?? (branches as Branch[])[0];
+    if (!branch) {
+      toast('No bakery is available for this order right now.', 'error');
+      return;
+    }
+    const result = cart.addItem(
+      {
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        image_url: product.image_url,
+      },
+      branch.id,
+      branch.name
+    );
+    if (!result.ok) {
+      toast(
+        `Your bag is set to ${result.existingBranch}. Remove its items before choosing another bakery.`,
+        'error'
+      );
+      return;
+    }
+    if (!selectedBranchId) setSelectedBranchId(branch.id);
+    setOrderItems((prev) =>
+      prev.some((item) => item.product_id === product.id)
+        ? prev.map((item) =>
+            item.product_id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          )
+        : [...prev, { product_id: product.id, quantity: 1 }]
+    );
+    toast(`${product.name} added to your bag`, 'success');
+  }
+
   return (
     <PageTransition>
       <SEO title="Place an order" description="Pre-order pastries or book a celebration cake from Golden Crust Bakery." />
 
-      <EditorialPageHero
-        eyebrow="Pre-order"
-        title={<>Your morning,<br /><em>beautifully sorted.</em></>}
-        description="Choose your bakery, pickup day and the bakes you want us to save. We'll have them ready when you arrive."
-        image="/images/bread-loaves.webp"
-        imageAlt="Fresh loaves of bread from the bakery"
-        stamp="Choose a pickup time"
-        stampDetail="We'll have your order ready"
-      />
+      <div className="order-page">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <header className="order-page__heading">
+            <div>
+              <p className="order-page__pill">Pre-order</p>
+              <h1 className="order-page__title">
+                Your <em>order.</em>
+              </h1>
+            </div>
+            <p className="order-page__intro">
+              Order before 8 pm and your bag is ready from 7 am. You pay in the shop
+              when you collect.
+            </p>
+          </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-        <div className="rounded-[2rem] border border-border bg-surface p-5 shadow-card sm:p-8">
-        <ProgressBar step={step} total={STEPS.length} />
+          <div className="order-page__layout">
+            {/* ── In the bag ─────────────────────────────── */}
+            <aside className="order-bag" aria-label="Your bag">
+              <div className="order-bag__top">
+                <span>
+                  <i aria-hidden>●</i> In the bag
+                </span>
+                <span>Golden Crust</span>
+              </div>
 
-        <AnimatePresence mode="wait">
-          <m.div
-            key={step}
-            variants={pageVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-          >
-            {step === 0 && (
-              <StepBranch
-                branches={branches as Branch[]}
-                orderType={orderType}
-                setOrderType={setOrderType}
-                selectedBranchId={selectedBranchId}
-                setSelectedBranchId={setSelectedBranchId}
-                pickupDate={pickupDate}
-                setPickupDate={setPickupDate}
-                pickupTime={pickupTime}
-                setPickupTime={setPickupTime}
-                onNext={() => setStep(1)}
-              />
-            )}
-            {step === 1 && (
-              <StepItems
-                orderType={orderType}
-                items={orderItems}
-                setItems={setOrderItems}
-                onNext={() => {
-                  if (!user) { navigate('/login', { state: { from: returnTo } }); return; }
-                  setStep(2);
-                }}
-                onBack={() => setStep(0)}
-              />
-            )}
-            {step === 2 && (
-              <StepDetails
-                profile={profile}
-                notes={notes}
-                setNotes={setNotes}
-                onNext={() => setStep(3)}
-                onBack={() => setStep(1)}
-              />
-            )}
-            {step === 3 && (
-              <StepReview
-                branch={(branches as Branch[]).find((b) => b.id === selectedBranchId)}
-                pickupDate={pickupDate}
-                pickupTime={pickupTime}
-                orderType={orderType}
-                items={orderItems}
-                notes={notes}
-                products={allProductsArr}
-                onConfirm={handleConfirm}
-                onBack={() => setStep(2)}
-                isSubmitting={createOrder.isPending}
-              />
-            )}
-          </m.div>
-        </AnimatePresence>
+              {bagItems.length === 0 ? (
+                <div className="order-bag__empty">
+                  <h2>Nothing in the bag yet.</h2>
+                  <Link to="/menu" className="order-bag__cta">
+                    See the menu <span aria-hidden>→</span>
+                  </Link>
+                </div>
+              ) : (
+                <ul className="order-bag__list">
+                  {bagItems.map((item, index) => (
+                    <li key={item.product.id}>
+                      <img
+                        src={cutoutForSlug(item.product.slug, index)}
+                        alt=""
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span className="order-bag__item">
+                        <strong>{item.product.name}</strong>
+                        <small>
+                          {item.quantity} × £{item.product.price.toFixed(2)}
+                        </small>
+                      </span>
+                      <span className="order-bag__qty">
+                        <button
+                          type="button"
+                          onClick={() => cart.updateQty(item.product.id, item.quantity - 1)}
+                          aria-label={`Remove one ${item.product.name}`}
+                        >
+                          −
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cart.updateQty(item.product.id, item.quantity + 1)}
+                          aria-label={`Add one ${item.product.name}`}
+                        >
+                          +
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="order-bag__suggest">
+                <p className="order-bag__label">Add from today&rsquo;s bake</p>
+                <div className="order-bag__chips">
+                  {suggestions.map((product, index) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      className="order-bag__chip"
+                      onClick={() => handleQuickAdd(product)}
+                      aria-label={`Add ${product.name} to your bag`}
+                    >
+                      <img
+                        src={cutoutForSlug(product.slug, index)}
+                        alt=""
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span>{product.name}</span>
+                      <b aria-hidden>+</b>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="order-bag__total">
+                <span>Total</span>
+                <strong>£{cart.total().toFixed(2)}</strong>
+              </div>
+            </aside>
+
+            {/* ── The form ───────────────────────────────── */}
+            <div className="order-form">
+              <ProgressBar step={step} total={STEPS.length} />
+
+              <AnimatePresence mode="wait">
+                <m.div
+                  key={step}
+                  variants={pageVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                >
+                  {step === 0 && (
+                    <StepBranch
+                      branches={branches as Branch[]}
+                      orderType={orderType}
+                      setOrderType={setOrderType}
+                      selectedBranchId={selectedBranchId}
+                      setSelectedBranchId={setSelectedBranchId}
+                      pickupDate={pickupDate}
+                      setPickupDate={setPickupDate}
+                      pickupTime={pickupTime}
+                      setPickupTime={setPickupTime}
+                      onNext={() => setStep(1)}
+                    />
+                  )}
+                  {step === 1 && (
+                    <StepItems
+                      orderType={orderType}
+                      items={orderItems}
+                      setItems={setOrderItems}
+                      onNext={() => {
+                        if (!user) { navigate('/login', { state: { from: returnTo } }); return; }
+                        setStep(2);
+                      }}
+                      onBack={() => setStep(0)}
+                    />
+                  )}
+                  {step === 2 && (
+                    <StepDetails
+                      profile={profile}
+                      notes={notes}
+                      setNotes={setNotes}
+                      onNext={() => setStep(3)}
+                      onBack={() => setStep(1)}
+                    />
+                  )}
+                  {step === 3 && (
+                    <StepReview
+                      branch={(branches as Branch[]).find((b) => b.id === selectedBranchId)}
+                      pickupDate={pickupDate}
+                      pickupTime={pickupTime}
+                      orderType={orderType}
+                      items={orderItems}
+                      notes={notes}
+                      products={allProductsArr}
+                      onConfirm={handleConfirm}
+                      onBack={() => setStep(2)}
+                      isSubmitting={createOrder.isPending}
+                    />
+                  )}
+                </m.div>
+              </AnimatePresence>
+
+              <p className="order-form__note">
+                <span aria-hidden>●</span> You pay in the shop when you collect.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </PageTransition>

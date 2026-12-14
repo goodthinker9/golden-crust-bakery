@@ -1,23 +1,38 @@
-import { useState, useRef } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, m } from 'framer-motion';
 import { useProducts, useCategories } from '@/hooks/useProducts';
 import { useBranches } from '@/hooks/useBranches';
 import { useCart } from '@/store/cartStore';
 import { useToast } from '@/components/ui/Toast';
 import { SEO } from '@/components/ui/SEO';
 import { PageTransition } from '@/components/layout/PageTransition';
-import { EditorialPageHero } from '@/components/layout/EditorialPageHero';
-import { Chip } from '@/components/ui/Chip';
-import { Button } from '@/components/ui/Button';
-import { ProductCardSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { LazyImage } from '@/components/ui/LazyImage';
-import { staggerContainer, staggerItem } from '@/lib/animations';
-import type { Product } from '@/types/api';
+import { cutoutForSlug } from '@/data/foodCutouts';
+import type { Category, Product } from '@/types/api';
 
 const ALL_ALLERGENS = ['gluten', 'dairy', 'eggs', 'nuts', 'soya', 'sesame', 'peanuts', 'oats'];
+
+const ALLERGEN_LABEL: Record<string, string> = {
+  gluten: 'No gluten',
+  dairy: 'No milk',
+  eggs: 'No eggs',
+  nuts: 'No nuts',
+  soya: 'No soya',
+  sesame: 'No sesame',
+  peanuts: 'No peanuts',
+  oats: 'No oats',
+};
+
+// Big background-free photo that stands beside each category title.
+const CATEGORY_IMAGE: Record<string, string> = {
+  bread: '/images/bake/sourdough.webp',
+  pastries: '/images/bake/croissant.webp',
+  cakes: '/images/cakes/cake-strawberry-layer.webp',
+  coffee: '/images/coffee/latte-cup.webp',
+  savoury: '/images/bake/tart.webp',
+  treats: '/images/bake/cookie.webp',
+};
 
 export default function MenuPage() {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -25,8 +40,8 @@ export default function MenuPage() {
   const [veganOnly, setVeganOnly] = useState(false);
   const [blockedAllergens, setBlockedAllergens] = useState<string[]>([]);
   const [selectedBranch, setSelectedBranch] = useState('');
-  const [featuredProduct, setFeaturedProduct] = useState<Product | null>(null);
-  const categoryBarRef = useRef<HTMLDivElement>(null);
+  // Which big cut-out shows: the category photo, or the bake under the pointer.
+  const [hovered, setHovered] = useState<{ group: string; src: string } | null>(null);
 
   const { data: categories = [] } = useCategories();
   const { data: catalogProducts = [] } = useProducts();
@@ -41,16 +56,39 @@ export default function MenuPage() {
   const { toast } = useToast();
 
   // Filter out blocked allergens client-side
-  const filtered = products.filter((p: Product) =>
-    blockedAllergens.length === 0 ||
-    !p.allergens.some((a) => blockedAllergens.includes(a))
+  const filtered = products.filter(
+    (p: Product) =>
+      blockedAllergens.length === 0 || !p.allergens.some((a) => blockedAllergens.includes(a))
   );
-  const activeFeature = filtered.find((p: Product) => p.id === featuredProduct?.id) ?? filtered[0];
+
+  // One block per category, in the order the API gives them.
+  const groups = useMemo(() => {
+    const byCategory = new Map<string, Product[]>();
+    for (const product of filtered) {
+      const list = byCategory.get(product.category_id);
+      if (list) list.push(product);
+      else byCategory.set(product.category_id, [product]);
+    }
+
+    const known = new Set((categories as Category[]).map((cat) => cat.id));
+    const ordered = (categories as Category[])
+      .map((cat) => ({
+        id: cat.id,
+        slug: cat.slug,
+        name: cat.name,
+        products: byCategory.get(cat.id) ?? [],
+      }))
+      .filter((group) => group.products.length > 0);
+
+    const rest = filtered.filter((product) => !known.has(product.category_id));
+    if (rest.length > 0) {
+      ordered.push({ id: 'more', slug: 'more', name: 'More from the counter', products: rest });
+    }
+    return ordered;
+  }, [filtered, categories]);
 
   function toggleAllergen(a: string) {
-    setBlockedAllergens((prev) =>
-      prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]
-    );
+    setBlockedAllergens((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]));
   }
 
   function handleAdd(product: Product) {
@@ -60,12 +98,21 @@ export default function MenuPage() {
       return;
     }
     const result = addItem(
-      { id: product.id, name: product.name, slug: product.slug, price: product.price, image_url: product.image_url },
+      {
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        image_url: product.image_url,
+      },
       branch.id,
       branch.name
     );
     if (!result.ok) {
-      toast(`Your box is set to ${result.existingBranch}. Remove its items before choosing another bakery.`, 'error');
+      toast(
+        `Your box is set to ${result.existingBranch}. Remove its items before choosing another bakery.`,
+        'error'
+      );
       return;
     }
     toast(`${product.name} added to your box`, 'success');
@@ -73,226 +120,238 @@ export default function MenuPage() {
 
   return (
     <PageTransition>
-      <SEO title="Menu" description="Browse our full menu of handcrafted breads, pastries, coffees and savoury items." />
-
-      <EditorialPageHero
-        eyebrow="07:00 — The menu"
-        title={<>Everything we bake.<br /><em>Made today.</em></>}
-        description="Browse the bakes, coffee and seasonal favourites. What is on the counter changes through the morning."
-        image="/images/bread-table.webp"
-        imageAlt="Freshly baked croissants from the bakery"
-        stamp="Fresh from the oven"
-        stampDetail="Baked in small batches each morning"
+      <SEO
+        title="Menu"
+        description="Browse our full menu of handcrafted breads, pastries, coffees and savoury items."
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="menu-page">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <header className="menu-page__heading">
+            <div className="menu-page__title-block">
+              <p className="menu-page__pill">
+                <i aria-hidden>●</i> 07:00 — The menu
+              </p>
+              <h1 className="menu-page__title">
+                The whole
+                <br />
+                <em>menu.</em>
+              </h1>
+            </div>
+            <div className="menu-page__side">
+              <p className="menu-page__intro">
+                Everything we bake and pour, with prices and allergens. What is left at
+                ten may be gone by twelve.
+              </p>
+              <p className="menu-page__count">
+                <i aria-hidden>●</i> {filtered.length} on the menu
+              </p>
+            </div>
+          </header>
 
-        <div className="menu-page__heading">
-          <div>
-            <p className="section-eyebrow">From the counter</p>
-            <h2 className="menu-page__title">Made this<br /><em>morning.</em></h2>
-          </div>
-          <p>
-            A short list of what is ready today. Choose a category, then pick
-            something for your box.
-          </p>
-        </div>
-
-        {/* Filters row */}
-        <div className="flex flex-col md:flex-row gap-3 mb-6">
-          {/* Search */}
-          <div className="relative flex-1 max-w-xs">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search the menu..."
-              className="w-full h-10 pl-9 pr-3 rounded-xl border border-border bg-surface text-text-primary text-sm placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-accent"
-              aria-label="Search menu items"
-            />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-sm" aria-hidden>🔍</span>
-          </div>
-
-          {/* Branch filter */}
-          <select
-            value={selectedBranch}
-            onChange={(e) => setSelectedBranch(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-            aria-label="Filter by branch"
-          >
-            <option value="">All branches</option>
-            {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-          </select>
-
-          {/* Vegan toggle */}
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={veganOnly}
-              onChange={(e) => setVeganOnly(e.target.checked)}
-              className="accent-accent w-4 h-4"
-            />
-            <span className="text-sm font-sans text-text-secondary">Vegan only</span>
-          </label>
-        </div>
-
-        {/* Allergen filter */}
-        <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Exclude allergens">
-          <span className="text-xs text-text-muted self-center mr-1">Exclude:</span>
-          {ALL_ALLERGENS.map((a) => (
-            <button
-              key={a}
-              onClick={() => toggleAllergen(a)}
-              className={`px-3 py-1 rounded-pill text-xs font-sans font-medium border transition-colors ${
-                blockedAllergens.includes(a)
-                  ? 'bg-red-50 border-red-300 text-red-700 dark:bg-red-900/20 dark:border-red-700 dark:text-red-300'
-                  : 'border-border text-text-muted hover:border-accent hover:text-accent'
-              }`}
-              aria-pressed={blockedAllergens.includes(a)}
-            >
-              {a}
-            </button>
-          ))}
-        </div>
-
-        {/* Sticky category nav */}
-        <div
-          ref={categoryBarRef}
-          className="menu-page__category-bar sticky top-20 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-background/90 backdrop-blur-md mb-8"
-        >
-          <div className="flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter menu by category">
-            <button
-              onClick={() => setActiveCategory('all')}
-              className={`menu-page__category shrink-0 ${
-                activeCategory === 'all'
-                  ? 'menu-page__category--active'
-                  : ''
-              }`}
-              aria-pressed={activeCategory === 'all'}
-            >
-              All <span>{String(catalogProducts.length).padStart(2, '0')}</span>
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.slug)}
-                className={`menu-page__category shrink-0 ${
-                  activeCategory === cat.slug
-                    ? 'menu-page__category--active'
-                    : ''
-                }`}
-                aria-pressed={activeCategory === cat.slug}
+          {/* Filters */}
+          <div className="menu-page__filters">
+            <div className="menu-page__filter-group menu-page__filter-group--search">
+              <p className="menu-page__filter-label">Search the menu</p>
+              <div className="menu-page__search">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder='Try "sourdough" or "oat"'
+                  className="menu-page__input"
+                  aria-label="Search menu items"
+                />
+                <span className="menu-page__search-icon" aria-hidden>
+                  ⌕
+                </span>
+              </div>
+              <select
+                value={selectedBranch}
+                onChange={(e) => setSelectedBranch(e.target.value)}
+                className="menu-page__select"
+                aria-label="Filter by bakery"
               >
-                {cat.name} <span>{String(catalogProducts.filter((product) => product.category_id === cat.id).length).padStart(2, '0')}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+                <option value="">All bakeries</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {/* Grid */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-16">
-            {Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)}
-          </div>
-        ) : isError ? (
-          <ErrorState onRetry={refetch} />
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            title="Nothing here"
-            description="Try changing your filters or searching for something else."
-            icon="🧁"
-          />
-        ) : (
-          <div className="menu-page__catalog grid grid-cols-1 gap-10 pb-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:gap-16">
-            <m.div
-              className="menu-page__items flex flex-col"
-              variants={staggerContainer}
-              initial="hidden"
-              animate="visible"
-            >
-              {filtered.map((product: Product) => (
-                <m.article
-                  key={product.id}
-                  variants={staggerItem}
-                  onMouseEnter={() => setFeaturedProduct(product)}
-                  onFocus={() => setFeaturedProduct(product)}
-                  className={`menu-page__item group ${
-                    activeFeature?.id === product.id ? 'menu-page__item--active' : ''
+            <div className="menu-page__filter-group">
+              <p className="menu-page__filter-label">Show only</p>
+              <div className="menu-page__toggles" role="group" aria-label="Show only">
+                <label
+                  className={`menu-page__toggle ${veganOnly ? 'menu-page__toggle--on' : ''}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={veganOnly}
+                    onChange={(e) => setVeganOnly(e.target.checked)}
+                    className="sr-only"
+                  />
+                  <span aria-hidden>▢</span> Vegan
+                </label>
+                {ALL_ALLERGENS.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    onClick={() => toggleAllergen(a)}
+                    className={`menu-page__toggle ${
+                      blockedAllergens.includes(a) ? 'menu-page__toggle--on' : ''
+                    }`}
+                    aria-pressed={blockedAllergens.includes(a)}
+                  >
+                    <span aria-hidden>▢</span> {ALLERGEN_LABEL[a] ?? a}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="menu-page__filter-group">
+              <p className="menu-page__filter-label">Jump to</p>
+              <div className="menu-page__toggles" role="group" aria-label="Jump to a category">
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory('all')}
+                  className={`menu-page__jump ${
+                    activeCategory === 'all' ? 'menu-page__jump--active' : ''
                   }`}
+                  aria-pressed={activeCategory === 'all'}
                 >
-                  <div className="flex items-start gap-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <Link to={`/menu/${product.slug}`} aria-label={product.name}>
-                          <h2 className="font-display text-xl font-bold leading-tight text-text-primary transition-colors group-hover:text-brown-700 md:text-2xl">
-                            {product.name}
-                          </h2>
-                        </Link>
-                        <span className="hidden min-w-5 flex-1 border-b border-dotted border-text-muted md:block" aria-hidden />
-                        <span className="menu-page__price shrink-0 font-display text-lg font-bold tabular-nums text-text-primary">
-                          £{product.price.toFixed(2)}
-                        </span>
-                      </div>
-                      {product.description && (
-                        <p className="mt-1 text-sm leading-relaxed text-text-secondary">
-                          {product.description}
-                        </p>
-                      )}
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        {product.is_vegan && <Chip label="Vegan" variant="green" size="sm" />}
-                        {product.tags.slice(0, 2).map((tag) => <Chip key={tag} label={tag} variant="muted" size="sm" />)}
-                        {product.allergens.length > 0 && (
-                          <span className="text-xs text-text-muted">Contains {product.allergens.join(', ')}</span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-3 pt-1">
-                      <Button size="sm" variant="outline" onClick={() => handleAdd(product)}>
-                        + Add
-                      </Button>
-                    </div>
-                  </div>
-                </m.article>
-              ))}
-            </m.div>
-
-            <AnimatePresence mode="wait">
-              {activeFeature && (
-                <m.aside
-                  key={activeFeature.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3 }}
-                  className="menu-page__feature order-first self-start lg:sticky lg:top-28 lg:order-last"
-                >
-                  <Link to={`/menu/${activeFeature.slug}`} className="group block">
-                    <div className="menu-page__plate">
-                      <span className="menu-page__plate-ring" aria-hidden />
-                      <LazyImage
-                        src={activeFeature.image_url ?? '/images/bake/sourdough.webp'}
-                        alt={activeFeature.name}
-                        width={900}
-                        height={900}
-                        objectFit="contain"
-                        className="menu-page__photo"
-                      />
-                    </div>
-                    <div className="menu-page__receipt">
-                      <div>
-                        <p className="menu-page__receipt-eyebrow">On the counter today</p>
-                        <h2>{activeFeature.name}</h2>
-                        {activeFeature.description && <p>{activeFeature.description}</p>}
-                      </div>
-                      <span className="menu-page__receipt-price">£{activeFeature.price.toFixed(2)}</span>
-                    </div>
-                    <p className="menu-page__feature-link">See this one <span aria-hidden>→</span></p>
-                  </Link>
-                </m.aside>
-              )}
-            </AnimatePresence>
+                  All <span>{String(catalogProducts.length).padStart(2, '0')}</span>
+                </button>
+                {(categories as Category[]).map((cat) => (
+                  <button
+                    type="button"
+                    key={cat.id}
+                    onClick={() => setActiveCategory(cat.slug)}
+                    className={`menu-page__jump ${
+                      activeCategory === cat.slug ? 'menu-page__jump--active' : ''
+                    }`}
+                    aria-pressed={activeCategory === cat.slug}
+                  >
+                    {cat.name}{' '}
+                    <span>
+                      {String(
+                        catalogProducts.filter((product) => product.category_id === cat.id).length
+                      ).padStart(2, '0')}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-        )}
+
+          {/* Category blocks */}
+          {isLoading ? (
+            <div className="menu-page__loading" aria-hidden>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="menu-page__loading-block" />
+              ))}
+            </div>
+          ) : isError ? (
+            <ErrorState onRetry={refetch} />
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              title="Nothing here"
+              description="Try changing your filters or searching for something else."
+              icon="🧁"
+            />
+          ) : (
+            <div className="menu-groups">
+              {groups.map((group, index) => {
+                const baseImage =
+                  CATEGORY_IMAGE[group.slug] ?? cutoutForSlug(group.products[0]?.slug, index);
+                // Hovering a menu line swaps the big photo to that bake.
+                const photo =
+                  hovered?.group === group.id ? hovered.src : baseImage;
+                return (
+                <section
+                  key={group.id}
+                  className={`menu-group ${index % 2 === 1 ? 'menu-group--flip' : ''}`}
+                >
+                  <div className="menu-group__label">
+                    <h2 className="menu-group__title">
+                      {group.name}
+                      <sup aria-hidden>{String(group.products.length).padStart(2, '0')}</sup>
+                    </h2>
+                    {/* Background-free cut-out: the food sits on the page. */}
+                    <img
+                      key={photo}
+                      className="menu-group__photo"
+                      src={photo}
+                      alt=""
+                      aria-hidden="true"
+                      width={520}
+                      height={440}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+
+                  <ul
+                    className="menu-group__list"
+                    onMouseLeave={() => setHovered(null)}
+                  >
+                    {group.products.map((product, productIndex) => (
+                      <li
+                        key={product.id}
+                        className="menu-group__row"
+                        onMouseEnter={() =>
+                          setHovered({
+                            group: group.id,
+                            src: cutoutForSlug(product.slug, productIndex),
+                          })
+                        }
+                        onFocus={() =>
+                          setHovered({
+                            group: group.id,
+                            src: cutoutForSlug(product.slug, productIndex),
+                          })
+                        }
+                      >
+                        <div className="menu-group__row-main">
+                          <Link to={`/menu/${product.slug}`} className="menu-group__name">
+                            {product.name}
+                          </Link>
+                          {product.description && (
+                            <p className="menu-group__desc">{product.description}</p>
+                          )}
+                          <p className="menu-group__meta">
+                            {product.is_vegan && <span>Vegan</span>}
+                            {product.tags
+                              .filter((tag) => !(product.is_vegan && tag === 'vegan'))
+                              .slice(0, 2)
+                              .map((tag) => (
+                                <span key={tag}>{tag}</span>
+                              ))}
+                            {product.allergens.length > 0 && (
+                              <span>Contains {product.allergens.join(', ')}</span>
+                            )}
+                          </p>
+                        </div>
+                        <span className="menu-group__price">£{product.price.toFixed(2)}</span>
+                        <button
+                          type="button"
+                          className="menu-group__add"
+                          onClick={() => handleAdd(product)}
+                          aria-label={`Add ${product.name} to your box`}
+                        >
+                          + Add
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </PageTransition>
   );

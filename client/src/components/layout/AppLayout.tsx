@@ -1,17 +1,26 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { PageTransition } from './PageTransition';
 import { destroyLenis, initLenis } from '@/lib/lenis';
-import { useTextReveal } from '@/hooks/useTextReveal';
 import { clsx } from 'clsx';
+
+/**
+ * AnimatedOutlet is lazy — framer-motion stays out of the initial bundle.
+ * While it loads the page renders via the plain <Outlet> fallback below,
+ * so there is NO invisible wrapper blocking first paint.
+ */
+const AnimatedOutlet = lazy(() =>
+  import('./AnimatedOutlet').then((m) => ({ default: m.AnimatedOutlet }))
+);
+
+/** Minimal non-animated fallback used only on the first hydration frame */
+function PlainOutlet() {
+  return <Outlet />;
+}
 
 export function AppLayout() {
   const location = useLocation();
-
-  useTextReveal(location.pathname);
 
   useEffect(() => {
     const frameId = requestAnimationFrame(() => initLenis());
@@ -26,18 +35,22 @@ export function AppLayout() {
       <Navbar />
       <main
         className={clsx(
-          // Reserve the first screen while the route chunk loads, so the footer
-          // is never pushed down after paint (that jump counts as layout shift).
           'flex-1 min-h-[100svh]',
-          // The home and coffee heroes paint behind the fixed navigation.
-          location.pathname === '/' || location.pathname === '/coffee' ? 'pt-0' : 'pt-20'
+          location.pathname === '/' || location.pathname === '/coffee'
+            ? 'pt-0'
+            : 'pt-20'
         )}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <PageTransition key={location.pathname}>
-            <Outlet />
-          </PageTransition>
-        </AnimatePresence>
+        {/*
+          Suspense with a plain <Outlet> fallback:
+          - First render: framer-motion hasn't loaded yet → PlainOutlet
+            renders the page content with no animations. LCP is unblocked.
+          - After framer-motion loads (usually <300ms): AnimatedOutlet takes
+            over and future navigations use page transitions.
+        */}
+        <Suspense fallback={<PlainOutlet />}>
+          <AnimatedOutlet />
+        </Suspense>
       </main>
       <Footer />
     </div>

@@ -13,7 +13,25 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
-    <!-- Local font preload — prevents FOUT on first paint -->
+    <!-- Preconnect for third-party image hosts used below the fold -->
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+    <link rel="preconnect" href="https://pngimg.com" crossorigin />
+    <link rel="dns-prefetch" href="https://pngimg.com" />
+
+    <!--
+      Preload the TWO fonts used in above-fold content (font-display:swap
+      is set in globals.css — these preloads prevent the FOUT on first paint).
+      Only preload what paints above the fold. DM Sans is for body text,
+      Fraunces is for the h1 headline (the LCP element).
+    -->
+    <link
+      rel="preload"
+      href="/fonts/fraunces-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link
       rel="preload"
       href="/fonts/dm-sans-latin.woff2"
@@ -22,24 +40,15 @@
       crossorigin
     />
 
-    <!-- Hero backdrop — the largest image above the fold, so it is the LCP.
-         Must match the URL HeroSection uses or the preload is wasted. -->
+    <!--
+      Preload the LCP image: the hero backdrop is the first large visual.
+      fetchpriority="high" tells the browser to start this fetch immediately,
+      before the JS bundle has parsed. This is the single biggest LCP fix.
+    -->
     <link
       rel="preload"
       as="image"
       href="/images/hero-backdrop.webp"
-      type="image/webp"
-      fetchpriority="high"
-    />
-
-    <!-- Hero cut-out — the mobile LCP element, inside the h1. -->
-    <link
-      rel="preload"
-      as="image"
-      href="/images/hero-croissant.webp"
-      imagesrcset="/images/hero-croissant-480.webp 480w, /images/hero-croissant.webp 817w"
-      imagesizes="(max-width: 480px) 70vw, (max-width: 900px) 40vw, 817px"
-      type="image/webp"
       fetchpriority="high"
     />
 
